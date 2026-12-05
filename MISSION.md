@@ -1,7 +1,7 @@
 # Mission: Potenzen (Exponenten) – Mathe 5. Klasse
 
 ## Why
-Das Kind hat Potenzen im Unterricht schon gehabt, aber der Stoff sitzt noch nicht. Ziel: die Lücken schließen, damit Potenz-Aufgaben im Unterricht, bei Hausaufgaben und in Klassenarbeiten sicher klappen.
+Die Kinder haben Potenzen im Unterricht schon gehabt, aber der Stoff sitzt noch nicht. Ziel: die Lücken schließen, damit Potenz-Aufgaben im Unterricht, bei Hausaufgaben und in Klassenarbeiten sicher klappen.
 
 ## Success looks like
 - Erklärt in eigenen Worten, was Basis und Exponent sind, und verwechselt 2³ nicht mit 2 · 3.
@@ -11,7 +11,7 @@ Das Kind hat Potenzen im Unterricht schon gehabt, aber der Stoff sitzt noch nich
 
 ## Constraints
 - Gymnasium in Berlin, 5. Klasse (grundständiges Gymnasium). Maßstab ist, was im Unterricht drankommt.
-- Das Kind (5. Klasse, etwa 10–11 Jahre) arbeitet die Lektionen selbst durch: kindgerechte Sprache, Du-Form, viel Interaktion.
+- Zwei Kinder, beide in der 5. Klasse, arbeiten die Lektionen selbst durch: Du-Form, viel Interaktion. Sie lesen gern und mögen Spielelemente.
 - Etwa 10 Minuten pro Lektion, mehrmals pro Woche.
 - Einmaleins „okay, aber nicht sicher“: Zahlen klein halten, Zwischenschritte anbieten; Quadratzahlen-Übungen festigen nebenbei das Einmaleins.
 

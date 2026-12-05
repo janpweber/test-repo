@@ -2,7 +2,9 @@
    data-quiz     – Auswahlfrage. Buttons in .optionen, der richtige hat data-richtig, falsche optional data-tipp="…".
    data-rechnen  – Eingabeaufgabe. Inputs mit data-loesung, optional data-tipps='{"6":"Hinweis"}' am Container.
    data-maschine – Potenz-Maschine. Optional data-basis, data-exponent.
-   data-blitz    – Blitzrunde mit zufälligen Potenz-Aufgaben. Optional data-anzahl. */
+   data-blitz    – Blitzrunde mit zufälligen Potenz-Aufgaben. Optional data-anzahl.
+   data-check    – Kurztest mit Zeitmessung. data-aufgaben='[["6 · 7","42"],…]', data-titel, data-schnell (Sekunden, Standard 4).
+                   Feste Aufgaben in gemischter Reihenfolge; am Ende Auswertung und Text zum Kopieren für Claude. */
 {
   const de = n => n.toLocaleString('de-DE');
   const pot = (a, n) => `${a}<sup>${n}</sup>`;
@@ -143,6 +145,83 @@
     bW.addEventListener('click', () => { if (fertig) start(); else neu(); });
     box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) pruefe(); });
     start();
+  }
+
+  /* Kurztest mit Zeitmessung */
+  for (const box of document.querySelectorAll('[data-check]')) {
+    const alle = JSON.parse(box.dataset.aufgaben);
+    const titel = box.dataset.titel || 'Check';
+    const schnell = +box.dataset.schnell || 4;
+    const sek = ms => (ms / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 });
+    let wer, liste, i, t0, log, punkte;
+    const startbild = () => {
+      box.innerHTML = `<p class="frage">Wer macht den Test?</p>
+        <div class="optionen"><button type="button" data-wer="Kind A">Kind A</button><button type="button" data-wer="Kind B">Kind B</button></div>
+        <p class="quelle">Jedes Kind macht den Test allein, ohne Zettel und ohne Hilfe.</p>`;
+    };
+    const zeige = () => {
+      const [frage] = liste[i];
+      box.innerHTML = `<p class="stand">${wer} · Aufgabe ${i + 1} von ${liste.length} · ${punkte} Punkte</p>
+        <div class="zeile"><span class="term check-term">${frage} =</span><input type="text" inputmode="numeric" aria-label="Ergebnis" autocomplete="off"><button type="button" class="pruef">OK</button></div>
+        <p class="rueck"></p>`;
+      const inp = box.querySelector('input');
+      inp.focus({ preventScroll: true });
+      t0 = performance.now();
+    };
+    const antwort = () => {
+      const inp = box.querySelector('input');
+      const w = inp.value.trim();
+      if (!w) return;
+      const ms = performance.now() - t0;
+      const [frage, loesung] = liste[i];
+      const ok = w === loesung;
+      if (ok) punkte += 10 + (ms <= schnell * 1000 ? 5 : 0);
+      log.push({ frage, loesung, w, ok, ms });
+      i++;
+      if (i < liste.length) zeige(); else auswertung();
+    };
+    const auswertung = () => {
+      const richtig = log.filter(x => x.ok);
+      const falsch = log.filter(x => !x.ok);
+      const langsam = richtig.filter(x => x.ms > schnell * 1000).sort((a, b) => b.ms - a.ms);
+      const sitzt = richtig.length - langsam.length;
+      const schnitt = log.reduce((s, x) => s + x.ms, 0) / log.length;
+      const reko = (() => { try { return +localStorage.getItem('rekord:' + titel + ':' + wer) || 0; } catch { return 0; } })();
+      const neu = punkte > reko;
+      try { if (neu) localStorage.setItem('rekord:' + titel + ':' + wer, punkte); } catch {}
+      const nb = t => t.replace(/ /g, '\u00a0');
+      const text = `${titel}, ${wer}: ${richtig.length} von ${log.length} richtig, ${sitzt} davon schnell (bis ${schnell} s), Durchschnitt ${sek(schnitt)} s.`
+        + (falsch.length ? ` Falsch: ${falsch.map(x => `${nb(x.frage)} = ${x.loesung} (getippt ${x.w})`).join('; ')}.` : ' Nichts falsch.')
+        + (langsam.length ? ` Richtig, aber langsam: ${langsam.map(x => `${nb(x.frage)} (${sek(x.ms)}\u00a0s)`).join('; ')}.` : '');
+      box.innerHTML = `<p class="hand blau">${punkte} Punkte${neu && reko ? ' – neuer Rekord!' : ''}</p>
+        <div class="check-balken" aria-hidden="true">
+          <span style="flex:${sitzt}" class="b-ok"></span><span style="flex:${langsam.length}" class="b-langsam"></span><span style="flex:${falsch.length}" class="b-falsch"></span></div>
+        <ul class="check-legende">
+          <li><span class="punkt b-ok"></span>${sitzt} sitzen sicher (richtig und schnell)</li>
+          <li><span class="punkt b-langsam"></span>${langsam.length} richtig, aber noch langsam</li>
+          <li><span class="punkt b-falsch"></span>${falsch.length} falsch</li></ul>
+        <p><b>Für Claude:</b> Kopiere diesen Text und schick ihn im Chat.</p>
+        <p class="check-text"></p>
+        <div class="zeile"><button type="button" class="kopie">Text kopieren</button><button type="button" class="nochmal">Nächstes Kind</button></div>
+        <p class="rueck"></p>`;
+      box.querySelector('.check-text').textContent = text;
+      box.querySelector('.kopie').addEventListener('click', async () => {
+        const r = box.querySelector('.rueck');
+        try { await navigator.clipboard.writeText(text); melde(r, true, 'Kopiert!'); }
+        catch { melde(r, false, 'Kopieren ging nicht. Markiere den Text oben und kopiere ihn selbst.'); }
+      });
+      box.querySelector('.nochmal').addEventListener('click', startbild);
+    };
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b?.dataset.wer) {
+        wer = b.dataset.wer; i = 0; log = []; punkte = 0;
+        liste = alle.slice().sort(() => Math.random() - .5);
+        zeige();
+      } else if (b?.classList.contains('pruef')) antwort();
+    });
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) antwort(); });
+    startbild();
   }
 
   /* Aufklapper: <button data-zeige="id"> */

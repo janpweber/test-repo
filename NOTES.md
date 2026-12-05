@@ -1,6 +1,7 @@
 # Notizen
 
-- Lernende: Kind, 5. Klasse, arbeitet die Lektionen selbst durch. Sprache: Deutsch, Du-Form, kurze Sätze, kindgerecht.
+- Lernende: zwei Kinder, 5. Klasse, arbeiten selbst. Deutsch, Du-Form, keine Namen.
+- Lesen gern: Erklärtexte dürfen etwas länger sein. Mögen Spiele und Punkte: Punkte, Runden und Rekorde einbauen.
 - Die Person, die /teach gestartet hat, diktiert meistens (Erkennungsfehler sinngemäß lesen).
 - Lektionen etwa 10 Minuten, mehrmals pro Woche. Blitzrunde (`data-blitz`) als Wiederholung mit Abstand einsetzen.
 - Einmaleins „okay, aber nicht sicher“ (Auskunft 2026-12-05): kleine Zahlen, Zwischenschritte als Hilfe (`data-hilfe`).
