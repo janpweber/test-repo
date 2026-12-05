@@ -109,3 +109,9 @@ th{background:var(--tint);text-align:center}
 .check-legende{list-style:none;padding:0}
 .check-legende .punkt{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
 .check-text{background:var(--tint);border-radius:10px;padding:12px 14px;user-select:all}
+
+/* Quadrat-Baukasten (data-quadrat) */
+.q-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px}
+.q-feld{display:grid;gap:4px;width:min(100%,340px);aspect-ratio:1;margin:16px auto 6px}
+.q-feld span{background:var(--blue);border-radius:4px}
+.q-feld span.q-neu{background:var(--tint);border:2px solid var(--blue)}

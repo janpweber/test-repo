@@ -3,8 +3,10 @@
    data-rechnen  – Eingabeaufgabe. Inputs mit data-loesung, optional data-tipps='{"6":"Hinweis"}' am Container.
    data-maschine – Potenz-Maschine. Optional data-basis, data-exponent.
    data-blitz    – Blitzrunde mit zufälligen Potenz-Aufgaben. Optional data-anzahl.
-   data-check    – Kurztest mit Zeitmessung. data-aufgaben='[["6 · 7","42"],…]', data-titel, data-schnell (Sekunden, Standard 4).
-                   Feste Aufgaben in gemischter Reihenfolge; am Ende Auswertung und Text zum Kopieren für Claude. */
+   data-check    – Kurztest mit Zeitmessung. data-aufgaben='[["6 · 7","42"],…]' oder je Person '{"Kind M":[…],…}',
+                   data-personen='["Kind M","Kind P","Erwachsene"]', data-titel, data-schnell (Sekunden, Standard 4),
+                   data-ziel='{"name":"Papa","punkte":250}'. Am Ende Auswertung und Text zum Kopieren für Claude.
+   data-quadrat  – Quadrat-Baukasten: n·n Kästchen, n mit Knöpfen 1 bis 10. Optional data-n. */
 {
   const de = n => n.toLocaleString('de-DE');
   const pot = (a, n) => `${a}<sup>${n}</sup>`;
@@ -150,13 +152,15 @@
   /* Kurztest mit Zeitmessung */
   for (const box of document.querySelectorAll('[data-check]')) {
     const alle = JSON.parse(box.dataset.aufgaben);
+    const personen = JSON.parse(box.dataset.personen || '["Kind M","Kind P","Erwachsene"]');
+    const ziel = box.dataset.ziel ? JSON.parse(box.dataset.ziel) : null;
     const titel = box.dataset.titel || 'Check';
     const schnell = +box.dataset.schnell || 4;
     const sek = ms => (ms / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 });
     let wer, liste, i, t0, log, punkte;
     const startbild = () => {
       box.innerHTML = `<p class="frage">Wer macht den Test?</p>
-        <div class="optionen"><button type="button" data-wer="Kind A">Kind A</button><button type="button" data-wer="Kind B">Kind B</button></div>
+        <div class="optionen">${personen.map(p => `<button type="button" data-wer="${p}">${p}</button>`).join('')}</div>
         <p class="quelle">Jedes Kind macht den Test allein, ohne Zettel und ohne Hilfe.</p>`;
     };
     const zeige = () => {
@@ -193,7 +197,12 @@
       const text = `${titel}, ${wer}: ${richtig.length} von ${log.length} richtig, ${sitzt} davon schnell (bis ${schnell} s), Durchschnitt ${sek(schnitt)} s.`
         + (falsch.length ? ` Falsch: ${falsch.map(x => `${nb(x.frage)} = ${x.loesung} (getippt ${x.w})`).join('; ')}.` : ' Nichts falsch.')
         + (langsam.length ? ` Richtig, aber langsam: ${langsam.map(x => `${nb(x.frage)} (${sek(x.ms)}\u00a0s)`).join('; ')}.` : '');
-      box.innerHTML = `<p class="hand blau">${punkte} Punkte${neu && reko ? ' – neuer Rekord!' : ''}</p>
+      const max = log.length * 15;
+      const zielText = ziel && wer !== 'Erwachsene'
+        ? (punkte > ziel.punkte ? `Du hast ${ziel.name} geschlagen (${ziel.punkte} Punkte)!` : punkte === ziel.punkte ? `Gleichstand mit ${ziel.name}!` : `${ziel.name} hat ${ziel.punkte} Punkte. Dir fehlen noch ${ziel.punkte - punkte}.`)
+        : '';
+      box.innerHTML = `<p class="hand blau">${punkte} von ${max} Punkten${neu && reko ? ' – neuer Rekord!' : ''}${reko && !neu ? ` (dein Rekord: ${reko})` : ''}</p>
+        ${zielText ? `<p><b>${zielText}</b></p>` : ''}
         <div class="check-balken" aria-hidden="true">
           <span style="flex:${sitzt}" class="b-ok"></span><span style="flex:${langsam.length}" class="b-langsam"></span><span style="flex:${falsch.length}" class="b-falsch"></span></div>
         <ul class="check-legende">
@@ -216,12 +225,36 @@
       const b = e.target.closest('button');
       if (b?.dataset.wer) {
         wer = b.dataset.wer; i = 0; log = []; punkte = 0;
-        liste = alle.slice().sort(() => Math.random() - .5);
+        liste = (Array.isArray(alle) ? alle : alle[wer] || Object.values(alle)[0]).slice().sort(() => Math.random() - .5);
         zeige();
       } else if (b?.classList.contains('pruef')) antwort();
     });
     box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) antwort(); });
     startbild();
+  }
+
+  /* Quadrat-Baukasten */
+  for (const box of document.querySelectorAll('[data-quadrat]')) {
+    let n = +box.dataset.n || 4;
+    box.classList.add('maschine');
+    box.innerHTML = `<div class="q-kopf"><div class="m-regler"><button type="button" data-d="-" aria-label="kleiner">−</button><button type="button" data-d="+" aria-label="größer">+</button></div>
+      <div class="m-ergebnis q-formel" aria-live="polite"></div></div>
+      <div class="q-feld" aria-hidden="true"></div><p class="m-satz"></p>`;
+    const zeichne = () => {
+      const f = box.querySelector('.q-feld');
+      f.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      f.innerHTML = Array.from({ length: n * n }, (_, k) => `<span class="${(Math.floor(k / n) === n - 1 || k % n === n - 1) ? 'q-neu' : ''}"></span>`).join('');
+      box.querySelector('.q-formel').innerHTML = `${pot(n, 2)} = ${n} · ${n} = ${n * n}`;
+      box.querySelector('.m-satz').textContent = n === 1 ? 'Ein einziges Kästchen ist auch ein Quadrat.'
+        : `${n} Reihen mit je ${n} Kästchen. Die hellen Kästchen sind neu dazugekommen: ${2 * n - 1} Stück.`;
+    };
+    box.addEventListener('click', e => {
+      const d = e.target.closest('button')?.dataset.d;
+      if (d === '-') n = Math.max(1, n - 1);
+      if (d === '+') n = Math.min(10, n + 1);
+      if (d) zeichne();
+    });
+    zeichne();
   }
 
   /* Aufklapper: <button data-zeige="id"> */

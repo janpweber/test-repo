@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quadratzahlen</title>
+<link rel="stylesheet" href="../assets/kurs.css">
+</head>
+<body>
+<main class="seite">
+  <p class="kicker">Lektion 3 · ungefähr 10 Minuten</p>
+  <h1>Quadratzahlen: Zahlen, die ein Quadrat legen</h1>
+  <p class="lead">Heute lernst du die wichtigsten Potenzen überhaupt kennen: die mit dem Exponenten 2. Sie heißen Quadratzahlen, und gleich siehst du, warum.</p>
+
+  <h2>1. Dein Aufwärmen</h2>
+  <p>Acht Einmaleins-Aufgaben, extra für dich ausgesucht. Es sind genau die, die beim Einmaleins-Check am längsten gedauert haben. Je öfter du sie übst, desto schneller kommen sie.</p>
+  <div class="aufgabe" data-check data-titel="Aufwärmen Lektion 3" data-schnell="4" data-aufgaben='{
+    "Kind M":[["7 · 8","56"],["6 · 9","54"],["8 · 9","72"],["4 · 8","32"],["9 · 3","27"],["63 : 7","9"],["42 : 6","7"],["72 : 9","8"]],
+    "Kind P":[["4 · 6","24"],["8 · 8","64"],["9 · 4","36"],["6 · 8","48"],["6 · 9","54"],["72 : 9","8"],["9 · 3","27"],["4 · 8","32"]],
+    "Erwachsene":[["6 · 7","42"],["7 · 8","56"],["4 · 8","32"],["7 · 9","63"],["6 · 9","54"],["8 · 9","72"],["42 : 6","7"],["56 : 8","7"]]}'></div>
+
+  <h2>2. Weißt du es noch?</h2>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Wie schreibt man 5 · 5 · 5 als Potenz?</p>
+    <div class="optionen">
+      <button type="button" data-tipp="Das wäre 3 · 3 · 3 · 3 · 3. Welche Zahl wird hier malgenommen?">3⁵</button>
+      <button type="button" data-tipp="15 ist 5 · 3. Die Fehlerfalle aus Lektion 1!">15</button>
+      <button type="button" data-richtig data-erklaerung="Die 5 wird malgenommen (Basis), und sie steht dreimal da (Exponent).">5³</button>
+      <button type="button" data-tipp="25 ist 5 · 5. Da fehlt noch eine 5.">25</button>
+    </div>
+  </div>
+
+  <h2>3. Der Quadrat-Baukasten</h2>
+  <p>Drück auf Plus und Minus. Jedes Mal legst du ein Quadrat aus Kästchen. Zähl nach: Wie viele Kästchen sind es?</p>
+  <div data-quadrat data-n="4"></div>
+
+  <div class="kasten merke">
+    <p class="hand blau">Merke</p>
+    <p>Eine <b>Quadratzahl</b> bekommst du, wenn du eine Zahl mit sich selbst malnimmst. Als Potenz hat sie immer den Exponenten 2.</p>
+    <p class="formel">6<sup class="rot">2</sup> = 6 · 6 = 36</p>
+    <p>Der Name kommt daher, dass sich genau so viele Kästchen zu einem Quadrat legen lassen. Darum sagt man zu 6<sup>2</sup> auch „sechs <b>zum Quadrat</b>“. Das bedeutet dasselbe wie „sechs hoch zwei“.</p>
+    <p class="quelle">Quellen: <a href="https://studyflix.de/mathematik-schueler/quadratzahlen-3528">Studyflix: Quadratzahlen</a> · <a href="https://www.stiftung-kinder-forschen.de/fileadmin/Redaktion/6b_Experimente_NEU/PDF/Zahlen_Zaehlen_Rechnen_Alles_Quadratisch.pdf">Stiftung Kinder forschen: Alles quadratisch (PDF)</a></p>
+  </div>
+
+  <h2>4. Entdecker-Aufgabe: das geheime Muster</h2>
+  <p>Schau dir im Baukasten die hellen Kästchen an. Sie kommen dazu, wenn das Quadrat eine Nummer größer wird. Zähl sie: erst 3, dann 5, dann 7 …</p>
+  <div class="kasten">
+    <p class="formel" style="font-size:clamp(20px,5vw,30px)">1 → 4 → 9 → 16 → 25</p>
+    <p style="text-align:center" class="rot hand">+3 &nbsp; +5 &nbsp; +7 &nbsp; +9</p>
+    <p>Von einer Quadratzahl zur nächsten zählst du immer die nächste <b>ungerade Zahl</b> dazu.</p>
+    <p class="quelle">Quelle: <a href="https://studyflix.de/mathematik/quadratzahlen-3528">Studyflix: Quadratzahlen</a> (1 + 3 + 5 + 7 = 16)</p>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"34":"Fast! Nach +9 kommt die nächste ungerade Zahl: +11.","35":"Nach +9 kommt +11, nicht +10. Es sind immer ungerade Zahlen."}' data-erklaerung="25 + 11 = 36, und das ist genau 6 · 6!">
+    <p class="frage">Welche Quadratzahl kommt nach 25? Rechne mit dem Muster, nicht mit Malnehmen.</p>
+    <div class="zeile"><span class="term">25 + ? =</span><input type="text" inputmode="numeric" data-loesung="36" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"17":"Zähl die ungeraden Zahlen weiter: 11, 13, 15, 17 … und dann?","21":"Eine zu weit. Von 9² nach 10² ist es die zehnte ungerade Zahl."}' data-hilfe="Rechne nach: 10² = 100 und 9² = 81. Wie viel ist dazwischen?" data-erklaerung="100 − 81 = 19. Profi-Trick: Der Sprung zur n-ten Quadratzahl ist immer n + (n − 1).">
+    <p class="frage">Profi-Frage: Wie viele Kästchen kommen dazu, wenn aus dem 9 · 9-Quadrat ein 10 · 10-Quadrat wird?</p>
+    <div class="zeile"><input type="text" inputmode="numeric" data-loesung="19" aria-label="Anzahl"><span class="term">Kästchen</span><button type="button">Prüfen</button></div>
+  </div>
+
+  <h2>5. Die großen Quadratzahlen</h2>
+  <p>Ab 6<sup>2</sup> wird es knifflig. Genau hier hilft dir dein Einmaleins-Training.</p>
+  <div class="aufgabe" data-rechnen data-tipps='{"14":"14 wäre 7 · 2. Rechne 7 · 7.","42":"42 ist 7 · 6. Noch einmal 7 dazu!","56":"56 ist 7 · 8. Eins zu viel."}'>
+    <div class="zeile"><span class="term">7<sup>2</sup> =</span><input type="text" inputmode="numeric" data-loesung="49" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"16":"16 wäre 8 · 2. Rechne 8 · 8.","56":"56 ist 8 · 7. Noch einmal 8 dazu!","72":"72 ist 8 · 9. Eins zu viel."}' data-hilfe="Tipp: 8 · 8 ist das Doppelte von 4 · 8 = 32.">
+    <div class="zeile"><span class="term">8<sup>2</sup> =</span><input type="text" inputmode="numeric" data-loesung="64" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"18":"18 wäre 9 · 2. Rechne 9 · 9.","72":"72 ist 9 · 8. Noch einmal 9 dazu!"}' data-hilfe="Tipp: 9 · 9 = 10 · 9 − 9 = 90 − 9.">
+    <div class="zeile"><span class="term">9<sup>2</sup> =</span><input type="text" inputmode="numeric" data-loesung="81" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"8":"8² = 64. Etwas zu klein.","32":"Die Hälfte von 64 ist 32, aber gesucht ist: welche Zahl mal sich selbst?"}' data-erklaerung="9 · 9 = 81.">
+    <p class="frage">Rückwärts: Welche Zahl zum Quadrat ergibt 81?</p>
+    <div class="zeile"><input type="text" class="klein" inputmode="numeric" data-loesung="9" aria-label="Basis"><span class="term"><sup>2</sup> = 81</span><button type="button">Prüfen</button></div>
+  </div>
+
+  <h2>6. Quadratzahlen-Sprint</h2>
+  <p>12 Aufgaben auf Zeit: Quadratzahlen vorwärts und rückwärts. Bei „▢² = 49“ suchst du die Zahl, die mal sich selbst 49 ergibt. <b>Papa darf auch mitmachen.</b> Wer schafft die meisten Punkte?</p>
+  <div class="aufgabe" data-check data-titel="Quadratzahlen-Sprint" data-schnell="4" data-aufgaben='[
+    ["2²","4"],["3²","9"],["4²","16"],["5²","25"],["6²","36"],["7²","49"],["8²","64"],["9²","81"],["10²","100"],
+    ["▢² = 49","7"],["▢² = 64","8"],["▢² = 36","6"]]'></div>
+
+  <h2>7. Wiederholung von Lektion 1</h2>
+  <p>Fünf gemischte Potenz-Aufgaben. Wer Altes zwischendurch wiederholt, vergisst es nicht so schnell.</p>
+  <div class="aufgabe blitz" data-blitz data-anzahl="5"></div>
+
+  <h2>Geschafft!</h2>
+  <div class="kasten merke">
+    <p><b>Das kannst du jetzt:</b> Du weißt, warum Quadratzahlen so heißen. Du kennst das Muster mit den ungeraden Zahlen und kannst die Quadratzahlen bis 10<sup>2</sup> = 100 vorwärts und rückwärts.</p>
+    <p>Alle Quadratzahlen bis 100 stehen auf dem <a href="../reference/spickzettel-potenzen.html">Spickzettel</a>. <b>Profi-Ziel für die nächsten Tage:</b> Mach den Sprint, bis du alle 12 Aufgaben in unter 4 Sekunden schaffst.</p>
+  </div>
+
+  <h3>Zum Nachlesen und Anschauen</h3>
+  <p><a href="https://studyflix.de/mathematik-schueler/quadratzahlen-3528">Studyflix: Quadratzahlen</a>. Dort findest du auch die Quadratzahlen bis 20<sup>2</sup> = 400. Für Profis: Findest du das Muster mit den ungeraden Zahlen auch bei 11<sup>2</sup> und 12<sup>2</sup> wieder?</p>
+  <p><b>Zum Basteln:</b> Lege Quadrate aus Klebezetteln, Legosteinen oder Münzen, so wie die <a href="https://www.stiftung-kinder-forschen.de/fileadmin/Redaktion/6b_Experimente_NEU/PDF/Zahlen_Zaehlen_Rechnen_Alles_Quadratisch.pdf">Stiftung Kinder forschen</a> es vorschlägt.</p>
+
+  <h3>Etwas unklar?</h3>
+  <p>Frag Claude! Zum Beispiel: „Warum sind die Sprünge zwischen Quadratzahlen immer ungerade?“ oder „Gib mir eine Knobelaufgabe zu Quadratzahlen.“</p>
+
+  <nav class="weiter">
+    <a href="0002-einmaleins-check.html">← Einmaleins-Check</a>
+    <a href="../index.html">Kursübersicht</a>
+    <span class="quelle">Lektion 4: Zehnerpotenzen und große Zahlen (kommt bald)</span>
+  </nav>
+</main>
+<script src="../assets/kurs.js"></script>
+</body>
+</html>
