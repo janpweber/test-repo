@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Was ist eine Potenz?</title>
+<link rel="stylesheet" href="../assets/kurs.css">
+</head>
+<body>
+<main class="seite">
+  <p class="kicker">Lektion 1 · ungefähr 10 Minuten</p>
+  <h1>Potenzen sind eine Abkürzung fürs Malnehmen</h1>
+  <p class="lead">Das Wort Potenz hast du schon gehört. Heute machst du es sicher: Am Ende kannst du jede Potenz in eine Malaufgabe verwandeln und ausrechnen.</p>
+
+  <h2>1. Aufwärmen: Was weißt du noch?</h2>
+  <div class="kasten">
+    <p>Was bedeutet <b>2<sup>3</sup></b>? Überleg kurz. Sag es laut oder schreib es auf einen Zettel. <b>Erst dann</b> klickst du.</p>
+    <button type="button" data-zeige="aufloesung">Ich habe es aufgeschrieben</button>
+    <p id="aufloesung" hidden><b>2<sup>3</sup> = 2 · 2 · 2 = 8.</b> Wenn du 6 aufgeschrieben hast: Das passiert vielen. Bei Punkt 3 siehst du, warum es falsch ist.</p>
+  </div>
+
+  <h2>2. Spiel mit der Potenz-Maschine</h2>
+  <p>Drück die Knöpfe. Schau dir an, was sich unten ändert, wenn du die <span class="blau"><b>Basis</b></span> und wenn du den <span class="rot"><b>Exponenten</b></span> veränderst.</p>
+  <div data-maschine data-basis="2" data-exponent="3"></div>
+
+  <div class="kasten merke">
+    <p class="hand blau">Merke</p>
+    <p>Eine <b>Potenz</b> ist eine Malaufgabe, in der immer die gleiche Zahl malgenommen wird.</p>
+    <p class="formel"><span class="blau">2</span><sup class="rot">3</sup> = 2 · 2 · 2 = 8</p>
+    <ul>
+      <li>Die große Zahl unten heißt <b class="blau">Basis</b>. Das ist die Zahl, die malgenommen wird.</li>
+      <li>Die kleine Zahl oben heißt <b class="rot">Exponent</b>. Sie sagt, <b>wie oft</b> die Basis in der Malaufgabe vorkommt.</li>
+    </ul>
+    <p>Man liest 2<sup>3</sup> als „zwei hoch drei“.</p>
+    <p class="quelle">Quellen: <a href="https://studyflix.de/mathematik-schueler/potenzen-4728">Studyflix: Potenzen</a> („Du multiplizierst die 2 dreimal mit sich selbst, deswegen schreibst du 2 hoch 3“) · <a href="https://schullv.de/potenzen">SchulLV: Potenzen</a></p>
+  </div>
+
+  <h2>3. Die Fehlerfalle</h2>
+  <div class="kasten falle">
+    <p class="hand rot">Achtung: 2<sup>3</sup> ist nicht 2 · 3!</p>
+    <p>Mal ist eine Abkürzung für Plus. Hoch ist eine Abkürzung für Mal. Jede Stufe kürzt die vorige ab:</p>
+    <div class="scroll">
+    <table>
+      <tr><th>Stufe</th><th>Kurz</th><th>Lang</th><th>Ergebnis</th></tr>
+      <tr><td style="text-align:left">Plus</td><td>2 + 2 + 2</td><td>2 + 2 + 2</td><td>6</td></tr>
+      <tr><td style="text-align:left">Mal</td><td>2 · 3</td><td>2 + 2 + 2</td><td>6</td></tr>
+      <tr><td style="text-align:left">Hoch</td><td>2<sup>3</sup></td><td>2 · 2 · 2</td><td><b>8</b></td></tr>
+    </table>
+    </div>
+    <p>Bei 2 · 3 zählst du die Zwei dreimal <b>zusammen</b>. Bei 2<sup>3</sup> nimmst du die Zwei dreimal <b>mal</b>.</p>
+  </div>
+
+  <h2>4. Kurzes Quiz</h2>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Welche Zahl ist bei 5<sup>2</sup> die Basis?</p>
+    <div class="optionen">
+      <button type="button" data-richtig data-erklaerung="Die Basis ist die große Zahl unten.">5</button>
+      <button type="button" data-tipp="Die 2 ist die kleine Zahl oben. Das ist der Exponent.">2</button>
+      <button type="button" data-tipp="Die 7 kommt in 5² gar nicht vor.">7</button>
+      <button type="button" data-tipp="Die 3 kommt in 5² gar nicht vor.">3</button>
+    </div>
+  </div>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Wie oft steht die 3 da, wenn du 3<sup>4</sup> als Malaufgabe schreibst?</p>
+    <div class="optionen">
+      <button type="button" data-tipp="Der Exponent ist 4. Er sagt, wie oft die 3 dasteht.">2</button>
+      <button type="button" data-tipp="Die 3 ist die Basis. Wie oft sie dasteht, sagt der Exponent.">3</button>
+      <button type="button" data-richtig data-erklaerung="3 · 3 · 3 · 3. Die 3 steht viermal da.">4</button>
+      <button type="button" data-tipp="Schau auf die kleine Zahl oben.">5</button>
+    </div>
+  </div>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Was ist 2<sup>3</sup>?</p>
+    <div class="optionen">
+      <button type="button" data-tipp="Das ist 2 · 3. Die Fehlerfalle! Rechne 2 · 2 · 2.">6</button>
+      <button type="button" data-richtig data-erklaerung="2 · 2 · 2 = 8.">8</button>
+      <button type="button" data-tipp="Das ist 2 + 3. Bei Potenzen wird malgenommen.">5</button>
+      <button type="button" data-tipp="Das ist 3 · 3, also 3². Hier ist 2 die Basis.">9</button>
+    </div>
+  </div>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Welche Zahl ist größer: 2<sup>3</sup> oder 3<sup>2</sup>?</p>
+    <div class="optionen">
+      <button type="button" data-tipp="2³ = 2 · 2 · 2 = 8. Und 3² = 3 · 3 = ?">2³ ist größer</button>
+      <button type="button" data-richtig data-erklaerung="3² = 9 und 2³ = 8. Basis und Exponent tauschen ändert das Ergebnis!">3² ist größer</button>
+      <button type="button" data-tipp="Rechne beide aus: 2 · 2 · 2 und 3 · 3.">Das ist gleich</button>
+    </div>
+  </div>
+
+  <h2>5. Jetzt rechnest du</h2>
+  <p>Schreib die Potenz im Kopf oder auf dem Zettel als Malaufgabe. Dann rechne aus. Mit der Enter-Taste kannst du auch prüfen.</p>
+  <div class="aufgabe" data-rechnen data-tipps='{"6":"6 wäre 3 · 2. Bei 3² steht die 3 zweimal da: 3 · 3.","5":"5 wäre 3 + 2. Potenz heißt malnehmen: 3 · 3."}'>
+    <div class="zeile"><span class="term">3<sup>2</sup> =</span><input type="text" inputmode="numeric" data-loesung="9" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"8":"8 wäre 2 · 4. Zähl die Zweien: 2 · 2 · 2 · 2.","6":"6 wäre 2 + 4. Rechne 2 · 2 · 2 · 2."}' data-hilfe="Schritt für Schritt: 2 · 2 = 4, dann 4 · 2 = 8, dann 8 · 2 = …">
+    <div class="zeile"><span class="term">2<sup>4</sup> =</span><input type="text" inputmode="numeric" data-loesung="16" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"10":"10 wäre 5 · 2. Rechne 5 · 5.","7":"7 wäre 5 + 2. Rechne 5 · 5."}'>
+    <div class="zeile"><span class="term">5<sup>2</sup> =</span><input type="text" inputmode="numeric" data-loesung="25" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"5":"1 · 1 · 1 · 1 · 1. Eins mal eins bleibt immer eins."}' data-erklaerung="Eins hoch irgendwas ist immer 1.">
+    <div class="zeile"><span class="term">1<sup>5</sup> =</span><input type="text" inputmode="numeric" data-loesung="1" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"30":"30 wäre 10 · 3. Rechne 10 · 10 · 10.","100":"100 ist 10 · 10, also 10². Da fehlt noch eine 10."}' data-erklaerung="Bei 10³ hängst du einfach 3 Nullen an die 1.">
+    <div class="zeile"><span class="term">10<sup>3</sup> =</span><input type="text" inputmode="numeric" data-loesung="1000" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"12":"12 wäre 4 · 3. Rechne 4 · 4 · 4.","16":"16 ist 4 · 4. Das ist erst 4². Noch einmal mal 4!"}' data-hilfe="Schritt für Schritt: 4 · 4 = 16, dann 16 · 4 = …">
+    <div class="zeile"><span class="term">4<sup>3</sup> =</span><input type="text" inputmode="numeric" data-loesung="64" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+
+  <h2>6. Rückwärts: Mach aus der Malaufgabe eine Potenz</h2>
+  <p>Welche Zahl wird malgenommen? Das ist die Basis. Wie oft steht sie da? Das ist der Exponent.</p>
+  <div class="aufgabe" data-rechnen data-tipps='{"3|7":"Fast! Vertauscht. Die 7 wird malgenommen, also ist 7 die Basis."}'>
+    <div class="zeile"><span class="term">7 · 7 · 7 =</span> Basis <input type="text" class="klein" inputmode="numeric" data-loesung="7" aria-label="Basis"> Exponent <input type="text" class="klein" inputmode="numeric" data-loesung="3" aria-label="Exponent"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"2|6":"Fast! Vertauscht. Die 6 wird malgenommen, also ist 6 die Basis."}' data-erklaerung="6 · 6 = 6². Das sagt man auch „6 zum Quadrat“.">
+    <div class="zeile"><span class="term">6 · 6 =</span> Basis <input type="text" class="klein" inputmode="numeric" data-loesung="6" aria-label="Basis"> Exponent <input type="text" class="klein" inputmode="numeric" data-loesung="2" aria-label="Exponent"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"5|2":"Fast! Vertauscht. Die 2 wird malgenommen, also ist 2 die Basis.","2|4":"Zähl die Zweien nochmal ganz genau."}'>
+    <div class="zeile"><span class="term">2 · 2 · 2 · 2 · 2 =</span> Basis <input type="text" class="klein" inputmode="numeric" data-loesung="2" aria-label="Basis"> Exponent <input type="text" class="klein" inputmode="numeric" data-loesung="5" aria-label="Exponent"><button type="button">Prüfen</button></div>
+  </div>
+
+  <h2>7. Blitzrunde</h2>
+  <p>Acht gemischte Aufgaben, jedes Mal neu. <b>Mach die Blitzrunde morgen und übermorgen noch einmal.</b> Wenn du nach einer Pause übst, merkst du dir Potenzen viel länger.</p>
+  <div class="aufgabe blitz" data-blitz data-anzahl="8"></div>
+
+  <h2>Geschafft!</h2>
+  <div class="kasten merke">
+    <p><b>Das kannst du jetzt:</b> Du weißt, was Basis und Exponent bedeuten. Du verwandelst jede Potenz in eine Malaufgabe und rechnest sie aus. Und du tappst nicht mehr in die Falle 2<sup>3</sup> = 6.</p>
+    <p>Zum Wiederholen gibt es den <a href="../reference/spickzettel-potenzen.html">Spickzettel</a>. Den kannst du ausdrucken und ins Heft legen.</p>
+  </div>
+
+  <h3>Zum Nachlesen und Anschauen</h3>
+  <p><a href="https://studyflix.de/mathematik-schueler/potenzen-4728">Studyflix: Potenzen (Seite mit Video für Schüler)</a>. Schau dir dort nur den Anfang an: was eine Potenz ist und wie man sie ausrechnet. Weiter hinten geht es um Sachen, die erst in späteren Klassen drankommen.</p>
+
+  <h3>Etwas unklar?</h3>
+  <p>Frag Claude! Claude ist dein Lehrer für diesen Kurs und erklärt dir alles noch einmal anders, wenn du willst. Du kannst zum Beispiel fragen: „Warum ist 1<sup>5</sup> nicht 5?“ oder „Gib mir noch fünf Aufgaben.“ Du kannst auch deine Eltern bitten, die Frage für dich einzutippen.</p>
+
+  <nav class="weiter">
+    <a href="../index.html">← Kursübersicht</a>
+    <a href="../reference/spickzettel-potenzen.html">Spickzettel</a>
+    <span class="quelle">Lektion 2: Quadratzahlen (kommt bald)</span>
+  </nav>
+</main>
+<script src="../assets/kurs.js"></script>
+</body>
+</html>

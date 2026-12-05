@@ -1,0 +1,103 @@
+/* VOICE: freundlich, ruhig, direkt – wie eine gute Nachhilfelehrerin, Du-Form, kurze Sätze.
+   IDEA: das karierte Rechenheft – Königsblau ist der Füller, Rot ist der Korrekturstift.
+   PICTURE: die Potenz-Maschine – Basis und Exponent groß, darunter die Faktoren als Kästchen.
+   COLOUR and TYPE: Weiß mit Kästchen, Königsblau #1f3fbf, Rotstift #d6332a; nachts Tafelgrün. Nunito + Caveat.
+   LAYOUT: eine Spalte wie eine Heftseite, max. 720px; Aufgaben als nummerierte Kästen. */
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Caveat:wght@600&display=swap");
+
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#13231d);
+  --grid:light-dark(#e3ecf8,#1d3329);
+  --ink:light-dark(#1a1d2b,#eef3ec);
+  --soft:light-dark(#5a6072,#a9bcb1);
+  --blue:light-dark(#1f3fbf,#9db4ff);
+  --red:light-dark(#d6332a,#ff8a80);
+  --ok:light-dark(#1f7a4d,#7fe0a8);
+  --card:light-dark(#ffffff,#182c25);
+  --line:light-dark(#c9d6ea,#2c4a3d);
+  --tint:light-dark(#eef2ff,#1e3a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;color:var(--ink);font:17px/1.6 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.seite{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px) 64px}
+a{color:var(--blue);text-underline-offset:3px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:900;margin:.2em 0 .3em;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:900;margin:2em 0 .5em;text-wrap:balance}
+h3{font-size:19px;margin:1.4em 0 .3em}
+p,li{max-width:66ch}
+.kicker{color:var(--soft);font-weight:700;margin:0}
+.lead{font-size:19px}
+.hand{font-family:Caveat,"Comic Sans MS",cursive;font-size:24px;line-height:1.2}
+.rot{color:var(--red)}.blau{color:var(--blue)}
+.kasten{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.kasten.merke{border-color:var(--blue);background:var(--tint)}
+.kasten.falle{border-color:var(--red)}
+.kasten > :first-child{margin-top:0}.kasten > :last-child{margin-bottom:0}
+.formel{font-size:clamp(26px,6vw,38px);font-weight:900;text-align:center;margin:12px 0;white-space:nowrap;overflow-x:auto}
+sup{font-size:.6em;line-height:0}
+.quelle{font-size:14px;color:var(--soft)}
+.quelle a{color:inherit}
+nav.weiter{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;border-top:2px solid var(--line);margin-top:40px;padding-top:16px}
+footer{font-size:14px;color:var(--soft);margin-top:24px}
+
+/* Knöpfe und Eingaben */
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);
+  background:var(--card);color:var(--blue);cursor:pointer}
+button:hover{background:var(--tint)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input[type=text]{font:inherit;font-size:20px;font-weight:700;width:5.5em;min-height:44px;padding:6px 10px;border:2px solid var(--line);
+  border-radius:10px;background:var(--card);color:var(--ink);text-align:center}
+input.klein{width:3.5em}
+
+/* Quiz und Rechenfeld */
+.aufgabe{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.aufgabe .frage{font-weight:700;margin:0 0 10px}
+.optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.optionen button{width:100%}
+.optionen button.richtig{border-color:var(--ok);color:var(--ok)}
+.optionen button.falsch{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.zeile{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.zeile .term{font-size:26px;font-weight:900;white-space:nowrap}
+.rueck{min-height:1.4em;margin:10px 0 0}
+.rueck.ok{color:var(--ok)}.rueck.nein{color:var(--red)}
+.rueck.ok,.rueck.nein{font-family:Caveat,"Comic Sans MS",cursive;font-size:24px;line-height:1.2}
+
+/* Potenz-Maschine */
+.maschine{background:var(--card);border:3px solid var(--blue);border-radius:20px;padding:20px;margin:22px 0}
+.m-kopf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.m-teil{display:flex;flex-direction:column;align-items:center;gap:6px}
+.m-teil .hand{color:var(--soft)}
+.m-regler{display:flex;gap:8px}
+.m-regler button{width:44px;padding:0;font-size:22px}
+.m-potenz{font-size:clamp(64px,16vw,110px);font-weight:900;line-height:1;color:var(--blue);white-space:nowrap}
+.m-potenz sup{color:var(--red);font-size:.55em;vertical-align:super}
+.m-faktoren{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:18px 0 6px}
+.m-faktor{min-width:52px;height:52px;display:grid;place-items:center;border:2px solid var(--blue);border-radius:10px;
+  font-size:26px;font-weight:900;color:var(--blue);background:var(--tint);animation:rein .25s ease-out}
+.m-mal{font-size:24px;font-weight:900;color:var(--soft)}
+.m-ergebnis{text-align:center;font-size:clamp(26px,6vw,36px);font-weight:900}
+.m-satz{text-align:center;color:var(--soft);margin:4px 0 0}
+@keyframes rein{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.m-faktor{animation:none}}
+
+/* Blitzrunde */
+.blitz .stand{font-weight:700;color:var(--soft)}
+
+/* Tabellen (Spickzettel) */
+table{border-collapse:collapse;width:100%;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:right;white-space:nowrap}
+th{background:var(--tint);text-align:center}
+.scroll{overflow-x:auto}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+
+@media print{
+  body{background:#fff;color:#000;font-size:12pt}
+  .seite{padding:0;max-width:none}
+  button,.nicht-drucken,nav.weiter{display:none!important}
+  .kasten,.aufgabe,.maschine{break-inside:avoid}
+  a{color:#000}
+}
