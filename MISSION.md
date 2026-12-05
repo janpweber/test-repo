@@ -10,9 +10,10 @@ Das Kind hat Potenzen im Unterricht schon gehabt, aber der Stoff sitzt noch nich
 - Wandelt eine Malaufgabe mit gleichen Faktoren in eine Potenz um und umgekehrt.
 
 ## Constraints
+- Gymnasium in Berlin, 5. Klasse (grundständiges Gymnasium). Maßstab ist, was im Unterricht drankommt.
 - Das Kind (5. Klasse, etwa 10–11 Jahre) arbeitet die Lektionen selbst durch: kindgerechte Sprache, Du-Form, viel Interaktion.
 - Etwa 10 Minuten pro Lektion, mehrmals pro Woche.
-- Einmaleins nicht als „sicher“ angegeben: Zahlen klein halten, Rechenschritte zeigen.
+- Einmaleins „okay, aber nicht sicher“: Zahlen klein halten, Zwischenschritte anbieten; Quadratzahlen-Übungen festigen nebenbei das Einmaleins.
 
 ## Out of scope
 - Potenzgesetze, negative Basen oder Exponenten, Exponent 0, Wurzeln (kommen erst in späteren Klassen).

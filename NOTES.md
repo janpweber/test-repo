@@ -3,6 +3,8 @@
 - Lernende: Kind, 5. Klasse, arbeitet die Lektionen selbst durch. Sprache: Deutsch, Du-Form, kurze Sätze, kindgerecht.
 - Die Person, die /teach gestartet hat, diktiert meistens (Erkennungsfehler sinngemäß lesen).
 - Lektionen etwa 10 Minuten, mehrmals pro Woche. Blitzrunde (`data-blitz`) als Wiederholung mit Abstand einsetzen.
-- Einmaleins wurde nicht als sicher angegeben: kleine Zahlen, Zwischenschritte als Hilfe (`data-hilfe`). Beim nächsten Mal nachfragen, ob das Einmaleins sitzt.
+- Einmaleins „okay, aber nicht sicher“ (Auskunft 2026-12-05): kleine Zahlen, Zwischenschritte als Hilfe (`data-hilfe`).
+- Schule: Gymnasium in Berlin, Klasse 5.
 - Bausteine in `assets/kurs.js`: data-quiz, data-rechnen, data-maschine, data-blitz, data-zeige. Stil in `assets/kurs.css` (Rechenheft-Look, Königsblau und Rotstift).
-- Offene Fragen: Bundesland und Schulform? Typische Aufgaben aus dem Unterricht oder der Klassenarbeit?
+- Offene Frage: Welche Aufgaben kamen im Unterricht vor (Heft, Arbeitsblätter, Schulbuch)?
+- Plan: Lektion 2 Quadratzahlen 1² bis 10² (übt nebenbei das Einmaleins), Lektion 3 Zehnerpotenzen und große Zahlen (Berlin Kl. 5: Zahlen bis zu einer Million).

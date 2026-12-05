@@ -8,6 +8,14 @@
   Übungsaufgaben zu Zehnerpotenzen. Use for: geplante Lektion zu großen Zahlen.
 - [SchulLV: Potenzen](https://schullv.de/potenzen)
   Kurze Definition: Eine Potenz besteht immer aus Basis und Exponent; Rechenbeispiele. Use for: Begriffe, Beispiele.
+- [Rahmenlehrplan Berlin-Brandenburg, Teil C Mathematik 1–10 (Kopie auf hcg-berlin.de)](https://hcg-berlin.de/wp-content/uploads/rahmenlehrplan-teil-c_mathe-1-10.pdf)
+  Gültiger Lehrplan für Berlin (seit 2024/25). Use for: Abgleich, was in Berlin verlangt wird. Noch nicht gelesen: Host aus der Sitzung nicht erreichbar.
+- [Bildungsserver Berlin-Brandenburg: Planungshilfe Mathematik Jahrgangsstufe 5](https://bildungsserver.berlin-brandenburg.de/fileadmin/bbb/unterricht/faecher/naturwissenschaften/mathematik/Planungshilfen_kompetenzorientierter_Unterricht/Grundschule/Jahrgangsstufe_5_Planungshilfe_fuer_den_MU.pdf)
+  Offizielle Planungshilfe für Klasse 5. Use for: Themen und Reihenfolge in Klasse 5. Noch nicht gelesen.
+- [Bildungsserver Berlin-Brandenburg: Planungshilfe Potenzen und Wurzeln (Jg. 8)](https://bildungsserver.berlin-brandenburg.de/fileadmin/bbb/unterricht/faecher/naturwissenschaften/mathematik/Planungshilfen_kompetenzorientierter_Unterricht/PH_Ma_08_Potenzen_Wurzeln_2024-09-12.pdf)
+  Laut Suchergebnis werden Potenzen und Wurzeln in Berlin-Brandenburg systematisch erst in Jahrgang 8 behandelt. Use for: Grenze ziehen, was über Klasse 5 hinausgeht.
+- [Schulinternes Curriculum Mathematik, Hans-Carl-Gymnasium Berlin (ab 2025/26)](https://hcg-berlin.de/wp-content/uploads/SchiC-Ma_ab-2025_26.pdf)
+  Beispiel eines Berliner Gymnasiums; Klasse 5 behandelt laut Suchergebnis natürliche Zahlen bis zu einer Million. Use for: typischer Kontext von Potenzen in Klasse 5 (große Zahlen, Zehnerpotenzen).
 - [LehrplanPLUS Bayern, Gymnasium Klasse 5, Mathematik](https://www.lehrplanplus.bayern.de/fachlehrplan/gymnasium/5/mathematik)
   Lehrplan: Potenzen mit natürlichen Exponenten, Zehnerpotenzen für große Zahlen, automatisiertes Wissen der Quadratzahlen bis 400. Use for: Festlegen, was in Klasse 5 verlangt wird. Nur über Suchergebnisse geprüft, die Seite selbst war aus der Sitzung nicht abrufbar.
 - [Bayern: Verbindliche Schwerpunktsetzungen Gymnasium Klasse 5 (PDF)](https://www.distanzunterricht.bayern.de/fileadmin/user_upload/lernenzuhause/Gymnasium/deutsch_englisch_mathe/M_Schwerpunktsetzungen_5.pdf)
@@ -19,6 +27,6 @@
 
 ## Gaps
 
-- Bundesland und Schulform sind unbekannt. Lehrpläne sind Ländersache; die Quellen oben stammen aus Bayern.
+- Berliner Quellen nur über Suchergebnisse geprüft; die Bayern-Quellen dienen nur zum Vergleich. Am verlässlichsten sind Heft, Arbeitsblätter und Buch aus dem Unterricht des Kindes.
 - Es fehlt noch ein gutes kindgerechtes Video speziell für die 5. Klasse (Studyflix richtet sich eher an ältere Schüler).
-- Seiten von de.serlo.org und lehrplanplus.bayern.de waren aus dieser Sitzung nicht abrufbar (Netzwerkregeln der Umgebung).
+- Seiten von de.serlo.org, lehrplanplus.bayern.de, klett.de, hcg-berlin.de und ong.berlin waren aus dieser Sitzung nicht abrufbar (Netzwerkregeln der Umgebung).
