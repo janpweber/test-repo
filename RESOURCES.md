@@ -4,6 +4,14 @@
 
 - [Studyflix: Potenzen (Schüler-Seite mit Video)](https://studyflix.de/mathematik-schueler/potenzen-4728)
   Erklärt Potenz als wiederholte Multiplikation (2 · 2 · 2 = 2³). Nur der Anfang passt zur 5. Klasse, später kommen Potenzgesetze und negative Exponenten. Use for: Primärquelle zum Anschauen in Lektion 1.
+- [Studyflix: Was ist eine Zehnerpotenz?](https://studyflix.de/mathematik-schueler/zehnerpotenzen-3311)
+  Exponent = Anzahl der Nullen; der Teil zu negativen Exponenten ist zu weit für Klasse 5. Use for: Primärquelle Lektion 4.
+- [Studyflix: Wie viele Nullen hat eine Million?](https://studyflix.de/mathematik/grosse-zahlen-4195/wie-viele-nullen-hat-eine-million)
+  Million = 10⁶, Milliarde = 10⁹. Use for: Zahlwörter großer Zahlen.
+- [Studyflix: Quadratzahlen](https://studyflix.de/mathematik-schueler/quadratzahlen-3528)
+  Definition, Muster mit ungeraden Zahlen, Quadratzahlen bis 400. Use for: Primärquelle Lektion 3.
+- [Stiftung Kinder forschen: Alles quadratisch (PDF)](https://www.stiftung-kinder-forschen.de/fileadmin/Redaktion/6b_Experimente_NEU/PDF/Zahlen_Zaehlen_Rechnen_Alles_Quadratisch.pdf)
+  Quadrate aus Zetteln legen. Use for: Bastel- und Legeideen zu Quadratzahlen.
 - [Studyflix: Zehnerpotenzen, Aufgaben](https://studyflix.de/mathematik-schueler/zehnerpotenzen-3311/aufgaben)
   Übungsaufgaben zu Zehnerpotenzen. Use for: geplante Lektion zu großen Zahlen.
 - [SchulLV: Potenzen](https://schullv.de/potenzen)

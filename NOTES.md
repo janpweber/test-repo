@@ -9,5 +9,5 @@
 - Schule: Gymnasium in Berlin, Klasse 5.
 - Bausteine in `assets/kurs.js`: data-quiz, data-rechnen, data-maschine, data-blitz, data-zeige. Stil in `assets/kurs.css` (Rechenheft-Look, Königsblau und Rotstift).
 - Offene Frage: Welche Aufgaben kamen im Unterricht vor (Heft, Arbeitsblätter, Schulbuch)?
-- Plan: Lektion 4 Zehnerpotenzen und große Zahlen (Berlin Kl. 5: Zahlen bis zu einer Million). Jede Lektion mit persönlichem Einmaleins-Aufwärmen beginnen (LR 0003). Einmaleins-Check etwa ab 2026-12-19 wiederholen.
-- Bausteine: data-check (Listen je Person, data-ziel), data-quadrat.
+- Plan: Lektion 4 Zehnerpotenzen ist fertig. Idee für Lektion 5: Reihenfolge beim Rechnen (Potenz vor Punkt vor Strich), vorher mit dem Unterricht abgleichen. Jede Lektion mit persönlichem Einmaleins-Aufwärmen beginnen (LR 0003). Einmaleins-Check etwa ab 2026-12-19 wiederholen.
+- Bausteine: data-check (Listen je Person, data-ziel), data-quadrat, data-zehner.

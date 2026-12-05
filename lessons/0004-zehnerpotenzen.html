@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zehnerpotenzen</title>
+<link rel="stylesheet" href="../assets/kurs.css">
+</head>
+<body>
+<main class="seite">
+  <p class="kicker">Lektion 4 · ungefähr 10 Minuten</p>
+  <h1>Zehnerpotenzen: große Zahlen ganz kurz</h1>
+  <p class="lead">Eine Million mit allen Nullen aufzuschreiben ist mühsam, und man verzählt sich leicht. Mit Zehnerpotenzen geht es ganz kurz, und du kannst sie fast ohne Rechnen ausrechnen.</p>
+
+  <h2>1. Dein Aufwärmen</h2>
+  <p>Deine persönlichen Einmaleins-Aufgaben, diesmal mit zwei Quadratzahlen aus Lektion 3. Schlägst du deinen Rekord?</p>
+  <div class="aufgabe" data-check data-titel="Aufwärmen Lektion 4" data-schnell="4" data-aufgaben='{
+    "Kind M":[["7 · 8","56"],["6 · 9","54"],["8 · 9","72"],["63 : 7","9"],["42 : 6","7"],["4 · 8","32"],["8²","64"],["7²","49"]],
+    "Kind P":[["4 · 6","24"],["8 · 8","64"],["9 · 4","36"],["6 · 8","48"],["72 : 9","8"],["9 · 3","27"],["6²","36"],["9²","81"]],
+    "Erwachsene":[["6 · 7","42"],["7 · 8","56"],["7 · 9","63"],["4 · 8","32"],["42 : 6","7"],["56 : 8","7"],["9²","81"],["7²","49"]]}'></div>
+
+  <h2>2. Weißt du es noch?</h2>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Was ist 8<sup>2</sup>?</p>
+    <div class="optionen">
+      <button type="button" data-tipp="16 wäre 8 · 2. Bei 8² steht die 8 zweimal da: 8 · 8.">16</button>
+      <button type="button" data-richtig data-erklaerung="8 · 8 = 64. Ein 8 · 8-Quadrat hat 64 Kästchen.">64</button>
+      <button type="button" data-tipp="56 ist 8 · 7. Eins zu wenig.">56</button>
+      <button type="button" data-tipp="81 ist 9 · 9, also 9².">81</button>
+    </div>
+  </div>
+
+  <h2>3. Die Zehner-Maschine</h2>
+  <p>Drück auf Plus und schau auf die roten Nullen. Was fällt dir auf, wenn du den Exponenten mit der Zahl der Nullen vergleichst?</p>
+  <div data-zehner data-n="3"></div>
+
+  <div class="kasten merke">
+    <p class="hand blau">Merke</p>
+    <p>Eine <b>Zehnerpotenz</b> ist eine Potenz mit der Basis 10. Der Exponent sagt dir, wie viele Nullen hinter der 1 stehen.</p>
+    <p class="formel">10<sup class="rot">6</sup> = 1.000.000</p>
+    <p>Das liegt daran, dass jedes „mal 10“ eine Null hinten anhängt: 10 · 10 = 100, 100 · 10 = 1.000 und so weiter.</p>
+    <ul>
+      <li>10<sup>3</sup> = 1.000 = <b>tausend</b></li>
+      <li>10<sup>6</sup> = 1.000.000 = <b>eine Million</b></li>
+      <li>10<sup>9</sup> = 1.000.000.000 = <b>eine Milliarde</b></li>
+    </ul>
+    <p class="quelle">Quellen: <a href="https://studyflix.de/mathematik-schueler/zehnerpotenzen-3311">Studyflix: Was ist eine Zehnerpotenz?</a> · <a href="https://studyflix.de/mathematik/grosse-zahlen-4195/wie-viele-nullen-hat-eine-million">Studyflix: Wie viele Nullen hat eine Million?</a></p>
+  </div>
+
+  <h2>4. Zwei Fehlerfallen</h2>
+  <div class="kasten falle">
+    <p class="hand rot">Falle 1: 10<sup>3</sup> ist nicht 30.</p>
+    <p>Wie in Lektion 1: Der Exponent heißt <b>malnehmen</b>, nicht mal 3. Also 10<sup>3</sup> = 10 · 10 · 10 = 1.000.</p>
+    <p class="hand rot">Falle 2: Nullen verzählen.</p>
+    <p>Bei langen Zahlen helfen die Punkte. Sie teilen die Zahl von hinten in Dreiergruppen: 1.000.000 hat zwei Dreiergruppen, also 3 + 3 = 6 Nullen. Eine Million ist darum tausend mal tausend: 10<sup>3</sup> · 10<sup>3</sup>.</p>
+  </div>
+
+  <h2>5. Jetzt rechnest du</h2>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Wie viele Nullen hat 10<sup>5</sup>?</p>
+    <div class="optionen">
+      <button type="button" data-tipp="Der Exponent ist 5. Er sagt, wie viele Nullen es sind.">3</button>
+      <button type="button" data-tipp="Fast! Schau noch einmal auf den Exponenten.">4</button>
+      <button type="button" data-richtig data-erklaerung="10⁵ = 100.000, das sind hunderttausend.">5</button>
+      <button type="button" data-tipp="Eine zu viel. Der Exponent ist 5.">6</button>
+    </div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"40":"40 wäre 10 · 4. Bei 10⁴ hängst du 4 Nullen an die 1.","1000":"1.000 hat nur 3 Nullen. Das ist 10³.","100000":"Eine Null zu viel. Der Exponent ist 4."}'>
+    <div class="zeile"><span class="term">10<sup>4</sup> =</span><input type="text" inputmode="numeric" data-loesung="10000" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"7":"Zähl nur die Nullen, nicht die 1.","1000000":"Gesucht ist der Exponent: Wie viele Nullen hat die Zahl?","3":"Das sind die Dreiergruppen. Jede Gruppe hat 3 Nullen."}' data-erklaerung="Eine Million ist 10⁶.">
+    <p class="frage">Eine Million als Zehnerpotenz:</p>
+    <div class="zeile"><span class="term">1.000.000 = 10 hoch</span><input type="text" class="klein" inputmode="numeric" data-loesung="6" aria-label="Exponent"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"6":"6 Nullen hat eine Million. Eine Milliarde ist tausendmal so groß: noch 3 Nullen mehr.","12":"Zu viele! Das wäre eine Billion."}' data-erklaerung="1.000.000.000: drei Dreiergruppen, also 9 Nullen.">
+    <p class="frage">Wie viele Nullen hat eine Milliarde?</p>
+    <div class="zeile"><input type="text" class="klein" inputmode="numeric" data-loesung="9" aria-label="Anzahl"><span class="term">Nullen</span><button type="button">Prüfen</button></div>
+  </div>
+
+  <h2>6. Profi-Stufe: Große Zahlen mit Zehnerpotenzen</h2>
+  <p>Mit Zehnerpotenzen kannst du auch Zahlen wie 3.000 oder 70.000 kurz schreiben:</p>
+  <div class="kasten merke">
+    <p class="formel">3 · 10<sup>3</sup> = 3 · 1.000 = 3.000</p>
+    <p>Die Zahl vorne bleibt, und dahinter kommen so viele Nullen, wie der Exponent sagt.</p>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"12":"12 wäre 4 · 3. Rechne zuerst 10³ = 1.000, dann 4 · 1.000.","4000000":"Zu viele Nullen. 10³ hat 3 Nullen."}' data-erklaerung="4 · 1.000 = 4.000.">
+    <div class="zeile"><span class="term">4 · 10<sup>3</sup> =</span><input type="text" inputmode="numeric" data-loesung="4000" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"7000":"Eine Null fehlt. 10⁴ hat 4 Nullen.","28":"28 wäre 7 · 4. Rechne 7 · 10.000."}' data-erklaerung="7 · 10.000 = 70.000.">
+    <div class="zeile"><span class="term">7 · 10<sup>4</sup> =</span><input type="text" inputmode="numeric" data-loesung="70000" aria-label="Ergebnis"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-rechnen data-tipps='{"5":"Die 5 steht schon vorne. Gesucht ist der Exponent: Wie viele Nullen hat 50.000?","3":"Zähl die Nullen in 50.000 noch einmal."}'>
+    <div class="zeile"><span class="term">50.000 = 5 · 10 hoch</span><input type="text" class="klein" inputmode="numeric" data-loesung="4" aria-label="Exponent"><button type="button">Prüfen</button></div>
+  </div>
+  <div class="aufgabe" data-quiz>
+    <p class="frage">Knobelfrage: Was ist größer, 10<sup>3</sup> oder 2<sup>10</sup>?</p>
+    <div class="optionen">
+      <button type="button" data-richtig data-erklaerung="2¹⁰ = 1.024, also ein bisschen mehr als 10³ = 1.000. Nachrechnen: 2, 4, 8, 16, 32, 64, 128, 256, 512, 1.024.">2¹⁰ ist größer</button>
+      <button type="button" data-tipp="Rechne 2¹⁰ aus: Verdopple zehnmal, angefangen bei 2.">10³ ist größer</button>
+      <button type="button" data-tipp="Knapp daneben! Rechne 2¹⁰ ganz genau aus.">Das ist gleich</button>
+    </div>
+  </div>
+
+  <div class="kasten">
+    <p class="hand blau">Zehnerpotenzen im Alltag</p>
+    <p>„Kilo“ bedeutet tausend. 1 Kilometer sind 1.000 Meter, also 10<sup>3</sup> Meter. 1 Kilogramm sind 1.000 Gramm, also 10<sup>3</sup> Gramm.</p>
+  </div>
+
+  <h2>7. Zehnerpotenzen-Sprint</h2>
+  <p>12 Aufgaben auf Zeit, vorwärts und rückwärts. Bei „10 hoch ▢“ tippst du den Exponenten ein. Die Punkte darfst du weglassen: 1000000 zählt genauso wie 1.000.000.</p>
+  <div class="aufgabe" data-check data-titel="Zehnerpotenzen-Sprint" data-schnell="4" data-aufgaben='[
+    ["10²","100"],["10³","1000"],["10⁴","10000"],["10⁵","100000"],["10⁶","1000000"],["10¹","10"],
+    ["1.000 = 10 hoch ▢","3"],["100.000 = 10 hoch ▢","5"],["Million = 10 hoch ▢","6"],
+    ["3 · 10²","300"],["5 · 10³","5000"],["2 · 10⁴","20000"]]'></div>
+
+  <h2>8. Wiederholung von Lektion 1</h2>
+  <div class="aufgabe blitz" data-blitz data-anzahl="4"></div>
+
+  <h2>Geschafft!</h2>
+  <div class="kasten merke">
+    <p><b>Das kannst du jetzt:</b> Du rechnest jede Zehnerpotenz aus, indem du Nullen zählst. Du weißt, dass eine Million 10<sup>6</sup> und eine Milliarde 10<sup>9</sup> ist. Und du schreibst große Zahlen wie 70.000 kurz als 7 · 10<sup>4</sup>.</p>
+    <p>Die Zehnerpotenzen mit ihren Namen stehen auf dem <a href="../reference/spickzettel-potenzen.html">Spickzettel</a>.</p>
+  </div>
+
+  <h3>Zum Nachlesen und Anschauen</h3>
+  <p><a href="https://studyflix.de/mathematik-schueler/zehnerpotenzen-3311">Studyflix: Was ist eine Zehnerpotenz?</a> Lies den Anfang. Der Teil über Zahlen kleiner als 1 (negative Exponenten) kommt erst in späteren Klassen.</p>
+  <p><b>Zum Ausprobieren:</b> Frag Papa, wie viele Einwohner Berlin oder Deutschland ungefähr hat. Wie viele Nullen hat die Zahl, und welche Zehnerpotenz liegt am nächsten?</p>
+
+  <h3>Etwas unklar?</h3>
+  <p>Frag Claude! Zum Beispiel: „Wie heißt die Zahl nach der Milliarde?“ oder „Warum hängt mal 10 immer eine Null an?“</p>
+
+  <nav class="weiter">
+    <a href="0003-quadratzahlen.html">← Lektion 3: Quadratzahlen</a>
+    <a href="../index.html">Kursübersicht</a>
+  </nav>
+</main>
+<script src="../assets/kurs.js"></script>
+</body>
+</html>

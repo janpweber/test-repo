@@ -115,3 +115,8 @@ th{background:var(--tint);text-align:center}
 .q-feld{display:grid;gap:4px;width:min(100%,340px);aspect-ratio:1;margin:16px auto 6px}
 .q-feld span{background:var(--blue);border-radius:4px}
 .q-feld span.q-neu{background:var(--tint);border:2px solid var(--blue)}
+
+/* Zehner-Maschine (data-zehner) */
+.z-potenz{font-size:clamp(56px,14vw,90px)}
+.z-zahl{text-align:center;font-size:clamp(26px,7.5vw,44px);font-weight:900;white-space:nowrap;overflow-x:auto}
+[data-zehner] .m-faktor{min-width:44px;font-size:22px}

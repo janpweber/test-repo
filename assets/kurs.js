@@ -6,7 +6,8 @@
    data-check    – Kurztest mit Zeitmessung. data-aufgaben='[["6 · 7","42"],…]' oder je Person '{"Kind M":[…],…}',
                    data-personen='["Kind M","Kind P","Erwachsene"]', data-titel, data-schnell (Sekunden, Standard 4),
                    data-ziel='{"name":"Papa","punkte":250}'. Am Ende Auswertung und Text zum Kopieren für Claude.
-   data-quadrat  – Quadrat-Baukasten: n·n Kästchen, n mit Knöpfen 1 bis 10. Optional data-n. */
+   data-quadrat  – Quadrat-Baukasten: n·n Kästchen, n mit Knöpfen 1 bis 10. Optional data-n.
+   data-zehner   – Zehner-Maschine: 10 hoch n (1 bis 9), Malaufgabe, Zahl mit roten Nullen und Zahlwort. Optional data-n. */
 {
   const de = n => n.toLocaleString('de-DE');
   const pot = (a, n) => `${a}<sup>${n}</sup>`;
@@ -174,7 +175,7 @@
     };
     const antwort = () => {
       const inp = box.querySelector('input');
-      const w = inp.value.trim();
+      const w = inp.value.trim().replace(/[.\s]/g, '');
       if (!w) return;
       const ms = performance.now() - t0;
       const [frage, loesung] = liste[i];
@@ -252,6 +253,30 @@
       const d = e.target.closest('button')?.dataset.d;
       if (d === '-') n = Math.max(1, n - 1);
       if (d === '+') n = Math.min(10, n + 1);
+      if (d) zeichne();
+    });
+    zeichne();
+  }
+
+  /* Zehner-Maschine */
+  const zahlwort = ['', 'zehn', 'hundert', 'tausend', 'zehntausend', 'hunderttausend', 'eine Million', 'zehn Millionen', 'hundert Millionen', 'eine Milliarde'];
+  for (const box of document.querySelectorAll('[data-zehner]')) {
+    let n = +box.dataset.n || 3;
+    box.classList.add('maschine');
+    box.innerHTML = `<div class="q-kopf"><div class="m-regler"><button type="button" data-d="-" aria-label="Exponent kleiner">−</button><button type="button" data-d="+" aria-label="Exponent größer">+</button></div>
+      <div class="m-potenz z-potenz" aria-live="polite"></div></div>
+      <div class="m-faktoren"></div><div class="z-zahl"></div><p class="m-satz"></p>`;
+    const zeichne = () => {
+      box.querySelector('.z-potenz').innerHTML = pot(10, n);
+      box.querySelector('.m-faktoren').innerHTML = Array.from({ length: n }, () => '<span class="m-faktor">10</span>').join('<span class="m-mal">·</span>');
+      const txt = de(10 ** n);
+      box.querySelector('.z-zahl').innerHTML = '= ' + [...txt].map(c => c === '0' ? '<span class="rot">0</span>' : c).join('');
+      box.querySelector('.m-satz').textContent = `${n} ${n === 1 ? 'Null' : 'Nullen'}, gesprochen: ${zahlwort[n]}.`;
+    };
+    box.addEventListener('click', e => {
+      const d = e.target.closest('button')?.dataset.d;
+      if (d === '-') n = Math.max(1, n - 1);
+      if (d === '+') n = Math.min(9, n + 1);
       if (d) zeichne();
     });
     zeichne();
