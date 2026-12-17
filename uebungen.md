@@ -69,6 +69,11 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 
 ---
 
+## Trainingsplan (Stand 2026-12-17)
+
+- **Täglich ca. 20 Minuten** Übungen: Brücke (3), Beinheben (4), Fußkontakt (5)
+- **Nicht** in den 20 Minuten: Wärme-Entspannung (1), Stuhl-Aufstehen (2) — Häufigkeit dieser beiden noch offen ❓
+
 ## Gemeinsame Grundposition (Übungen 3–5)
 
 Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ankippen → unterer Rücken flach am Boden → Position **während der ganzen Übung** halten.
@@ -76,7 +81,7 @@ Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ank
 ## Offene Fragen für den nächsten Termin
 
 1. Wiederholungen, Sätze, Pausen je Übung?
-2. Wie oft pro Woche/Tag die ganze Serie?
+2. ~~Wie oft die Serie?~~ → täglich ~20 min (geklärt); offen: Häufigkeit Übung 1 und 2
 3. Haltezeit Übung 4 (und 5)?
 4. Übung 1: Dauer-Richtwert, Beinlagerung, Häufigkeit?
 5. Atmung bei den Übungen?
