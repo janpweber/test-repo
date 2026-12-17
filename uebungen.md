@@ -69,6 +69,19 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 
 ---
 
+## 6. Oberschenkel dehnen (Rückseite) in Rückenlage
+
+- **Ziel:** Oberschenkel (hintere Muskulatur) dehnen
+- **Variante A – mit Handtuch:**
+  - **Start:** Rückenlage; Handtuch (o. ä.) an der **Ferse** ansetzen
+  - **Ablauf:** Bein mit dem Handtuch **langsam** Richtung Schulter ziehen, dehnen, langsam zurück; dann anderes Bein
+- **Variante B – an der Wand:**
+  - **Start:** Rückenlage, Gesäß nah an der Wand, beide Beine hoch an die Wand gelegt
+  - **Ablauf:** schauen, ob man näher an die Wand rücken kann → dehnt die Beine; **beide Beine gleichzeitig**
+- **Dauer/Wdh.:** bis zu **2 Minuten** dehnen; am Anfang **nicht zu viel wollen**, langsam steigern
+- **Achten auf:** **langsam** ziehen, kein Ruckeln
+- **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Wdh./Sätze, Häufigkeit? ❓ Knie gestreckt oder leicht gebeugt? ❓ Schmerz-/Dehngrenze (Ziehen ok, Schmerz nicht)? ❓ Wie weit Gesäß von der Wand am Anfang?
+
 ## Trainingsplan (Stand 2026-12-17)
 
 - **Täglich ca. 20 Minuten** Übungen: Brücke (3), Beinheben (4), Fußkontakt (5)
@@ -94,7 +107,8 @@ Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ank
 5. Atmung bei den Übungen?
 6. Schmerzgrenze / Abbruchkriterium?
 7. Aktiv stehen: genaue Haltung (Füße, Knie, Becken, Bauch, Gewicht)?
-8. Stimmen die Beschreibungen? Worauf besonders achten?
+8. Dehnung (Übung 6): Dehngrenze, Knie, Zählung in 20 Min, Häufigkeit?
+9. Stimmen die Beschreibungen? Worauf besonders achten?
 
 ## Spätere Idee: Erinnerungs-App
 
