@@ -39,8 +39,8 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
   4. Langsam und kontrolliert absenken
 - **Dauer/Wdh.:** Halten 15 s; ❓ Anzahl Wiederholungen/Sätze
 - **Achten auf:** Bauch bleibt eingezogen; Po-Muskeln aktiv; Füße drücken vollflächig in den Boden; Hoch und Runter langsam; **Gewicht mittig**, Becken bleibt gerade (nicht zur rechten Seite verlagern)
-- **Fehler:** Hohlkreuz, Knie fallen nach innen/außen, Schwung; **Tendenz rechts:** rechte Seite arbeitet mehr, links schwächer → links bewusst aktivieren, kann sich anstrengender anfühlen
-- **Offen:** ❓ Pause zwischen Wdh.? ❓ Atmung (weiteratmen?) ❓ Tipp gegen Schiefstand rechts/links (Spiegel, Hand am Becken)?
+- **Fehler:** Hohlkreuz, Knie fallen nach innen/außen, Schwung; **Kontrolle:** Spiegel oder Hand am Becken (beides geht); alle 3 Fußpunkte beider Füße am Boden, **rechter großer Zeh hebt oft ab** → bewusst runterdrücken. **Tendenz rechts:** rechte Seite arbeitet mehr, links schwächer → links bewusst aktivieren, kann sich anstrengender anfühlen
+- **Offen:** ❓ Pause zwischen Wdh.? ❓ Atmung (weiteratmen?)
 
 ## 4. Beinheben in Rückenlage (Bein im 90°-Winkel)
 
@@ -64,7 +64,7 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
   2. Vorne außen (Kleinzehenballen)
   3. Ferse
 - **Dauer/Wdh.:** ❓ Haltezeit, ❓ Wdh.
-- **Achten auf:** Rücken bleibt flach; Knie hüftbreit
+- **Achten auf:** Rücken bleibt flach; Knie hüftbreit; **rechter großer Zeh (Großzehenballen) hebt häufig ab** → bewusst mitdrücken
 - **Offen:** ❓ Füße am Boden aufgestellt (wie bei Brücke) oder Beine in der Luft/an Wand? "90°" mehrdeutig. ❓ Drei Punkte richtig benannt?
 
 ---
