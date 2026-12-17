@@ -38,9 +38,9 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
   3. **15 Sekunden halten**
   4. Langsam und kontrolliert absenken
 - **Dauer/Wdh.:** Halten 15 s; ❓ Anzahl Wiederholungen/Sätze
-- **Achten auf:** Bauch bleibt eingezogen; Po-Muskeln aktiv; Füße drücken vollflächig in den Boden; Hoch und Runter langsam
-- **Fehler:** Hohlkreuz, Knie fallen nach innen/außen, Schwung
-- **Offen:** ❓ Pause zwischen Wdh.? ❓ Atmung (weiteratmen?)
+- **Achten auf:** Bauch bleibt eingezogen; Po-Muskeln aktiv; Füße drücken vollflächig in den Boden; Hoch und Runter langsam; **Gewicht mittig**, Becken bleibt gerade (nicht zur rechten Seite verlagern)
+- **Fehler:** Hohlkreuz, Knie fallen nach innen/außen, Schwung; **Tendenz rechts:** rechte Seite arbeitet mehr, links schwächer → links bewusst aktivieren, kann sich anstrengender anfühlen
+- **Offen:** ❓ Pause zwischen Wdh.? ❓ Atmung (weiteratmen?) ❓ Tipp gegen Schiefstand rechts/links (Spiegel, Hand am Becken)?
 
 ## 4. Beinheben in Rückenlage (Bein im 90°-Winkel)
 
