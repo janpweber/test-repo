@@ -1,0 +1,88 @@
+# Krankengymnastik-Übungen
+
+Stand: 2026-12-17 · Status: Entwurf, noch nicht mit Therapeut:in abgestimmt.
+Offene Punkte mit ❓ markiert → beim nächsten Termin klären.
+
+Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler · Offen**
+
+---
+
+## 1. Wärme-Entspannung (Lendenbereich)
+
+- **Ziel:** tiefe Muskelentspannung unterer Rücken
+- **Start:** auf dem Rücken liegen, Beine hochgelagert; Kirschkernkissen oder Wärmflasche im Lendenbereich (unterer Rücken)
+- **Ablauf:** liegen bleiben, solange die Wärme "durchstrahlt"
+- **Dauer/Wdh.:** nach Gefühl (bis Wärme durchgedrungen); Richtwert in Minuten ❓
+- **Achten auf:** entspannt atmen, nichts anspannen
+- **Offen:** ❓ Beine auf Stuhl/Würfel oder an Wand? ❓ Wie oft pro Tag/Woche? ❓ Wärme-Temperatur/Obergrenze?
+
+## 2. Aufstehen vom Stuhl an der Wand
+
+- **Ziel:** Kraft Gesäß (Po) + Oberschenkel, kontrollierte Bewegung
+- **Start:** Stuhl direkt vor einer Wand; Sitzen; Zehenspitzen berühren die Wand
+- **Ablauf:**
+  1. In **4 Sekunden** langsam aufstehen, ohne Schwung
+  2. Langsam wieder hinsetzen, nicht fallen lassen
+- **Dauer/Wdh.:** ❓ Anzahl Wiederholungen/Sätze
+- **Achten auf:** Kraft kommt aus Po + Oberschenkeln; Knie berühren die Wand **nicht**; Oberkörper berührt die Wand **nicht**
+- **Fehler:** Schwung holen, in den Stuhl plumpsen, Knie/Oberkörper an der Wand
+- **Offen:** ❓ Hinsetzen auch 4 s? ❓ Arme: verschränkt/vor der Brust? ❓ Fußabstand (hüftbreit?)
+
+## 3. Brücke
+
+- **Ziel:** Gesäß, Rumpfstabilität, Lendenbereich aktivieren
+- **Start:** Rückenlage, Füße und Knie **hüftbreit**, Füße aufgestellt
+- **Ablauf:**
+  1. Bauchnabel Richtung Boden ziehen/drücken → unterer Rücken liegt flach (Lendenbereich aktiv)
+  2. Becken langsam und kontrolliert anheben, bis Bauch–Oberschenkel eine gerade Linie bilden
+  3. **15 Sekunden halten**
+  4. Langsam und kontrolliert absenken
+- **Dauer/Wdh.:** Halten 15 s; ❓ Anzahl Wiederholungen/Sätze
+- **Achten auf:** Bauch bleibt eingezogen; Po-Muskeln aktiv; Füße drücken vollflächig in den Boden; Hoch und Runter langsam
+- **Fehler:** Hohlkreuz, Knie fallen nach innen/außen, Schwung
+- **Offen:** ❓ Pause zwischen Wdh.? ❓ Atmung (weiteratmen?)
+
+## 4. Beinheben in Rückenlage (Bein im 90°-Winkel)
+
+- **Ziel:** Bauch-/Rumpfkontrolle bei bewegtem Bein
+- **Start:** Rückenlage, Beine aufgestellt (90° Winkel in Knie/Hüfte); Becken ankippen + Bauch einziehen, sodass der Rücken **flach** auf dem Boden liegt
+- **Ablauf:**
+  1. Ein Bein langsam und kontrolliert anheben, bis Oberschenkel 90° zum Boden steht
+  2. Halten ❓
+  3. Langsam und kontrolliert wieder ablegen
+  4. Gleiches mit dem anderen Bein
+- **Dauer/Wdh.:** Haltezeit **noch nicht bekannt** ❓; Wdh. ❓; Seitenwechsel: abwechselnd oder erst alle links, dann rechts? ❓
+- **Achten auf:** Rücken bleibt die ganze Zeit flach (kein Hohlkreuz); Füße und Zehen entspannt
+- **Offen:** ❓ Unterschenkel beim Anheben: 90° im Knie gebeugt (Tischposition)? ❓ Haltezeit
+
+## 5. Fußkontakt (Drei-Punkt-Belastung)
+
+- **Ziel:** gleichmäßiger Bodendruck über den Fuß, Körperwahrnehmung
+- **Start:** Rückenlage, Beine 90°, Knie und Füße **hüftbreit**; Bauchnabel zum Boden, Becken ankippen → Rücken flach
+- **Ablauf:** die drei Fußpunkte gleichzeitig und gleichmäßig in den Boden drücken:
+  1. Vorne innen (Großzehenballen)
+  2. Vorne außen (Kleinzehenballen)
+  3. Ferse
+- **Dauer/Wdh.:** ❓ Haltezeit, ❓ Wdh.
+- **Achten auf:** Rücken bleibt flach; Knie hüftbreit
+- **Offen:** ❓ Füße am Boden aufgestellt (wie bei Brücke) oder Beine in der Luft/an Wand? "90°" mehrdeutig. ❓ Drei Punkte richtig benannt?
+
+---
+
+## Gemeinsame Grundposition (Übungen 3–5)
+
+Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ankippen → unterer Rücken flach am Boden → Position **während der ganzen Übung** halten.
+
+## Offene Fragen für den nächsten Termin
+
+1. Wiederholungen, Sätze, Pausen je Übung?
+2. Wie oft pro Woche/Tag die ganze Serie?
+3. Haltezeit Übung 4 (und 5)?
+4. Übung 1: Dauer-Richtwert, Beinlagerung, Häufigkeit?
+5. Atmung bei den Übungen?
+6. Schmerzgrenze / Abbruchkriterium?
+7. Stimmen die Beschreibungen? Worauf besonders achten?
+
+## Spätere Idee: Erinnerungs-App
+
+Datenmodell pro Übung: `name`, `ziel`, `schritte[]`, `dauer_s` (Halten), `wiederholungen`, `saetze`, `pause_s`, `hinweise[]`, `häufigkeit`. Funktionen: Timer (4 s runter, 15 s halten), Erinnerung, Abhak-Protokoll.
