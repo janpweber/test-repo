@@ -52,7 +52,7 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
   3. Langsam und kontrolliert wieder ablegen
   4. Gleiches mit dem anderen Bein
 - **Dauer/Wdh.:** Haltezeit **noch nicht bekannt** ❓; Wdh. ❓; Seitenwechsel: abwechselnd oder erst alle links, dann rechts? ❓
-- **Achten auf:** Rücken bleibt die ganze Zeit flach (kein Hohlkreuz); Füße und Zehen entspannt
+- **Achten auf:** Rücken bleibt die ganze Zeit flach (kein Hohlkreuz); **Füße und Zehen entspannt** (nicht anspannen/krallen)
 - **Offen:** ❓ Unterschenkel beim Anheben: 90° im Knie gebeugt (Tischposition)? ❓ Haltezeit
 
 ## 5. Fußkontakt (Drei-Punkt-Belastung)
@@ -79,7 +79,7 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
   - **Start:** Rückenlage, Gesäß nah an der Wand, beide Beine hoch an die Wand gelegt
   - **Ablauf:** schauen, ob man näher an die Wand rücken kann → dehnt die Beine; **beide Beine gleichzeitig**
 - **Dauer/Wdh.:** bis zu **2 Minuten** dehnen; am Anfang **nicht zu viel wollen**, langsam steigern
-- **Achten auf:** **langsam** ziehen, kein Ruckeln
+- **Achten auf:** **langsam** ziehen, kein Ruckeln; **Zehen entspannt** (nicht anspannen/krallen)
 - **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Wdh./Sätze, Häufigkeit? ❓ Knie gestreckt oder leicht gebeugt? ❓ Schmerz-/Dehngrenze (Ziehen ok, Schmerz nicht)? ❓ Wie weit Gesäß von der Wand am Anfang?
 
 ## Trainingsplan (Stand 2026-12-17)
