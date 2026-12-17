@@ -74,6 +74,13 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 - **Täglich ca. 20 Minuten** Übungen: Brücke (3), Beinheben (4), Fußkontakt (5)
 - **Nicht** in den 20 Minuten: Wärme-Entspannung (1), Stuhl-Aufstehen (2) — Häufigkeit dieser beiden noch offen ❓
 
+## Alltagshinweis: Aktiv stehen (keine Übung, dauerhaft)
+
+- **Ziel:** Gelenke/Rücken entlasten, Muskeln statt Bänder tragen lassen
+- **Regel:** Beim Stehen Knie **nicht durchdrücken** (nicht überstrecken); leicht locker lassen
+- **Erinnerung:** regelmäßig über den Tag (Häufigkeit selbst festlegen)
+- **Offen:** ❓ Was heißt "aktiv stehen" genau (Fußstellung, Becken, Bauchspannung, Gewicht verteilt)? ❓ Bei langem Stehen/Warten besonders achten?
+
 ## Gemeinsame Grundposition (Übungen 3–5)
 
 Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ankippen → unterer Rücken flach am Boden → Position **während der ganzen Übung** halten.
@@ -86,8 +93,9 @@ Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ank
 4. Übung 1: Dauer-Richtwert, Beinlagerung, Häufigkeit?
 5. Atmung bei den Übungen?
 6. Schmerzgrenze / Abbruchkriterium?
-7. Stimmen die Beschreibungen? Worauf besonders achten?
+7. Aktiv stehen: genaue Haltung (Füße, Knie, Becken, Bauch, Gewicht)?
+8. Stimmen die Beschreibungen? Worauf besonders achten?
 
 ## Spätere Idee: Erinnerungs-App
 
-Datenmodell pro Übung: `name`, `ziel`, `schritte[]`, `dauer_s` (Halten), `wiederholungen`, `saetze`, `pause_s`, `hinweise[]`, `häufigkeit`. Funktionen: Timer (4 s runter, 15 s halten), Erinnerung, Abhak-Protokoll.
+Datenmodell pro Übung: `name`, `ziel`, `schritte[]`, `dauer_s` (Halten), `wiederholungen`, `saetze`, `pause_s`, `hinweise[]`, `häufigkeit`. Zusätzlich Dauer-Erinnerung "Knie nicht durchdrücken" (Intervall frei einstellbar). Funktionen: Timer (4 s runter, 15 s halten), Erinnerung, Abhak-Protokoll.
