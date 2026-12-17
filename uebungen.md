@@ -64,7 +64,7 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
   2. Vorne außen (Kleinzehenballen)
   3. Ferse
 - **Dauer/Wdh.:** ❓ Haltezeit, ❓ Wdh.
-- **Achten auf:** Rücken bleibt flach; Knie hüftbreit; **rechter großer Zeh (Großzehenballen) hebt häufig ab** → bewusst mitdrücken
+- **Achten auf:** **Po-Muskeln NICHT anspannen** (Becken nicht anheben); Rücken bleibt flach; Knie hüftbreit; **rechter großer Zeh (Großzehenballen) hebt häufig ab** → bewusst mitdrücken
 - **Offen:** ❓ Füße am Boden aufgestellt (wie bei Brücke) oder Beine in der Luft/an Wand? "90°" mehrdeutig. ❓ Drei Punkte richtig benannt?
 
 ---
