@@ -75,13 +75,32 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 - **Variante A – mit Handtuch:**
   - **Start:** Rückenlage; Handtuch (o. ä.) an der **Ferse** ansetzen
   - **Ablauf:** Bein mit dem Handtuch **langsam** Richtung Schulter ziehen, dehnen, langsam zurück; dann anderes Bein
-  - **Zugrichtung:** Handtuch an der **Ferse** → Richtung **Oberkörper** ziehen; Handtuch vorne am **Fußballen** → **parallel nach unten** (Richtung Boden/Körper entlang) ziehen
+  - **Zugrichtung:** Handtuch an der **Ferse** → Richtung **Oberkörper** ziehen; Handtuch vorne am **Fußballen** → **parallel nach unten** ziehen: Bein bleibt gestreckt, Zug Richtung Boden, am Bein entlang
 - **Variante B – an der Wand:**
   - **Start:** Rückenlage, Gesäß nah an der Wand, beide Beine hoch an die Wand gelegt
   - **Ablauf:** schauen, ob man näher an die Wand rücken kann → dehnt die Beine; **beide Beine gleichzeitig**
 - **Dauer/Wdh.:** bis zu **2 Minuten** dehnen; am Anfang **nicht zu viel wollen**, langsam steigern
 - **Achten auf:** **langsam** ziehen, kein Ruckeln; **Zehen entspannt** (nicht anspannen/krallen); **Muskelzittern/Wackeln ist völlig okay**, nur nicht übertreiben
-- **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Wdh./Sätze, Häufigkeit? ❓ Knie gestreckt oder leicht gebeugt? ❓ "parallel runterziehen" bei Ballen: genaue Richtung (Bein bleibt gestreckt nach oben, Zug Richtung Boden/Körper)? ❓ Schmerz-/Dehngrenze (Ziehen ok, Schmerz nicht)? ❓ Wie weit Gesäß von der Wand am Anfang?
+- **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Wdh./Sätze, Häufigkeit? ❓ Knie gestreckt oder leicht gebeugt? ❓ Schmerz-/Dehngrenze (Ziehen ok, Schmerz nicht)? ❓ Wie weit Gesäß von der Wand am Anfang?
+
+## 7. Ausfallschritt mit Kniebeuge
+
+- **Ziel:** Kraft Beine/Po, Kniekontrolle
+- **Start:** Stand, aufrecht
+- **Ablauf:**
+  1. Großen Schritt nach vorne
+  2. **Langsam** runtergehen (Kniebeuge)
+  3. Unten **halten** ❓ (Dauer)
+  4. **Langsam** wieder hoch
+- **Dauer/Wdh.:** ❓ Haltezeit, Wdh., Sätze, Seitenwechsel
+- **Achten auf:**
+  - Schritt **schön weit**
+  - Vorderes Knie geht **nicht über die Zehen** (Zehen bleiben beim Runtergehen sichtbar)
+  - Vorderes Knie **nicht nach innen abdriften** (X-Stellung): lieber leicht nach **außen** drehen
+  - Vorne alle **3 Fußpunkte** (Großzehenballen, Kleinzehenballen, Ferse) gleichmäßig am Boden belastet
+  - Hinteres Knie berührt den **Boden nicht**
+- **Fehler:** Knie nach innen (X), Knie über Zehen, zu kurzer Schritt, hinteres Knie setzt auf, Schwung
+- **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Tiefe (Winkel vorne)? ❓ Oberkörper aufrecht? ❓ Hände (Hüfte/Seite)? ❓ Atmung?
 
 ## Trainingsplan (Stand 2026-12-17)
 
@@ -109,7 +128,8 @@ Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ank
 6. Schmerzgrenze / Abbruchkriterium?
 7. Aktiv stehen: genaue Haltung (Füße, Knie, Becken, Bauch, Gewicht)?
 8. Dehnung (Übung 6): Dehngrenze, Knie, Zählung in 20 Min, Häufigkeit?
-9. Stimmen die Beschreibungen? Worauf besonders achten?
+9. Ausfallschritt (Übung 7): Haltezeit, Tiefe, Wdh., Zählung in 20 Min, Oberkörper/Hände?
+10. Stimmen die Beschreibungen? Worauf besonders achten?
 
 ## Spätere Idee: Erinnerungs-App
 
