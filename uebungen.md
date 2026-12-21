@@ -75,12 +75,13 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 - **Variante A – mit Handtuch:**
   - **Start:** Rückenlage; Handtuch (o. ä.) an der **Ferse** ansetzen
   - **Ablauf:** Bein mit dem Handtuch **langsam** Richtung Schulter ziehen, dehnen, langsam zurück; dann anderes Bein
+  - **Zugrichtung:** Handtuch an der **Ferse** → Richtung **Oberkörper** ziehen; Handtuch vorne am **Fußballen** → **parallel nach unten** (Richtung Boden/Körper entlang) ziehen
 - **Variante B – an der Wand:**
   - **Start:** Rückenlage, Gesäß nah an der Wand, beide Beine hoch an die Wand gelegt
   - **Ablauf:** schauen, ob man näher an die Wand rücken kann → dehnt die Beine; **beide Beine gleichzeitig**
 - **Dauer/Wdh.:** bis zu **2 Minuten** dehnen; am Anfang **nicht zu viel wollen**, langsam steigern
-- **Achten auf:** **langsam** ziehen, kein Ruckeln; **Zehen entspannt** (nicht anspannen/krallen)
-- **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Wdh./Sätze, Häufigkeit? ❓ Knie gestreckt oder leicht gebeugt? ❓ Schmerz-/Dehngrenze (Ziehen ok, Schmerz nicht)? ❓ Wie weit Gesäß von der Wand am Anfang?
+- **Achten auf:** **langsam** ziehen, kein Ruckeln; **Zehen entspannt** (nicht anspannen/krallen); **Muskelzittern/Wackeln ist völlig okay**, nur nicht übertreiben
+- **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Wdh./Sätze, Häufigkeit? ❓ Knie gestreckt oder leicht gebeugt? ❓ "parallel runterziehen" bei Ballen: genaue Richtung (Bein bleibt gestreckt nach oben, Zug Richtung Boden/Körper)? ❓ Schmerz-/Dehngrenze (Ziehen ok, Schmerz nicht)? ❓ Wie weit Gesäß von der Wand am Anfang?
 
 ## Trainingsplan (Stand 2026-12-17)
 
