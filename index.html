@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tägliche Übungen</title>
+<meta name="claude:search" content="Übungsbegleiter für die tägliche Krankengymnastik. Man startet das Tagesprogramm oder einzelne Übungen, folgt einem Timer mit Phasen (langsam hoch, halten, langsam runter) und Hinweisen zur Ausführung, hakt Übungen ab und sieht die letzten sieben Tage. Dazu eine Erinnerung, beim Stehen die Knie nicht durchzudrücken. Heller, ruhiger Look mit großen Zahlen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: eine Spalte, Karten je Übung, Vollbild-Overlay für den Timer */
+:root{
+  --bg:#f3f6f6; --surface:#ffffff; --ink:#14282b; --muted:#5a6f72; --line:#d5e0e1;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d9efec;
+  --warn:#b45309; --warn-soft:#fdecd2; --good:#15803d;
+  --font-body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --font-display:"Outfit","Atkinson Hyperlegible",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1819; --surface:#162526; --ink:#e6f0f0; --muted:#93a9ab; --line:#27403f;
+    --accent:#4fd1c5; --accent-ink:#06201d; --accent-soft:#17383a;
+    --warn:#f6ad55; --warn-soft:#3a2a12; --good:#68d391; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1819; --surface:#162526; --ink:#e6f0f0; --muted:#93a9ab; --line:#27403f;
+  --accent:#4fd1c5; --accent-ink:#06201d; --accent-soft:#17383a;
+  --warn:#f6ad55; --warn-soft:#3a2a12; --good:#68d391; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.45}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:20px 16px 80px;display:flex;flex-direction:column;gap:20px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+header{display:flex;flex-direction:column;gap:4px}
+header h1{font-size:28px}
+.summary{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.ring{--p:0;width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--line) 0)}
+.ring span{width:56px;height:56px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums}
+.summary .txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.week{display:flex;gap:6px;margin-top:6px}
+.day{width:26px;text-align:center;font-size:12px;color:var(--muted)}
+.day i{display:block;width:18px;height:18px;margin:2px auto 0;border-radius:50%;border:2px solid var(--line)}
+.day.done i{background:var(--accent);border-color:var(--accent)}
+.day.part i{border-color:var(--accent);background:var(--accent-soft)}
+.day.today{color:var(--ink);font-weight:700}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--accent);color:var(--accent-ink);min-height:48px}
+.btn.alt{background:var(--accent-soft);color:var(--ink)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.big{width:100%;font-size:19px;min-height:56px}
+section{display:flex;flex-direction:column;gap:10px}
+section>h2{font-size:19px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card.done{border-color:var(--accent)}
+.row{display:flex;gap:12px;align-items:center}
+.row .grow{flex:1;min-width:0}
+.card h3{font-size:18px}
+.check{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none;display:grid;place-items:center;font-weight:700;color:var(--accent-ink)}
+.check[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+details summary{cursor:pointer;color:var(--accent);font-weight:700;min-height:32px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-left:20px}
+details li{margin:3px 0}
+.params{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.params label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--muted)}
+.params input{width:90px;font:inherit;font-size:17px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:700}
+.stand{background:var(--warn-soft);border:1px solid var(--warn);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.stand h2{color:var(--warn)}
+.banner{position:sticky;top:8px;z-index:5;background:var(--warn);color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.banner[hidden]{display:none}
+.banner button{margin-left:auto;background:#fff;color:#7a3a05;border:0;border-radius:10px;padding:10px 14px;font-weight:700;min-height:44px}
+/* Läufer */
+#run{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;padding:16px;gap:14px;overflow:auto}
+#run.on{display:flex}
+#run .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#run .top h2{font-size:22px}
+#run .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:240px}
+#run .phase{font-family:var(--font-display);font-size:30px;font-weight:700;text-wrap:balance}
+#run .count{font-family:var(--font-display);font-size:120px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+#run .info{color:var(--muted)}
+#run .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;width:100%}
+#run .bar b{display:block;height:100%;width:0;background:var(--accent)}
+#run .cues{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+#run .cues strong{font-size:14px;color:var(--muted)}
+#run .ctrl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#run.move .count{color:var(--accent)}
+#run.hold .count{color:var(--warn)}
+#run.rest .count{color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.ring{transition:background .3s}}
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="banner" hidden role="alert">
+    <span>Knie locker lassen, nicht durchdrücken. Aktiv stehen.</span>
+    <button id="bannerOk" type="button">OK</button>
+  </div>
+
+  <header>
+    <h1>Tägliche Übungen</h1>
+    <div class="muted" id="today"></div>
+  </header>
+
+  <div class="summary">
+    <div class="ring" id="ring"><span id="ringTxt">0/3</span></div>
+    <div class="txt">
+      <strong id="sumTitle">Heute</strong>
+      <span class="muted small" id="sumSub"></span>
+      <div class="week" id="week" aria-label="Letzte sieben Tage"></div>
+    </div>
+  </div>
+
+  <button class="btn big" id="startAll" type="button">Tagesprogramm starten</button>
+
+  <section>
+    <h2>Täglich, ca. 20 Minuten</h2>
+    <div id="listCore"></div>
+  </section>
+
+  <section>
+    <h2>Zusätzlich</h2>
+    <p class="muted small" style="margin:0">Dehnen und Ausfallschritt: Häufigkeit und Zählung in den 20 Minuten noch offen.</p>
+    <div id="listExtra"></div>
+  </section>
+
+  <section>
+    <h2>Nicht in den 20 Minuten</h2>
+    <div id="listOther"></div>
+  </section>
+
+  <div class="stand">
+    <h2>Aktiv stehen</h2>
+    <div>Beim Stehen die Knie <strong>nicht durchdrücken</strong>, leicht locker lassen.</div>
+    <div class="row">
+      <button class="btn alt" id="standToggle" type="button" aria-pressed="false">Erinnerung aus</button>
+      <label class="muted small">alle
+        <input id="standMin" type="number" min="5" max="240" step="5" style="width:70px;font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"> Min
+      </label>
+    </div>
+    <div class="small muted">Die Erinnerung läuft nur, solange diese Seite geöffnet ist.</div>
+  </div>
+
+  <p class="muted small">Mit <span class="tag">Annahme</span> markierte Werte sind noch nicht mit der Therapeutin abgestimmt. Ändere sie hier, sobald du es weißt. Gespeichert wird nur in diesem Browser.</p>
+</main>
+
+<div id="run" role="dialog" aria-modal="true" aria-label="Übung läuft">
+  <div class="top">
+    <div>
+      <h2 id="runName"></h2>
+      <div class="muted small" id="runQueue"></div>
+    </div>
+    <button class="btn ghost" id="runEnd" type="button">Beenden</button>
+  </div>
+  <div class="stage">
+    <div class="phase" id="runPhase"></div>
+    <div class="count" id="runCount">0</div>
+    <div class="bar"><b id="runBar"></b></div>
+    <div class="info" id="runInfo"></div>
+  </div>
+  <div class="cues"><strong>Achten auf</strong><div id="runCues"></div></div>
+  <div class="ctrl">
+    <button class="btn ghost" id="runPrev" type="button">Zurück</button>
+    <button class="btn" id="runPause" type="button">Pause</button>
+    <button class="btn ghost" id="runSkip" type="button">Weiter</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- Daten ---------- */
+const EX = [
+  { id:"bruecke", name:"Brücke", group:"core",
+    goal:"Gesäß und Rumpf, Lendenbereich aktiv",
+    steps:["Rückenlage, Füße und Knie hüftbreit","Bauchnabel zum Boden, Rücken flach","Becken langsam anheben bis Bauch und Oberschenkel eine Gerade bilden","15 Sekunden halten","Langsam und kontrolliert absenken"],
+    cues:["Bauch bleibt eingezogen","Po-Muskeln aktiv","Füße drücken vollflächig in den Boden, alle 3 Punkte, rechter großer Zeh bleibt unten","Gewicht mittig, nicht nach rechts verlagern (Spiegel oder Hand am Becken)","Hoch und runter langsam"],
+    params:[{k:"reps",l:"Wiederholungen",d:5,min:1,max:30,guess:true},{k:"hold",l:"Halten (s)",d:15,min:3,max:60},{k:"ramp",l:"Hoch/runter (s)",d:4,min:2,max:10,guess:true},{k:"rest",l:"Pause (s)",d:5,min:0,max:60,guess:true}],
+    phases(p){const a=[];for(let i=1;i<=p.reps;i++){const inf=`Wiederholung ${i} von ${p.reps}`;
+      a.push({label:"Becken langsam anheben",sec:p.ramp,kind:"move",info:inf},{label:"Halten, Gewicht mittig",sec:p.hold,kind:"hold",info:inf},{label:"Langsam absenken",sec:p.ramp,kind:"move",info:inf});
+      if(i<p.reps&&p.rest)a.push({label:"Pause, Rücken flach lassen",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"beinheben", name:"Beinheben in Rückenlage", group:"core",
+    goal:"Bauch und Rumpf kontrollieren, während ein Bein sich bewegt",
+    steps:["Rückenlage, Beine im 90°-Winkel aufgestellt","Becken ankippen, Bauch einziehen, Rücken flach","Ein Bein langsam anheben, bis der Oberschenkel 90° zum Boden steht","Halten","Langsam ablegen, dann anderes Bein"],
+    cues:["Rücken bleibt die ganze Zeit flach","Füße und Zehen entspannt","Langsam heben, langsam ablegen"],
+    params:[{k:"reps",l:"Runden (je beide Beine)",d:5,min:1,max:30,guess:true},{k:"hold",l:"Halten (s)",d:5,min:0,max:30,guess:true},{k:"ramp",l:"Heben/ablegen (s)",d:4,min:2,max:10,guess:true},{k:"rest",l:"Pause (s)",d:3,min:0,max:60,guess:true}],
+    phases(p){const a=[];for(let i=1;i<=p.reps;i++)for(const s of["links","rechts"]){const inf=`Runde ${i} von ${p.reps}, Bein ${s}`;
+      a.push({label:`Bein ${s} langsam heben`,sec:p.ramp,kind:"move",info:inf});
+      if(p.hold)a.push({label:"Halten, Rücken flach",sec:p.hold,kind:"hold",info:inf});
+      a.push({label:"Langsam ablegen",sec:p.ramp,kind:"move",info:inf});
+      if(p.rest&&!(i===p.reps&&s==="rechts"))a.push({label:"Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"fuss", name:"Fußkontakt, 3 Punkte", group:"core",
+    goal:"Gleichmäßiger Bodendruck über den ganzen Fuß",
+    steps:["Rückenlage, Beine 90°, Knie und Füße hüftbreit","Bauchnabel zum Boden, Becken ankippen, Rücken flach","Vorne innen, vorne außen und Ferse gleichzeitig und gleichmäßig in den Boden drücken"],
+    cues:["Po-Muskeln nicht anspannen, Becken nicht anheben","Rücken bleibt flach","Rechter großer Zeh hebt oft ab, bewusst mitdrücken"],
+    params:[{k:"reps",l:"Wiederholungen",d:5,min:1,max:30,guess:true},{k:"hold",l:"Drücken (s)",d:20,min:3,max:120,guess:true},{k:"rest",l:"Pause (s)",d:5,min:0,max:60,guess:true}],
+    phases(p){const a=[];for(let i=1;i<=p.reps;i++){const inf=`Wiederholung ${i} von ${p.reps}`;
+      a.push({label:"Drei Punkte gleichmäßig drücken",sec:p.hold,kind:"hold",info:inf});
+      if(i<p.reps&&p.rest)a.push({label:"Lösen, Rücken flach lassen",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"dehnen", name:"Oberschenkel dehnen", group:"extra",
+    goal:"Rückseite der Oberschenkel dehnen",
+    steps:["Rückenlage, Handtuch an der Ferse: Bein langsam Richtung Oberkörper ziehen","Handtuch am Fußballen: Bein gestreckt, Zug parallel nach unten, am Bein entlang","Alternative: Beine hoch an die Wand, beide gleichzeitig, schrittweise näher rücken","Bis zu 2 Minuten, am Anfang weniger, langsam steigern"],
+    cues:["Langsam ziehen, kein Ruckeln","Zehen entspannt","Zittern der Muskeln ist okay, nur nicht übertreiben"],
+    params:[{k:"sec",l:"Dehnen je Bein (s)",d:60,min:10,max:120,guess:true},{k:"swap",l:"Wechsel (s)",d:10,min:0,max:60}],
+    phases(p){const a=[];["links","rechts"].forEach((s,i)=>{a.push({label:`Bein ${s} dehnen`,sec:p.sec,kind:"hold",info:`Bein ${s}`});
+      if(i===0&&p.swap)a.push({label:"Seite wechseln",sec:p.swap,kind:"rest",info:"Gleich Bein rechts"});});return a;} },
+  { id:"ausfall", name:"Ausfallschritt mit Kniebeuge", group:"extra",
+    goal:"Kraft Beine und Po, Kniekontrolle",
+    steps:["Aufrecht stehen, großen Schritt nach vorne","Langsam runtergehen","Unten halten","Langsam wieder hoch"],
+    cues:["Schritt schön weit","Vorderes Knie nicht über die Zehen, Zehen bleiben sichtbar","Knie nicht nach innen, lieber leicht nach außen","Vorne alle 3 Fußpunkte belastet","Hinteres Knie berührt den Boden nicht"],
+    params:[{k:"reps",l:"Wdh. je Seite",d:5,min:1,max:30,guess:true},{k:"hold",l:"Unten halten (s)",d:3,min:0,max:30,guess:true},{k:"ramp",l:"Runter/hoch (s)",d:4,min:2,max:10,guess:true},{k:"rest",l:"Pause (s)",d:4,min:0,max:60,guess:true}],
+    phases(p){const a=[];for(const s of["links","rechts"])for(let i=1;i<=p.reps;i++){const inf=`Bein ${s} vorne, Wdh. ${i} von ${p.reps}`;
+      a.push({label:"Langsam runtergehen",sec:p.ramp,kind:"move",info:inf});
+      if(p.hold)a.push({label:"Unten halten, Knie über Fuß",sec:p.hold,kind:"hold",info:inf});
+      a.push({label:"Langsam hoch",sec:p.ramp,kind:"move",info:inf});
+      if(p.rest&&!(s==="rechts"&&i===p.reps))a.push({label:i===p.reps?"Seite wechseln":"Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"waerme", name:"Wärme-Entspannung", group:"other",
+    goal:"Tiefe Muskelentspannung im unteren Rücken",
+    steps:["Kirschkernkissen oder Wärmflasche in den Lendenbereich","Auf den Rücken legen, Beine hochlagern","Liegen bleiben, solange die Wärme durchstrahlt"],
+    cues:["Entspannt atmen, nichts anspannen"],
+    params:[{k:"min",l:"Dauer (Min)",d:15,min:1,max:60,guess:true}],
+    phases(p){return [{label:"Wärme wirken lassen",sec:p.min*60,kind:"rest",info:"Liegen und entspannen"}];} },
+  { id:"stuhl", name:"Aufstehen vom Stuhl an der Wand", group:"other",
+    goal:"Kraft Po und Oberschenkel, kontrolliert ohne Schwung",
+    steps:["Stuhl direkt vor eine Wand, Zehenspitzen an der Wand","In 4 Sekunden langsam aufstehen, ohne Schwung","Langsam hinsetzen, nicht fallen lassen"],
+    cues:["Kraft aus Po und Oberschenkeln","Knie berühren die Wand nicht","Oberkörper berührt die Wand nicht","Kein Schwung holen"],
+    params:[{k:"reps",l:"Wiederholungen",d:8,min:1,max:30,guess:true},{k:"ramp",l:"Auf/ab (s)",d:4,min:2,max:10},{k:"rest",l:"Pause (s)",d:2,min:0,max:30,guess:true}],
+    phases(p){const a=[];for(let i=1;i<=p.reps;i++){const inf=`Wiederholung ${i} von ${p.reps}`;
+      a.push({label:"Langsam aufstehen",sec:p.ramp,kind:"move",info:inf},{label:"Langsam hinsetzen",sec:p.ramp,kind:"move",info:inf});
+      if(i<p.reps&&p.rest)a.push({label:"Kurze Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
+];
+const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
+const CORE=EX.filter(e=>e.group==="core").map(e=>e.id);
+
+/* ---------- Speicher ---------- */
+const KEY="kg-uebungen-v1";
+let S={params:{},log:{},stand:{on:false,min:45}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayKey=()=>keyOf(new Date());
+const getP=ex=>{const o={};ex.params.forEach(q=>{const v=S.params[ex.id]&&S.params[ex.id][q.k];o[q.k]=Number.isFinite(v)?v:q.d;});return o;};
+const dur=ex=>ex.phases(getP(ex)).reduce((s,p)=>s+p.sec,0);
+const fmt=s=>s>=60?Math.round(s/60)+" Min":s+" s";
+const isDone=id=>(S.log[todayKey()]||[]).includes(id);
+function setDone(id,v){const k=todayKey();const l=new Set(S.log[k]||[]);v?l.add(id):l.delete(id);S.log[k]=[...l];save();render();}
+
+/* ---------- Anzeige ---------- */
+function card(ex){
+  const done=isDone(ex.id), p=getP(ex);
+  const el=document.createElement("div");el.className="card"+(done?" done":"");
+  el.innerHTML=`<div class="row">
+    <button class="check" type="button" aria-pressed="${done}" aria-label="${ex.name} als erledigt markieren" data-act="toggle">${done?"✓":""}</button>
+    <div class="grow"><h3>${ex.name}</h3><div class="muted small" data-est>ca. ${fmt(dur(ex))} · ${ex.goal}</div></div>
+    <button class="btn" type="button" data-act="start">Start</button></div>
+    <details><summary>Anleitung und Einstellungen</summary>
+      <ol>${ex.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+      <strong class="small">Achten auf</strong><ul>${ex.cues.map(s=>`<li>${s}</li>`).join("")}</ul>
+      <div class="params">${ex.params.map(q=>`<label>${q.l}${q.guess?' <span class="tag">Annahme</span>':""}
+        <input type="number" inputmode="numeric" id="p-${ex.id}-${q.k}" min="${q.min}" max="${q.max}" value="${p[q.k]}"></label>`).join("")}</div>
+    </details>`;
+  el.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;
+    if(a.dataset.act==="toggle")setDone(ex.id,!isDone(ex.id));
+    if(a.dataset.act==="start")startRun([ex.id]);});
+  el.querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{
+    const q=ex.params.find(x=>inp.id==="p-"+ex.id+"-"+x.k);let v=Math.round(Number(inp.value));
+    if(!Number.isFinite(v))v=q.d;v=Math.min(q.max,Math.max(q.min,v));inp.value=v;
+    (S.params[ex.id]=S.params[ex.id]||{})[q.k]=v;save();
+    el.querySelector("[data-est]").textContent=`ca. ${fmt(dur(ex))} · ${ex.goal}`;updateSummary();}));
+  return el;
+}
+function updateSummary(){
+  const done=CORE.filter(isDone).length;
+  document.getElementById("ring").style.setProperty("--p",done/CORE.length*100);
+  document.getElementById("ringTxt").textContent=done+"/"+CORE.length;
+  const total=CORE.reduce((s,id)=>s+dur(byId[id]),0);
+  document.getElementById("sumTitle").textContent=done===CORE.length?"Tagesprogramm geschafft":"Heute";
+  document.getElementById("sumSub").textContent=`Kernübungen: ca. ${Math.round(total/60)} von 20 Minuten geplant`;
+}
+function render(){
+  const d=new Date();
+  document.getElementById("today").textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  for(const [g,id] of [["core","listCore"],["extra","listExtra"],["other","listOther"]]){
+    const box=document.getElementById(id);box.replaceChildren();box.style.cssText="display:flex;flex-direction:column;gap:10px";
+    EX.filter(e=>e.group===g).forEach(e=>box.appendChild(card(e)));}
+  const wk=document.getElementById("week");wk.replaceChildren();
+  for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const l=(S.log[keyOf(x)]||[]).filter(id=>CORE.includes(id)).length;
+    const el=document.createElement("div");el.className="day"+(l===CORE.length?" done":l?" part":"")+(i===0?" today":"");
+    el.innerHTML=`${x.toLocaleDateString("de-DE",{weekday:"narrow"})}<i></i>`;
+    el.title=x.toLocaleDateString("de-DE")+": "+l+" von "+CORE.length;wk.appendChild(el);}
+  updateSummary();
+}
+
+/* ---------- Ton ---------- */
+let ac=null;
+function beep(f,ms,vol=.15){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000);}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
+
+/* ---------- Läufer ---------- */
+const R={queue:[],qi:0,ph:[],pi:0,left:0,paused:false,t:0,timer:null,lock:null,lastTick:-1};
+const $=id=>document.getElementById(id);
+async function wake(){try{if(navigator.wakeLock)R.lock=await navigator.wakeLock.request("screen");}catch(e){}}
+function startRun(ids){R.queue=ids;R.qi=0;$("run").classList.add("on");wake();beep(660,120);loadEx();}
+function loadEx(){
+  const ex=byId[R.queue[R.qi]];R.ph=ex.phases(getP(ex));R.pi=0;
+  $("runName").textContent=ex.name;
+  $("runQueue").textContent=R.queue.length>1?`Übung ${R.qi+1} von ${R.queue.length}`:"";
+  $("runCues").innerHTML=ex.cues.map(c=>`<div>${c}</div>`).join("");
+  loadPhase();
+  clearInterval(R.timer);R.paused=false;$("runPause").textContent="Pause";R.t=Date.now();R.timer=setInterval(tick,100);
+}
+function loadPhase(){
+  const p=R.ph[R.pi];R.left=p.sec*1000;R.lastTick=-1;
+  $("run").className="on "+p.kind;
+  $("runPhase").textContent=p.label;$("runInfo").textContent=p.info;draw();
+}
+function draw(){const p=R.ph[R.pi];$("runCount").textContent=Math.ceil(R.left/1000);
+  $("runBar").style.width=(100-R.left/(p.sec*1000)*100)+"%";}
+function tick(){
+  const now=Date.now(),dt=now-R.t;R.t=now;if(R.paused)return;
+  R.left-=dt;const s=Math.ceil(R.left/1000);
+  if(s!==R.lastTick&&s>0&&s<=3&&R.ph[R.pi].sec>3){beep(520,60,.08);R.lastTick=s;}
+  if(R.left<=0){nextPhase();return;}
+  draw();
+}
+function nextPhase(){
+  if(R.pi<R.ph.length-1){R.pi++;loadPhase();beep(880,150);buzz(80);return;}
+  setDone(R.queue[R.qi],true);
+  if(R.qi<R.queue.length-1){R.qi++;beep(660,200);buzz([100,60,100]);loadEx();return;}
+  finish(true);
+}
+function finish(ok){
+  clearInterval(R.timer);try{R.lock&&R.lock.release();}catch(e){}R.lock=null;
+  $("run").className="";if(ok){beep(660,120);setTimeout(()=>beep(990,250),160);buzz([150,80,150]);}
+}
+$("runEnd").onclick=()=>finish(false);
+$("runPause").onclick=()=>{R.paused=!R.paused;R.t=Date.now();$("runPause").textContent=R.paused?"Weiter":"Pause";};
+$("runSkip").onclick=()=>{nextPhase();};
+$("runPrev").onclick=()=>{if(R.pi>0){R.pi--;loadPhase();}else loadPhase();};
+$("startAll").onclick=()=>startRun(CORE.slice());
+
+/* ---------- Stehen-Erinnerung ---------- */
+let standTimer=null;
+function standApply(){
+  const on=S.stand.on;$("standToggle").setAttribute("aria-pressed",on);$("standToggle").textContent=on?"Erinnerung an":"Erinnerung aus";
+  $("standMin").value=S.stand.min;clearInterval(standTimer);
+  if(on)standTimer=setInterval(()=>{$("banner").hidden=false;beep(740,200);setTimeout(()=>beep(740,200),280);buzz([200,100,200]);},S.stand.min*60000);
+  if(!on)$("banner").hidden=true;
+}
+$("standToggle").onclick=()=>{S.stand.on=!S.stand.on;save();standApply();if(S.stand.on)beep(660,100);};
+$("standMin").onchange=()=>{let v=Math.round(Number($("standMin").value));if(!Number.isFinite(v))v=45;S.stand.min=Math.min(240,Math.max(5,v));save();standApply();};
+$("bannerOk").onclick=()=>{$("banner").hidden=true;};
+
+render();standApply();
+</script>
+</body>
+</html>
