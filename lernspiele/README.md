@@ -2,9 +2,18 @@
 
 Weltraum-Shooter und Eisturm (Icy-Tower-Stil). Themen: Potenzen, Quadratzahlen, 1×1.
 
+- Zeitdruck: Aliens sinken, im Eisturm steigt Wasser. Tempo wählbar.
 - Starten: `index.html` im Browser öffnen, kein Build.
 - Test: `node --test lernspiele/lernen.test.js`
 - `lernen.js`: Aufgaben und Wiederholung, `spiele.js`: Spiele, `app.js`: Oberfläche und Speichern.
+
+## Spieler
+Jeder Spieler hat eigenen Fortschritt, eigenes Thema und Tempo.
+
+## Weltraum-Shooter
+- 2D: Handy wischen (Schiff folgt der Fingerbewegung), PC Maus oder Pfeiltasten/WASD. Feuer nur bei gedrücktem Finger, Maustaste oder Leertaste.
+- Zwischen den Aufgaben: neutrale Gegner ohne Aufgabe.
+- Antwort-Aliens brauchen 3 Treffer und tun nichts. Richtig: Power-up (Doppel-, Dreifachschuss, Schild). Falsch: Power-down.
 
 ## Wiederholung
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.

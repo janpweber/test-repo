@@ -193,6 +193,14 @@
     return a.n >= b.n ? a : b;
   };
 
-  root.Lernen = { THEMEN, Trainer, aufgabe, kurz, teile, gruppen, leer, neuerer, zahl, hoch };
+  // Ein Spielerprofil von zwei Geräten zusammenführen. Gelöscht bleibt gelöscht.
+  const mischeSpieler = (a, b) => {
+    if (!a || !b) return a || b || null;
+    if (a.geloescht || b.geloescht) return a.geloescht ? a : b;
+    const stand = neuerer(a.stand, b.stand);
+    return stand === b.stand ? b : a;
+  };
+
+  root.Lernen = { THEMEN, mischeSpieler, Trainer, aufgabe, kurz, teile, gruppen, leer, neuerer, zahl, hoch };
   if (typeof module !== 'undefined') module.exports = root.Lernen;
 })(globalThis);

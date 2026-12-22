@@ -47,18 +47,16 @@ legend{padding:0 0 6px;color:var(--leise)}
 .gitter span{padding:0;aspect-ratio:1.25;display:grid;place-items:center;border-radius:6px;font-size:14px}
 .gitter .rand{border:0;color:var(--leise);font-weight:700}
 .still{background:none;color:var(--leise);text-decoration:underline;text-underline-offset:3px;padding:8px 0;justify-self:start}
-#spiel{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+#spiel{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
 .leiste{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--tief)}
 .leiste button{background:var(--flaeche);border-radius:10px;padding:6px 11px;white-space:nowrap}
 .leiste p{margin-left:auto;font-size:15px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
-#tafel{min-height:92px;display:grid;place-content:center;text-align:center;padding:8px 14px;background:var(--ink);color:var(--tief)}
-#frage{font-size:clamp(26px,6vw,40px);line-height:1.1;font-weight:800}
-#hinweis{min-height:24px;font-size:16px;font-weight:500}
-#tafel.falsch{background:var(--koralle)}
-#tafel.falsch #frage{font-size:clamp(20px,4.6vw,30px)}
+#tafel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #buehne{position:relative;overflow:hidden}
 #buehne canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #pause{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#041a20d9}
+#neu{margin-top:8px}
+input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padding:8px 12px;border-radius:10px;border:2px solid var(--rand);background:var(--ink);color:var(--tief)}
 .stark{background:var(--koralle);color:#2b0a04;border-radius:12px;padding:10px 24px;font-weight:700}
 .zweit{background:var(--flaeche);border-radius:12px;padding:10px 24px;font-weight:500}
 #ergebnis .innen{display:grid;gap:22px;max-width:720px}
@@ -75,6 +73,10 @@ legend{padding:0 0 6px;color:var(--leise)}
     <div class="kopf">
       <h1>Mathe-Lernspiele</h1>
       <div class="wahl">
+        <fieldset><legend>Wer spielt?</legend>
+          <div class="seg" id="spielerliste"></div>
+          <form id="neu" class="seg" hidden><input id="name" maxlength="16" autocomplete="off" placeholder="Dein Name" aria-label="Name"><button class="stark">Los</button></form>
+        </fieldset>
         <fieldset><legend>Was willst du üben?</legend>
           <div class="seg" id="themen">
             <button data-thema="potenzen">Potenzen</button>
@@ -82,7 +84,7 @@ legend{padding:0 0 6px;color:var(--leise)}
             <button data-thema="einmaleins">1×1</button>
           </div>
         </fieldset>
-        <fieldset><legend>Tempo im Weltraum</legend>
+        <fieldset><legend>Tempo</legend>
           <div class="seg" id="tempi">
             <button data-tempo="ruhig">Ruhig</button>
             <button data-tempo="normal">Normal</button>
@@ -92,16 +94,16 @@ legend{padding:0 0 6px;color:var(--leise)}
       </div>
     </div>
     <div class="spiele">
-      <button class="karte" id="los-weltraum"><canvas id="bild-weltraum" aria-hidden="true"></canvas><span><b>Weltraum-Shooter</b><i>Triff das Alien mit der richtigen Antwort. Die anderen sind Geister.</i></span></button>
-      <button class="karte" id="los-turm"><canvas id="bild-turm" aria-hidden="true"></canvas><span><b>Eisturm</b><i>Spring auf die richtige Antwort. Alle anderen Platten brechen weg.</i></span></button>
+      <button class="karte" id="los-weltraum"><canvas id="bild-weltraum" aria-hidden="true"></canvas><span><b>Weltraum-Shooter</b><i>Flieg, sammle Power-ups und schieß nur das Alien mit der richtigen Antwort ab.</i></span></button>
+      <button class="karte" id="los-turm"><canvas id="bild-turm" aria-hidden="true"></canvas><span><b>Eisturm</b><i>Spring auf die richtige Antwort, bevor das Wasser dich erreicht.</i></span></button>
     </div>
   </div>
   <section id="sitzt">
     <div class="innen">
-      <h2>Was schon sitzt</h2>
+      <h2 id="sitzt-titel">Was schon sitzt</h2>
       <div class="legende"><span class="s1">wackelt, kommt oft</span><span class="s2">wird besser</span><span class="s3">sitzt, kommt selten</span><span>noch nicht dran</span></div>
       <div id="karte"></div>
-      <button class="still" id="reset">Fortschritt zurücksetzen</button>
+      <div class="reihe"><button class="still" id="reset">Fortschritt zurücksetzen</button><button class="still" id="weg">Spieler entfernen</button></div>
     </div>
   </section>
 </main>

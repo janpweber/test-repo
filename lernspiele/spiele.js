@@ -38,6 +38,34 @@
     for (let i = liste.length; i--;) if (liste[i].t <= 0) liste.splice(i, 1);
   }
 
+  // Aufgabenschild: wird im Spielfeld direkt über den Antworten gezeichnet.
+  // t = { frage, hinweis, falsch }, rest = verbleibende Zeit 0…1 (oder null).
+  const SCHILD = 96;
+  function schild(c, x, y, breite, t, rest) {
+    if (!t) return;
+    const w = Math.min(breite, 440), oben = y - SCHILD / 2;
+    kasten(c, '#041a2066', x - w / 2, oben + 5, w, SCHILD, 16);
+    kasten(c, t.falsch ? '#ff7a62' : '#eefafa', x - w / 2, oben, w, SCHILD, 16);
+    // Hinweis bei Bedarf auf zwei Zeilen
+    c.font = `500 15px ${SCHRIFT}`;
+    const zeilen = [];
+    for (const wort of (t.hinweis || '').split(' ').filter(Boolean)) {
+      const probe = zeilen.length ? `${zeilen[zeilen.length - 1]} ${wort}` : wort;
+      if (zeilen.length && c.measureText(probe).width <= w - 24) zeilen[zeilen.length - 1] = probe;
+      else zeilen.push(wort);
+    }
+    const mitte = oben + (zeilen.length > 1 ? 27 : zeilen.length ? 34 : 46);
+    schrift(c, t.frage, x, mitte, w - 24, t.falsch ? 27 : 38, '#041a20');
+    zeilen.slice(0, 2).forEach((z, i) => {
+      c.font = `500 15px ${SCHRIFT}`; c.fillStyle = '#041a20';
+      c.fillText(z, x, mitte + (zeilen.length > 1 ? 30 : 34) + i * 18, w - 20);
+    });
+    if (rest !== null && rest !== undefined) {
+      kasten(c, '#041a2030', x - w / 2 + 14, oben + SCHILD - 12, w - 28, 6, 3);
+      if (rest > 0) kasten(c, rest < 0.3 ? '#d9553f' : '#17606f', x - w / 2 + 14, oben + SCHILD - 12, (w - 28) * rest, 6, 3);
+    }
+  }
+
   // ---------- Weltraum ----------
 
   const STERNE = Array.from({ length: 90 }, (_, i) => ({ x: (i * 0.6180339) % 1, y: (i * 0.7548776) % 1, r: 0.6 + (i % 5) * 0.4 }));
@@ -95,95 +123,198 @@
     c.restore();
   }
 
-  const FALLZEIT = { ruhig: 26, normal: 17, flott: 11 };
+  const ANTWORTZEIT = { ruhig: 24, normal: 17, flott: 12 }; // Sekunden, bis die Antwort-Aliens unten sind
+  const WELLE = { ruhig: 5, normal: 6, flott: 7 };          // Sekunden neutrale Gegner zwischen zwei Aufgaben
+  const TREFFER = 3; // so viele Treffer braucht ein Antwort-Alien: ein Streuschuss zählt noch nicht
+  const START_Y = 172; // Antwortreihe; darüber hängt das Schild und sinkt mit
+
+  // Neutrale Gegner: ohne Aufgabe, nur zwischen den Aufgaben.
+  const DROHNEN = {
+    stein: { r: 21, hp: 1, v: 115, punkte: 10 },
+    zickzack: { r: 19, hp: 1, v: 135, punkte: 20 },
+    brocken: { r: 32, hp: 4, v: 75, punkte: 40 },
+  };
+
+  function drohne(c, d) {
+    c.save(); c.translate(d.x, d.y);
+    const r = DROHNEN[d.art].r;
+    if (d.art === 'zickzack') {
+      oval(c, '#8a7bd1', 0, 0, r + 6, r * 0.55); oval(c, '#c9bfff', 0, -5, r * 0.6, r * 0.55);
+      oval(c, '#041a20', 0, -6, 4);
+      for (const x of [-15, 0, 15]) oval(c, '#ffe08a', x, 5, 3);
+    } else {
+      c.rotate(d.t * (d.art === 'brocken' ? 0.6 : 1.6));
+      form(c, '#6d8790', () => { for (let i = 0; i < 8; i++) { const w = i / 8 * 6.283, q = r * (i % 2 ? 0.8 : 1.08); c[i ? 'lineTo' : 'moveTo'](Math.cos(w) * q, Math.sin(w) * q); } });
+      oval(c, '#8fa9b1', -r * 0.2, -r * 0.25, r * 0.55); oval(c, '#4d656e', r * 0.3, r * 0.2, r * 0.2); oval(c, '#4d656e', -r * 0.35, r * 0.3, r * 0.13);
+    }
+    c.restore();
+  }
 
   class Weltraum {
     static anleitung(touch) {
-      return touch ? 'Finger ziehen zum Steuern, loslassen zum Schießen' : 'Maus oder Pfeiltasten zum Steuern, Klick oder Leertaste zum Schießen';
+      return touch ? 'Finger drauf: fliegen und feuern. Schieß nur die richtige Antwort ab!' : 'Maus oder Pfeiltasten fliegen, Klick oder Leertaste halten feuert. Nur die richtige Antwort abschießen!';
     }
     constructor(api) {
-      this.api = api; this.x = null; this.ziel = null; this.schuesse = []; this.gegner = []; this.funken = [];
-      this.t = 0; this.sperre = 0; this.phase = 'warten'; this.feuer = false; this.kipp = 0;
+      this.api = api; this.x = null; this.y = null; this.ziel = null; this.griff = null; this.halten = false;
+      this.schuesse = []; this.gegner = []; this.drohnen = []; this.funken = []; this.texte = [];
+      this.t = 0; this.sperre = 0; this.phase = 'warten'; this.kipp = 0;
+      this.waffe = 1; this.schutz = 0; this.unverwundbar = 0; this.lahm = 0; this.nachschub = 0; this.runde = 0;
     }
-    optionen() { return this.api.groesse().B >= 620 ? 4 : 3; }
+    optionen() { return this.api.groesse().B >= 500 ? 4 : 3; }
     neu(a) {
-      this.gegner = a.optionen.map((o, i) => ({ ...o, i, geist: false, weg: false }));
+      this.wartend = a.optionen;
       this.nr = Math.floor(Math.random() * 4);
-      this.y = 74; this.zeit = 0; this.phase = 'zielen'; this.schuesse = []; this.feuer = false;
+      this.gegner = [];
+      this.phase = 'welle';
+      this.rest = this.runde++ ? WELLE[this.api.tempo()] : 3;
+    }
+    antworten() {
+      this.gegner = this.wartend.map((o, i) => ({ ...o, i, hp: TREFFER, blitz: 0, weg: false }));
+      this.drohnen.forEach((d) => funken(this.funken, d.x, d.y, ['#8fa9b1'], 6));
+      this.drohnen = []; this.schuesse = [];
+      this.gy = START_Y; this.zeit = 0; this.phase = 'zielen';
     }
     bahn(i) {
-      const { B } = this.api.groesse(), n = this.gegner.length, feld = Math.min(B, 940);
-      return { x: (B - feld) / 2 + feld * (i + 0.5) / n + (ruhigeAnsicht() ? 0 : Math.sin(this.t * 1.3 + i) * 6), b: Math.min(132, feld / n - 22) };
+      const { B } = this.api.groesse(), n = this.wartend.length, feld = Math.min(B, 600);
+      return { x: (B - feld) / 2 + feld * (i + 0.5) / n + (ruhigeAnsicht() ? 0 : Math.sin(this.t * 1.3 + i) * 8), b: Math.min(132, feld / n - 22) };
     }
-    zeiger(art, x) {
-      this.ziel = x;
-      if (art === 'los') this.feuer = true;
+    // Finger: das Schiff macht die Wischbewegung mit (der Finger verdeckt es nicht). Maus: das Schiff fliegt zum Zeiger.
+    zeiger(art, x, y, typ) {
+      if (art === 'runter') this.halten = true;
+      else if (art !== 'zieh') this.halten = false;
+      if (typ === 'mouse') { this.ziel = { x, y }; return; }
+      if (art === 'runter') this.griff = { x, y };
+      else if (art === 'zieh' && this.griff) {
+        this.x += (x - this.griff.x) * 1.35; this.y += (y - this.griff.y) * 1.35;
+        this.griff = { x, y }; this.ziel = null;
+      } else if (art !== 'zieh') this.griff = null;
     }
-    taste(code, runter) { if (runter && code === 'Space') this.feuer = true; }
-    patzer() {
-      this.phase = 'zeigen';
-      this.gegner.forEach((g) => { g.geist = !g.ok; });
-      this.api.antwort(false, this.zeit);
+    taste() {}
+    meldung(text, farbe = '#ffe08a') { this.texte.push({ text, farbe, t: 1.4, x: this.x, y: this.y - 60 }); }
+    belohnen() {
+      if (this.waffe < 3) { this.waffe++; this.meldung(this.waffe === 2 ? 'Doppelschuss!' : 'Dreifachschuss!'); }
+      else { this.meldung('Schild!'); this.schutz = 1; }
+    }
+    bestrafen(text) {
+      this.unverwundbar = 1.5;
+      if (this.schutz) { this.schutz = 0; this.meldung('Schild weg', '#ff7a62'); }
+      else if (this.waffe > 1) { this.waffe--; this.meldung(text, '#ff7a62'); }
+      else { this.lahm = 4; this.meldung('Waffe klemmt', '#ff7a62'); }
+    }
+    falsch(grund) {
+      if (this.phase !== 'zielen') return;
+      this.phase = 'zeigen'; // nur noch die richtige Antwort zählt
+      this.api.antwort(false, this.zeit, grund);
     }
     schritt(dt, tasten) {
       const { B, H } = this.api.groesse();
-      this.t += dt; this.sperre -= dt;
-      if (this.x === null) this.x = B / 2;
-      const richtung = (tasten.has('ArrowRight') || tasten.has('KeyD') ? 1 : 0) - (tasten.has('ArrowLeft') || tasten.has('KeyA') ? 1 : 0);
+      this.t += dt; this.sperre -= dt; this.unverwundbar -= dt; this.lahm -= dt;
+      if (this.x === null) { this.x = B / 2; this.y = H - 90; }
+      const achse = (plus, minus) => (plus.some((k) => tasten.has(k)) ? 1 : 0) - (minus.some((k) => tasten.has(k)) ? 1 : 0);
+      const rx = achse(['ArrowRight', 'KeyD'], ['ArrowLeft', 'KeyA']), ry = achse(['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW']);
       const vorher = this.x;
-      if (richtung) { this.ziel = null; this.x += richtung * 520 * dt; }
-      else if (this.ziel !== null) this.x += klemme(this.ziel - this.x, -1100 * dt, 1100 * dt);
-      this.x = klemme(this.x, 34, B - 34);
+      if (rx || ry) { this.ziel = null; this.x += rx * 480 * dt; this.y += ry * 480 * dt; }
+      else if (this.ziel) {
+        this.x += klemme(this.ziel.x - this.x, -900 * dt, 900 * dt);
+        this.y += klemme(this.ziel.y - this.y, -900 * dt, 900 * dt);
+      }
+      this.x = klemme(this.x, 30, B - 30); this.y = klemme(this.y, H * 0.3, H - 56);
       this.kipp += (klemme((this.x - vorher) / dt / 1500, -0.35, 0.35) - this.kipp) * Math.min(1, dt * 10);
 
-      const da = this.ziel === null || Math.abs(klemme(this.ziel, 34, B - 34) - this.x) < 4;
-      if (this.feuer && da) {
-        this.feuer = false;
-        if (this.sperre <= 0 && this.phase !== 'jubel') {
-          this.schuesse.push({ x: this.x, y: H - 118 }); this.sperre = 0.3; this.api.ton('schuss');
+      // Feuer nur, solange Finger, Maustaste oder Leertaste gedrückt sind: beim Lesen passiert nichts.
+      if (this.sperre <= 0 && (this.halten || tasten.has('Space'))) {
+        this.sperre = this.lahm > 0 ? 0.6 : 0.27;
+        const rohre = this.waffe === 1 ? [0] : this.waffe === 2 ? [-12, 12] : [-20, 0, 20];
+        // Auf Antwort-Aliens wirkt je Salve höchstens ein Treffer.
+        const salve = {};
+        for (const dx of rohre) this.schuesse.push({ x: this.x + dx, y: this.y - 40, vx: dx * (this.waffe === 3 ? 3 : 0), salve });
+      }
+      for (const s of this.schuesse) { s.y -= 760 * dt; s.x += s.vx * dt; }
+
+      if (this.phase === 'welle') {
+        this.rest -= dt;
+        if (this.rest > 1 && (this.nachschub -= dt) <= 0) {
+          this.nachschub = 0.75;
+          const w = Math.random(), art = w < 0.55 ? 'stein' : w < 0.85 ? 'zickzack' : 'brocken';
+          const x = 30 + Math.random() * (B - 60);
+          this.drohnen.push({ art, x, x0: x, y: -40, t: Math.random() * 6, hp: DROHNEN[art].hp });
+        }
+        if (this.rest <= 0 && !this.drohnen.some((d) => d.y < H * 0.5)) this.antworten();
+      }
+
+      for (const d of this.drohnen) {
+        const typ = DROHNEN[d.art];
+        d.t += dt; d.y += typ.v * dt;
+        if (d.art === 'zickzack') d.x = klemme(d.x0 + Math.sin(d.t * 2.6) * 70, 24, B - 24);
+        for (const s of this.schuesse) {
+          if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 6) continue;
+          s.weg = true;
+          if (--d.hp <= 0) { funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); }
+        }
+        if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 17) {
+          d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer');
         }
       }
-      for (const s of this.schuesse) s.y -= 820 * dt;
+      this.drohnen = this.drohnen.filter((d) => d.hp > 0 && d.y < H + 50);
 
       if (this.phase === 'zielen') {
         this.zeit += dt;
-        this.y += (H - 300) / FALLZEIT[this.api.tempo()] * dt;
-        if (this.y > H - 226) this.patzer();
+        this.gy += (H * 0.62 - START_Y) / ANTWORTZEIT[this.api.tempo()] * dt;
+        if (this.gy >= H * 0.62) this.falsch('Zu langsam!');
       }
-      if (this.phase !== 'jubel') {
-        for (const s of this.schuesse) for (const g of this.gegner) {
+      if (this.phase === 'zielen' || this.phase === 'zeigen') {
+        for (const g of this.gegner) {
+          g.blitz -= dt;
           const { x, b } = this.bahn(g.i);
-          if (s.weg || g.geist || Math.abs(s.x - x) > b / 2 + 4 || s.y > this.y + 40 || s.y < this.y - 60) continue;
-          if (g.ok) {
-            s.weg = true; g.weg = true;
-            funken(this.funken, x, this.y, ALIENS[(g.i + this.nr) % 4].concat('#eefafa'));
-            if (this.phase === 'zielen') this.api.antwort(true, this.zeit);
-            this.phase = 'jubel'; this.rest = 0.8;
-          } else if (this.phase === 'zielen') this.patzer(); // Schuss fliegt durch den Geist hindurch
-          break;
+          for (const s of this.schuesse) {
+            if (s.weg || g.weg || Math.abs(s.x - x) > b / 2 || s.y > this.gy + 36 || s.y < this.gy - 56) continue;
+            s.weg = true;
+            if (this.phase === 'zeigen' && !g.ok) continue;
+            if (s.salve.getroffen) continue;
+            s.salve.getroffen = true; g.blitz = 0.12;
+            if (--g.hp > 0) continue;
+            g.weg = true;
+            funken(this.funken, x, this.gy, ALIENS[(g.i + this.nr) % 4].concat('#eefafa'), g.ok ? 34 : 14);
+            if (g.ok) {
+              if (this.phase === 'zielen') { this.api.antwort(true, this.zeit); this.belohnen(); }
+              this.phase = 'jubel'; this.rest = 0.9;
+            } else { this.bestrafen('Waffe schwächer'); this.falsch('Falsches Alien!'); }
+          }
+          if (this.phase === 'jubel') break;
         }
-      } else if ((this.rest -= dt) <= 0) this.api.fertig();
+      } else if (this.phase === 'jubel' && (this.rest -= dt) <= 0) { this.phase = 'fertig'; this.api.fertig(); }
       this.schuesse = this.schuesse.filter((s) => !s.weg && s.y > -30);
+      for (const m of this.texte) { m.t -= dt; m.y -= 30 * dt; }
+      this.texte = this.texte.filter((m) => m.t > 0);
     }
     male(c, dt) {
       const { B, H } = this.api.groesse();
       weltraum(c, B, H, ruhigeAnsicht() ? 0 : this.t);
-      for (const s of this.schuesse) { kasten(c, '#ff7a62', s.x - 4, s.y - 16, 8, 32, 4); kasten(c, '#ffe08a', s.x - 2, s.y - 14, 4, 20, 2); }
-      for (const g of this.gegner) {
-        if (g.weg) continue;
-        const { x, b } = this.bahn(g.i);
-        if (this.phase === 'jubel') c.globalAlpha = Math.max(0, this.rest);
-        alien(c, x, this.y, b, g.i + this.nr, this.t, g.text, g.geist || this.phase === 'jubel', g.ok && this.phase === 'zeigen');
-        c.globalAlpha = 1;
-      }
+      for (const s of this.schuesse) { kasten(c, '#ff7a62', s.x - 3, s.y - 12, 6, 24, 3); kasten(c, '#ffe08a', s.x - 1.5, s.y - 10, 3, 14, 1.5); }
+      for (const d of this.drohnen) drohne(c, d);
+      if (this.phase !== 'welle' && this.phase !== 'fertig') {
+        for (const g of this.gegner) {
+          if (g.weg) continue;
+          const { x, b } = this.bahn(g.i), blass = this.phase === 'jubel' || (this.phase === 'zeigen' && !g.ok);
+          alien(c, x, this.gy + (g.blitz > 0 ? -4 : 0), b, g.i + this.nr, this.t, g.text, blass, g.ok && this.phase === 'zeigen');
+          if (g.hp < TREFFER && !blass) for (let k = 0; k < TREFFER; k++) kasten(c, k < g.hp ? '#ffe08a' : '#ffffff30', x - 23 + k * 16, this.gy + 58, 13, 5, 2);
+        }
+        schild(c, B / 2, this.gy - 66 - SCHILD / 2, B - 20, this.api.tafel(), null);
+      } else if (this.runde === 1) schild(c, B / 2, H * 0.22, B - 20, { frage: 'Los!', hinweis: this.api.tafel()?.hinweis }, null);
       funkenZug(c, this.funken, dt);
-      schiff(c, this.x ?? B / 2, H - 76, this.t, this.kipp);
+      if (this.x !== null) {
+        if (this.unverwundbar <= 0 || Math.floor(this.t * 10) % 2) schiff(c, this.x, this.y, this.t, this.kipp);
+        if (this.schutz) { c.strokeStyle = '#a8ecf0'; c.lineWidth = 3; c.beginPath(); c.arc(this.x, this.y - 6, 46, 0, 7); c.stroke(); }
+      }
+      for (const m of this.texte) { c.globalAlpha = Math.min(1, m.t * 2); schrift(c, m.text, klemme(m.x, 90, B - 90), m.y, 220, 22, m.farbe); }
+      c.globalAlpha = 1;
     }
   }
 
   // ---------- Eisturm ----------
 
   const STUFE = 158, FALL = 2100, SPRUNG = 930, LAUF = 360;
+  const FLUTZEIT = { ruhig: 20, normal: 13, flott: 8 }; // Sekunden, bis das Wasser beim Pinguin ist
 
   function eishoehle(c, B, H, kamera) {
     const g = c.createLinearGradient(0, 0, 0, H);
@@ -241,13 +372,15 @@
     constructor(api) {
       this.api = api; this.stufe = 0; this.x = 0; this.y = 0; this.vy = 0; this.blick = 1; this.boden = true;
       this.kamera = 0; this.t = 0; this.platten = []; this.truemmer = []; this.funken = []; this.phase = 'warten'; this.ziel = null;
-      this.wuchs = 1; this.wuchsX = 0;
+      this.wuchs = 1; this.wuchsX = 0; this.flut = 0; this.anzahl = 0;
     }
     optionen() { return 3; }
     // x läuft von 0 bis 1 über das Spielfeld, y zählt nach oben; so übersteht das Spiel jede Größenänderung.
-    feld() { const { B } = this.api.groesse(), b = Math.min(B - 28, 660); return { b, x0: (B - b) / 2 }; }
+    feld() { const { B } = this.api.groesse(), b = Math.min(B - 28, 540); return { b, x0: (B - b) / 2 }; }
     neu(a) {
       this.platten = a.optionen.map((o, i) => ({ ...o, x: (i + 0.5) / 3 }));
+      // Die erste Aufgabe bekommt mehr Zeit zum Ankommen.
+      this.limit = FLUTZEIT[this.api.tempo()] * (this.anzahl++ ? 1 : 1.5);
       this.zeit = 0; this.phase = 'springen'; if (this.stufe === 0 && this.t === 0) this.x = 0.5;
     }
     plattenBreite() { return this.feld().b / 3 - 26; }
@@ -263,7 +396,7 @@
       if (runter && ['Space', 'ArrowUp', 'KeyW'].includes(code)) { this.ziel = null; this.springen(); }
     }
     springen() { if (this.boden) { this.vy = SPRUNG; this.boden = false; this.api.ton('sprung'); } }
-    bildY(y) { return this.api.groesse().H - 120 - (y - this.kamera); }
+    bildY(y) { const { H } = this.api.groesse(); return H - klemme(H * 0.24, 112, 190) - (y - this.kamera); }
     schritt(dt, tasten) {
       const f = this.feld();
       this.t += dt; this.wuchs = Math.min(1, this.wuchs + dt * 3);
@@ -290,6 +423,10 @@
           if (p) this.gelandet(p, oben);
         }
       }
+      // Wasser hat den Boden erreicht: zählt wie ein falscher Sprung.
+      if (this.phase === 'springen' && this.zeit >= this.limit && this.boden) this.gelandet(null, (this.stufe + 1) * STUFE);
+      const stand = this.phase === 'springen' ? Math.min(1, this.zeit / this.limit) : 0;
+      this.flut += (stand - this.flut) * Math.min(1, dt * (stand ? 12 : 2.5));
       const grund = this.stufe * STUFE;
       if (this.y <= grund && this.vy <= 0) { this.y = grund; this.vy = 0; this.boden = true; } else this.boden = false;
       if (this.phase === 'pause' && (this.rest -= dt) <= 0 && this.boden) this.api.fertig();
@@ -300,7 +437,7 @@
     gelandet(p, oben) {
       const faellt = (q, y) => this.truemmer.push({ ...q, y, v: 0, t: 1.2 });
       this.phase = 'pause';
-      if (p.ok) {
+      if (p?.ok) {
         this.platten.filter((q) => q !== p).forEach((q) => faellt(q, oben));
         this.platten = []; this.stufe++; this.wuchs = 0; this.wuchsX = p.x; this.y = oben; this.vy = 0;
         this.rest = 0.7;
@@ -312,8 +449,19 @@
         if (this.stufe > 0) { faellt({ x: 0.5, ganz: true }, this.stufe * STUFE); this.stufe--; this.wuchs = 1; }
         this.rest = 4.2;
       }
-      this.api.antwort(p.ok, this.zeit);
+      this.api.antwort(!!p?.ok, this.zeit, p ? '' : 'Das Wasser war schneller!');
       this.api.hoehe?.(this.stufe);
+    }
+    wasser(c, B, H) {
+      const boden = this.bildY(this.stufe * STUFE);
+      const y = H + 16 - (H + 16 - (boden - 22)) * this.flut;
+      const t = ruhigeAnsicht() ? 0 : this.t;
+      const welle = (farbe, hub, v) => form(c, farbe, () => {
+        c.moveTo(0, H);
+        for (let x = 0; x <= B + 20; x += 20) c.lineTo(x, y + hub + Math.sin(x / 34 + t * v) * 6);
+        c.lineTo(B, H);
+      });
+      welle('#1f8fd0b0', 0, 2.4); welle('#0b5f9ac0', 14, -3.1);
     }
     male(c, dt) {
       const { B, H } = this.api.groesse(), f = this.feld(), w = this.plattenBreite();
@@ -334,6 +482,10 @@
       c.globalAlpha = 1;
       funkenZug(c, this.funken, dt);
       pinguin(c, px(this.x), this.bildY(this.y), this.blick, this.t, !this.boden ? 'luft' : this.laeuft ? 'lauf' : '');
+      this.wasser(c, B, H);
+      const reihe = this.platten[0]?.hoehe ?? (this.stufe + 1) * STUFE;
+      const rest = this.phase === 'springen' ? Math.max(0, 1 - this.zeit / this.limit) : null;
+      schild(c, B / 2, Math.max(SCHILD / 2 + 6, this.bildY(reihe) - 118 - SCHILD / 2), B - 20, this.api.tafel(), rest);
     }
   }
 

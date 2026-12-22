@@ -2,29 +2,48 @@
 {
   const $ = (id) => document.getElementById(id);
   const RUNDE = 15;
-  const LANGSAM = { weltraum: 9, turm: 12 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
+  const LANGSAM = { weltraum: 9, turm: 8 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
   const NAMEN = { weltraum: 'Weltraum-Shooter', turm: 'Eisturm' };
   const touch = matchMedia('(pointer: coarse)').matches;
 
   // ---------- Speichern ----------
   const lies = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const merke = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ohne Speicher weiterspielen */ } };
-  let stand = Lernen.neuerer(lies('lernspiele.stand'), null) || Lernen.leer();
-  const einst = { thema: 'potenzen', tempo: 'normal', ton: true, ...lies('lernspiele.einstellungen') };
-  let trainer = new Lernen.Trainer(stand);
+  const spieler = lies('lernspiele.spieler') || {}; // id -> { name, stand, thema, tempo } oder { geloescht }
+  // Fortschritt aus der Version ohne Spielerauswahl übernehmen.
+  const alt = lies('lernspiele.stand');
+  if (alt?.n && !Object.keys(spieler).length) spieler.erster = { name: 'Spieler 1', stand: alt };
 
-  // Als Artifact liegt der Stand zusätzlich im privaten Bereich des Kontos und gilt so auf allen Geräten.
-  let ablage = null, wartet = 0, schreibt = false, nochmalSchreiben = false;
+  const einst = { thema: 'potenzen', tempo: 'normal', ton: lies('lernspiele.ton') ?? true };
+  const aktive = () => Object.entries(spieler).filter(([, p]) => !p.geloescht);
+  let wer = null, stand = Lernen.leer(), trainer = new Lernen.Trainer(stand);
+  function waehle(id) {
+    wer = spieler[id] && !spieler[id].geloescht ? id : null;
+    const p = wer && spieler[wer];
+    stand = p ? p.stand : Lernen.leer();
+    trainer = new Lernen.Trainer(stand);
+    if (p) { einst.thema = p.thema || 'potenzen'; einst.tempo = p.tempo || 'normal'; }
+    merke('lernspiele.aktiv', wer);
+  }
+  waehle(lies('lernspiele.aktiv') ?? aktive()[0]?.[0]);
+
+  // Als Artifact liegt jeder Spieler zusätzlich im privaten Bereich des Kontos und gilt so auf allen Geräten.
+  let ablage = null, wartet = 0, schreibt = false;
+  const offeneIds = new Set();
   async function hochladen() {
-    if (!ablage) return;
-    if (schreibt) { nochmalSchreiben = true; return; }
+    if (!ablage || schreibt) return;
     schreibt = true;
-    try { await ablage.set(JSON.parse(JSON.stringify(stand))); } catch (e) { console.warn('Stand nicht hochgeladen', e); }
+    for (const id of [...offeneIds]) {
+      offeneIds.delete(id);
+      try { await ablage.doc(id).set(JSON.parse(JSON.stringify(spieler[id]))); } catch (e) { console.warn('Stand nicht hochgeladen', e); }
+    }
     schreibt = false;
-    if (nochmalSchreiben) { nochmalSchreiben = false; hochladen(); }
+    if (offeneIds.size) hochladen();
   }
   function speichern() {
-    merke('lernspiele.stand', stand);
+    merke('lernspiele.spieler', spieler);
+    if (wer) offeneIds.add(wer);
+    for (const [id, p] of Object.entries(spieler)) if (p.geloescht) offeneIds.add(id);
     clearTimeout(wartet);
     wartet = setTimeout(hochladen, 1500);
   }
@@ -34,17 +53,26 @@
       const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
       const id = db && user && await user.id();
       if (!id) return;
-      const doc = db.doc(`data/users/${id}/lernstand`);
-      const snap = await doc.get();
-      if (!snap.exists && snap.metadata?.fromCache) return;
-      ablage = doc;
-      const fern = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : null;
-      const besser = Lernen.neuerer(stand, fern);
-      if (besser === fern && fern) {
-        stand = trainer.stand = fern;
-        merke('lernspiele.stand', stand);
-        if (!$('start').hidden) zeichneStart();
-      } else if (stand.n) hochladen();
+      const sammlung = db.collection(`data/users/${id}`);
+      const snap = await sammlung.get();
+      if (!snap.docs.length && snap.metadata?.fromCache) return;
+      ablage = sammlung;
+      const fern = {};
+      for (const d of snap.docs) {
+        const p = JSON.parse(JSON.stringify(d.data()));
+        if (p.geloescht || p.name) fern[d.id] = p;
+      }
+      let neues = false;
+      for (const k of new Set([...Object.keys(spieler), ...Object.keys(fern)])) {
+        const besser = Lernen.mischeSpieler(spieler[k], fern[k]);
+        if (besser !== fern[k]) offeneIds.add(k);
+        else if (k !== wer || !lauf) { spieler[k] = besser; neues = true; }
+      }
+      if (neues) {
+        merke('lernspiele.spieler', spieler);
+        if (!lauf) { waehle(wer ?? aktive()[0]?.[0]); if (!$('start').hidden) zeichneStart(); }
+      }
+      hochladen();
     } catch (e) { console.warn('Kein gemeinsamer Stand', e); }
   })();
 
@@ -81,7 +109,23 @@
     return { c, b: r.width, h: r.height };
   }
 
+  function zeichneSpieler() {
+    const liste = aktive();
+    $('spielerliste').replaceChildren(...liste.map(([id, p]) => {
+      const k = document.createElement('button');
+      k.textContent = p.name; k.dataset.id = id; k.setAttribute('aria-pressed', id === wer);
+      return k;
+    }));
+    const plus = document.createElement('button');
+    plus.textContent = '+ Neu'; plus.dataset.neu = '1';
+    $('spielerliste').append(plus);
+    $('neu').hidden = liste.length > 0 && !neuOffen;
+    $('weg').hidden = !wer;
+  }
+
   function zeichneStart() {
+    zeichneSpieler();
+    $('sitzt-titel').textContent = wer ? `Was bei ${spieler[wer].name} schon sitzt` : 'Was schon sitzt';
     for (const b of $('themen').children) b.setAttribute('aria-pressed', b.dataset.thema === einst.thema);
     for (const b of $('tempi').children) b.setAttribute('aria-pressed', b.dataset.tempo === einst.tempo);
     for (const name of ['weltraum', 'turm']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
@@ -97,15 +141,42 @@
     resetFrage(false);
   }
 
-  let resetOffen = false;
-  function resetFrage(an) { resetOffen = an; $('reset').textContent = an ? 'Wirklich alles löschen? Nochmal tippen' : 'Fortschritt zurücksetzen'; }
+  // Löschen braucht zweimal Tippen.
+  let offen = null;
+  function resetFrage(welche) {
+    offen = welche || null;
+    $('reset').textContent = offen === 'reset' ? 'Wirklich alles löschen? Nochmal tippen' : 'Fortschritt zurücksetzen';
+    $('weg').textContent = offen === 'weg' ? `${spieler[wer].name} wirklich entfernen? Nochmal tippen` : 'Spieler entfernen';
+  }
   $('reset').onclick = () => {
-    if (!resetOffen) return resetFrage(true);
-    stand = Lernen.leer(); trainer = new Lernen.Trainer(stand);
+    if (!wer) return;
+    if (offen !== 'reset') return resetFrage('reset');
+    stand = spieler[wer].stand = Lernen.leer(); trainer = new Lernen.Trainer(stand);
     speichern(); zeichneStart();
   };
-  $('themen').onclick = (e) => { const t = e.target.dataset.thema; if (t) { einst.thema = t; merke('lernspiele.einstellungen', einst); zeichneStart(); } };
-  $('tempi').onclick = (e) => { const t = e.target.dataset.tempo; if (t) { einst.tempo = t; merke('lernspiele.einstellungen', einst); zeichneStart(); } };
+  $('weg').onclick = () => {
+    if (offen !== 'weg') return resetFrage('weg');
+    spieler[wer] = { geloescht: true };
+    speichern();
+    waehle(aktive()[0]?.[0] ?? null); zeichneStart();
+  };
+  let neuOffen = false;
+  $('spielerliste').onclick = (e) => {
+    if (e.target.dataset.neu) { neuOffen = true; zeichneSpieler(); $('name').focus(); }
+    else if (e.target.dataset.id) { neuOffen = false; waehle(e.target.dataset.id); zeichneStart(); }
+  };
+  $('neu').onsubmit = (e) => {
+    e.preventDefault();
+    const name = $('name').value.trim();
+    if (!name) return $('name').focus();
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    spieler[id] = { name, stand: Lernen.leer(), thema: einst.thema, tempo: einst.tempo };
+    $('name').value = ''; neuOffen = false;
+    waehle(id); speichern(); zeichneStart();
+  };
+  const stelle = (feld, wert) => { einst[feld] = wert; if (wer) { spieler[wer][feld] = wert; speichern(); } zeichneStart(); };
+  $('themen').onclick = (e) => { const t = e.target.dataset.thema; if (t) stelle('thema', t); };
+  $('tempi').onclick = (e) => { const t = e.target.dataset.tempo; if (t) stelle('tempo', t); };
 
   // ---------- Runde ----------
   let lauf = null; // { name, spiel, nr, richtig, punkte, serie, fehler, aufgabe }
@@ -122,7 +193,9 @@
 
   const kopfzeile = () => { $('stand').textContent = `${Math.min(RUNDE, lauf.nr)} von ${RUNDE} · ${lauf.punkte} Punkte`; };
 
+  // Sichtbar zeichnet das Spiel das Schild; #tafel liest nur der Screenreader.
   function tafel(frage, hinweis, falsch) {
+    lauf.tafel = { frage, hinweis, falsch };
     $('frage').textContent = frage; $('hinweis').textContent = hinweis; $('tafel').classList.toggle('falsch', falsch);
   }
 
@@ -138,8 +211,10 @@
   const api = {
     groesse: () => groesse,
     tempo: () => einst.tempo,
+    tafel: () => lauf?.tafel,
     ton,
-    antwort(ok, sekunden) {
+    punkte(n) { lauf.punkte += n; kopfzeile(); },
+    antwort(ok, sekunden, grund = '') {
       const a = lauf.aufgabe;
       trainer.antwort(a.key, ok, sekunden > LANGSAM[lauf.name]);
       speichern();
@@ -149,7 +224,7 @@
         tafel(a.frage.replace('?', a.loesung), 'Richtig!', false);
       } else {
         lauf.serie = 0; lauf.fehler.add(a.key);
-        tafel(a.erklaerung, lauf.name === 'weltraum' ? 'Jetzt das richtige Alien abschießen' : 'Schau dir die gelbe Platte an, gleich geht es weiter', true);
+        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : `${grund} Merk dir die gelbe Platte.`.trim(), true);
       }
       kopfzeile();
     },
@@ -157,6 +232,7 @@
   };
 
   function starte(name) {
+    if (!wer) { zeige('start'); neuOffen = true; zeichneSpieler(); $('name').focus(); return; }
     zeige('spiel'); messen(); tasten.clear();
     lauf = { name, nr: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), pause: false };
     lauf.spiel = new Spiele[name](api);
@@ -169,14 +245,14 @@
 
   function pausiere(an) {
     if (!lauf) return;
-    lauf.pause = an; $('pause').hidden = !an; tasten.clear();
+    lauf.pause = an; $('pause').hidden = !an; tasten.clear(); lauf.spiel.halten = false;
     (an ? $('weiter') : $('feld')).focus({ preventScroll: true });
   }
 
   function abschluss() {
     const { name, richtig, punkte, spiel, fehler } = lauf;
     lauf = null;
-    $('lob').textContent = richtig === RUNDE ? 'Alles richtig!' : richtig >= RUNDE * 0.7 ? 'Starke Runde!' : 'Geschafft!';
+    $('lob').textContent = `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
     $('quote').textContent = `${richtig} von ${RUNDE}`;
     $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turm' ? `, Stufe ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;
@@ -209,10 +285,10 @@
   $('halt').onclick = () => pausiere(true);
   $('weiter').onclick = () => pausiere(false);
   const zeigeTon = () => { $('ton').textContent = einst.ton ? 'Ton an' : 'Ton aus'; $('ton').setAttribute('aria-pressed', einst.ton); };
-  $('ton').onclick = () => { einst.ton = !einst.ton; merke('lernspiele.einstellungen', einst); zeigeTon(); $('feld').focus(); };
+  $('ton').onclick = () => { einst.ton = !einst.ton; merke('lernspiele.ton', einst.ton); zeigeTon(); $('feld').focus(); };
   zeigeTon();
 
-  const SPIELTASTEN = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyW'];
+  const SPIELTASTEN = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyW', 'KeyS'];
   addEventListener('keydown', (e) => {
     if (!lauf || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'Escape' || e.code === 'KeyP') return pausiere(!lauf.pause);
@@ -233,11 +309,12 @@
     if (!lauf || lauf.pause) return;
     const r = $('feld').getBoundingClientRect();
     if (art === 'runter') { try { $('feld').setPointerCapture(e.pointerId); } catch { /* egal */ } }
-    lauf.spiel.zeiger(art, (e.clientX - r.left) / massstab, (e.clientY - r.top) / massstab);
+    lauf.spiel.zeiger(art, (e.clientX - r.left) / massstab, (e.clientY - r.top) / massstab, e.pointerType);
   };
   $('feld').addEventListener('pointerdown', zeiger('runter'));
   $('feld').addEventListener('pointermove', zeiger('zieh'));
   $('feld').addEventListener('pointerup', zeiger('los'));
+  $('feld').addEventListener('pointercancel', zeiger('ab'));
 
   const beobachter = new ResizeObserver(() => { if (lauf) messen(); else if (!$('start').hidden) zeichneStart(); });
   beobachter.observe(document.body);

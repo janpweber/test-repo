@@ -78,3 +78,12 @@ test('Zurücksetzen gewinnt gegen den älteren Stand', () => {
   assert.equal(L.neuerer(alt, neu), neu);
   assert.equal(L.neuerer(neu, alt), neu);
 });
+
+test('gelöschter Spieler bleibt gelöscht, sonst gewinnt der weitere Stand', () => {
+  const a = { name: 'A', stand: { ...L.leer(1), n: 5 } };
+  const b = { name: 'A', stand: { ...L.leer(1), n: 9 } };
+  assert.equal(L.mischeSpieler(a, b), b);
+  assert.equal(L.mischeSpieler(b, a), b);
+  assert.equal(L.mischeSpieler(b, { geloescht: true }).geloescht, true);
+  assert.equal(L.mischeSpieler(undefined, a), a);
+});
