@@ -62,10 +62,10 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 .stark{background:var(--koralle);color:#2b0a04;border-radius:12px;padding:10px 24px;font-weight:700}
 .zweit{background:var(--flaeche);border-radius:12px;padding:10px 24px;font-weight:500}
 #ergebnis .innen{display:grid;gap:22px;max-width:720px}
-#liste{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-#liste li{padding:6px 10px;border-radius:8px;font-weight:500;color:#0b1a14}
-#liste .gut{background:#8fe3a8}
-#liste .daneben{background:#ff9d94}
+#liste{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px;font-size:19px;font-weight:500}
+#liste .gut{color:#6fe39a}
+#liste .daneben{color:#ff8a7e}
+#liste-titel{font-size:20px}
 .gross{font-size:clamp(56px,14vw,96px);line-height:1;font-weight:800;color:var(--eis)}
 .reihe{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:420px){.gitter span{font-size:13px}.karte canvas{height:190px}}
@@ -108,7 +108,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
     <div class="spiele">
       <button class="karte" id="los-weltraum"><canvas id="bild-weltraum" aria-hidden="true"></canvas><span><b>Weltraum-Shooter</b><i>Flieg, sammle Power-ups und schieß nur das Alien mit der richtigen Antwort ab.</i></span></button>
       <button class="karte" id="los-jagd"><canvas id="bild-jagd" aria-hidden="true"></canvas><span><b>Weltraum-Jagd (neu)</b><i>Schieß die Raumschiffe mit richtigen Rechnungen ab, lass die falschen ziehen.</i></span></button>
-      <button class="karte" id="los-turbo"><canvas id="bild-turbo" aria-hidden="true"></canvas><span><b>Eisturm Turbo (neu)</b><i>Renn, spring, nimm die Wände mit und bleib über dem Wasser.</i></span></button>
+      <button class="karte" id="los-turbo"><canvas id="bild-turbo" aria-hidden="true"></canvas><span><b>Eisturm Turbo (neu)</b><i>Renn, spring, nimm die Wände mit und bleib im Bild.</i></span></button>
       <button class="karte" id="los-turm"><canvas id="bild-turm" aria-hidden="true"></canvas><span><b>Eisturm</b><i>Spring auf die richtige Antwort, bevor das Wasser dich erreicht.</i></span></button>
     </div>
   </div>
@@ -132,9 +132,9 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
   <div class="innen">
     <h1 id="lob"></h1>
     <div><p class="gross" id="quote"></p><p id="punkte"></p></div>
+    <div id="liste-block"><h2 id="liste-titel"></h2><ol id="liste"></ol></div>
     <div id="nochmal-block"><h2>Das üben wir weiter</h2><p>Diese Aufgaben kommen in der nächsten Runde öfter:</p><div class="felder" id="fehler" style="margin-top:12px"></div></div>
     <div class="reihe"><button class="stark" id="nochmal">Nächste Runde</button><button class="zweit" id="anderes"></button><button class="zweit" id="heim">Zur Übersicht</button></div>
-    <div id="liste-block"><h2 id="liste-titel"></h2><ol id="liste"></ol></div>
   </div>
 </main>
 

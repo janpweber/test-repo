@@ -278,7 +278,7 @@
     const { name, richtig, punkte, spiel, fehler, beantwortet, protokoll } = lauf;
     const von = verloren ? beantwortet : RUNDE;
     lauf = null;
-    $('lob').textContent = verloren ? `${name === 'turbo' ? 'Abgetaucht' : 'Raumschiff kaputt'}, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
+    $('lob').textContent = verloren ? `${name === 'turbo' ? 'Abgestürzt' : 'Raumschiff kaputt'}, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
     $('quote').textContent = `${richtig} von ${von}`;
     $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turm' ? `, Stufe ${spiel.stufe} erreicht` : name === 'turbo' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;

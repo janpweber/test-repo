@@ -1,4 +1,4 @@
-// Eisturm Turbo: angelehnt an Icy Tower. Anlauf gibt Sprungkraft, Wände werfen zurück, das Wasser steigt.
+// Eisturm Turbo: angelehnt an Icy Tower. Anlauf gibt Sprungkraft, Wände werfen zurück, der Turm scrollt.
 // Im Wechsel: ein Stück klettern, dann eine Aufgabe (Boden mit drei Antwortplatten direkt unter der Frage).
 (function (root) {
   'use strict';
@@ -7,22 +7,22 @@
   const FALL = 2100;
   const TEMPO_LAUF = 440;   // Höchstgeschwindigkeit
   const ABSTAND = 95;       // Höhe zwischen zwei Kletterplatten
-  const STUFEN = 5;         // Kletterplatten vor jeder Aufgabe
-  const ANTWORT_HOCH = 140; // Antwortplatten über dem Aufgabenboden
-  const WASSER = { ruhig: 24, normal: 36, flott: 52 }; // Anfangstempo, wird alle 30 s schneller
+  const STUFEN = 4;         // Kletterplatten vor jeder Aufgabe
+  const ANTWORT_HOCH = 118; // Antwortplatten über dem Aufgabenboden
+  const SCROLL = { ruhig: 22, normal: 32, flott: 46 }; // Anfangstempo, wird alle 30 s schneller
 
   class Turbo {
     static anleitung(touch) {
-      return touch ? 'Links oder rechts halten zum Rennen. Bei der Aufgabe die Platte antippen.' : 'Pfeiltasten zum Rennen. Bei der Aufgabe mit Leertaste springen oder Platte anklicken.';
+      return touch ? 'Links Joystick, rechts Springen. Anlauf = höher.' : 'Pfeile laufen, Leertaste springt. Anlauf = höher.';
     }
     constructor(api) {
       this.api = api;
       this.x = 0.5; this.y = 0; this.vx = 0; this.vy = 0; this.blick = 1; this.auf = null;
       this.platten = [{ art: 'start', y: 0, x: 0.5, w: 1, nr: 0 }];
       this.truemmer = []; this.funken = []; this.texte = [];
-      this.t = 0; this.kamera = -110; this.wasser = -200;
+      this.t = 0; this.kamera = -110; this.los = false; this.wunsch = 0; this.kante = 0; this.griff = null; this.halten = false;
       this.stufe = 0; this.ringe = 1; this.feder = 0; this.serie = 0;
-      this.oben = 0; this.aufgabe = null; this.finger = 0; this.ziel = null; this.phase = 'klettern';
+      this.oben = 0; this.aufgabe = null; this.phase = 'klettern';
     }
     optionen() { return 3; }
     feld() { const { B } = this.api.groesse(), b = Math.min(B - 28, 540); return { b, x0: (B - b) / 2 }; }
@@ -49,28 +49,29 @@
       this.texte.push({ text, farbe, t: 1.3, x: f.x0 + this.x * f.b, y: this.bildY(this.y) - 80 });
     }
 
-    zeiger(art, x, y) {
-      const f = this.feld(), zx = klemme((x - f.x0) / f.b, 0.03, 0.97);
+    // Handy: links ein kleiner Joystick (Daumen dort aufsetzen, wo es passt), rechts der Sprungknopf.
+    zeiger(art, x, y, typ, id) {
+      const { B } = this.api.groesse();
       if (art === 'runter') {
-        // Auf dem Aufgabenboden: eine Platte antippen heißt hinlaufen und springen.
-        if (this.auf?.art === 'boden' && y < this.bildY(this.y) - 50) {
-          this.ziel = (Math.min(2, Math.floor(zx * 3)) + 0.5) / 3;
-          this.finger = 0;
-          return;
-        }
-        this.ziel = null;
-        this.finger = x < this.api.groesse().B / 2 ? -1 : 1;
-      } else if (art === 'zieh') { if (this.finger) this.finger = x < this.api.groesse().B / 2 ? -1 : 1; } else this.finger = 0;
+        if (x < B / 2) this.griff = { id, ox: x, oy: y, r: 0 };
+        else { this.halten = true; this.knopfId = id; this.wunsch = 0.15; }
+      } else if (art === 'zieh') {
+        const g = this.griff;
+        if (g && g.id === id) g.r = klemme((x - g.ox) / 34, -1, 1);
+      } else {
+        if (this.griff?.id === id) this.griff = null;
+        if (this.knopfId === id) this.halten = false;
+      }
     }
     taste(code, runter) {
-      if (runter && ['Space', 'ArrowUp', 'KeyW'].includes(code) && this.auf?.art === 'boden') { this.ziel = null; this.absprung(true); }
+      if (runter && ['Space', 'ArrowUp', 'KeyW'].includes(code)) this.wunsch = 0.15;
     }
 
-    absprung(zurAntwort) {
-      const kraft = zurAntwort ? 880 : 730 + Math.abs(this.vx) * 0.95;
-      this.vy = kraft * (this.feder > 0 && !zurAntwort ? 1.18 : 1);
-      this.waehlt = zurAntwort; // nur ein Sprung vom Aufgabenboden kann auf einer Antwort landen
-      this.auf = null;
+    absprung() {
+      this.vy = (730 + Math.abs(this.vx) * 0.95) * (this.feder > 0 ? 1.18 : 1);
+      // Nur ein Sprung vom Aufgabenboden kann auf einer Antwort landen
+      this.waehlt = this.auf?.art === 'boden';
+      this.auf = null; this.wunsch = 0; this.kante = 0; this.los = true;
       this.api.ton('sprung');
     }
 
@@ -86,7 +87,6 @@
         this.api.punkte(10 * this.serie);
         if (this.serie > 1) this.meldung(`Combo ×${this.serie}!`);
       } else this.serie = 0;
-      if (p.art === 'normal') this.absprung(false);
     }
 
     antworten(p) {
@@ -111,7 +111,7 @@
       } else {
         bruch(p);
         this.platten = this.platten.filter((q) => q !== p);
-        this.waehlt = false; this.richtigeInFolge = 0; this.vy = -100;
+        this.waehlt = false; this.richtigeInFolge = 0; this.vy = -100; this.auf = null;
         // Lösung noch nicht zeigen: die Frage bleibt stehen, bis man selbst richtig gesprungen ist
         if (auf.offen) { auf.offen = false; this.api.antwort(false, auf.zeit); }
       }
@@ -125,22 +125,24 @@
       }
       if (this.phase === 'vorbei') return;
       const f = this.feld(), { H } = this.api.groesse();
-      this.t += dt; this.feder -= dt;
-      let r = (tasten.has('ArrowRight') || tasten.has('KeyD') ? 1 : 0) - (tasten.has('ArrowLeft') || tasten.has('KeyA') ? 1 : 0) || this.finger;
-      if (r) this.ziel = null;
+      this.t += dt; this.feder -= dt; this.wunsch -= dt; this.kante -= dt;
+      const stick = this.griff && Math.abs(this.griff.r) > 0.18 ? this.griff.r : 0;
+      const r = (tasten.has('ArrowRight') || tasten.has('KeyD') ? 1 : 0) - (tasten.has('ArrowLeft') || tasten.has('KeyA') ? 1 : 0) || stick;
 
-      if (this.ziel !== null) {
-        const d = (this.ziel - this.x) * f.b;
-        this.vx = klemme(d * 10, -TEMPO_LAUF, TEMPO_LAUF);
-        if (Math.abs(d) < 8 && this.auf) { this.vx = 0; this.x = this.ziel; this.ziel = null; this.absprung(true); }
-      } else if (r) {
+      // Springen: Knopf gedrückt halten springt bei jeder Landung; kurz nach der Kante geht es auch noch
+      const will = this.wunsch > 0 || this.halten || tasten.has('Space') || tasten.has('ArrowUp') || tasten.has('KeyW');
+      if (will && (this.auf || this.kante > 0)) this.absprung();
+
+      if (r) {
         // Anlauf: Tempo baut sich auf, Richtungswechsel bremst kräftiger
-        this.vx = klemme(this.vx + r * (r * this.vx < 0 ? 2400 : this.auf ? 1100 : 900) * dt, -TEMPO_LAUF, TEMPO_LAUF);
+        const max = TEMPO_LAUF * Math.max(0.35, Math.abs(r));
+        if (r * this.vx < max) this.vx += Math.sign(r) * (r * this.vx < 0 ? 2400 : this.auf ? 1100 : 900) * dt;
+        else if (this.auf) this.vx -= Math.sign(this.vx) * 900 * dt;
+        this.vx = klemme(this.vx, -TEMPO_LAUF, TEMPO_LAUF);
       } else {
         const brems = (this.auf ? 1800 : 250) * dt;
         this.vx = Math.abs(this.vx) <= brems ? 0 : this.vx - Math.sign(this.vx) * brems;
       }
-      if (this.waehlt) this.vx *= Math.pow(0.02, dt); // beim Antwortsprung möglichst senkrecht
       this.x += this.vx * dt / f.b;
       const rand = 18 / f.b;
       if (this.x < rand || this.x > 1 - rand) {
@@ -151,8 +153,7 @@
       }
       if (Math.abs(this.vx) > 20) this.blick = Math.sign(this.vx);
 
-      if (this.auf && (this.x - this.auf.x) * f.b > this.auf.w * f.b / 2 + 10) this.auf = null;
-      if (this.auf && (this.auf.x - this.x) * f.b > this.auf.w * f.b / 2 + 10) this.auf = null;
+      if (this.auf && Math.abs(this.x - this.auf.x) * f.b > this.auf.w * f.b / 2 + 10) { this.auf = null; this.kante = 0.1; }
       if (!this.auf) {
         const vor = this.y;
         this.vy -= FALL * dt; this.y += this.vy * dt;
@@ -178,31 +179,34 @@
       const a = this.aufgabe;
       const beiAufgabe = a && this.y > a.boden.y - 60;
       if (beiAufgabe && a.offen) a.zeit += dt;
-      // Wasser: steigt stetig und immer schneller, bei der Aufgabe etwas gemächlicher
-      const tempo = WASSER[this.api.tempo()] + Math.min(5, Math.floor(this.t / 30)) * 7;
-      this.wasser += tempo * (beiAufgabe ? 0.7 : 1) * (this.t < 4 ? 0 : 1) * dt;
-      this.wasser = Math.max(this.wasser, this.y - H * 0.8);
-      if (this.y < this.wasser - 16) this.abtauchen();
+      // Der Turm scrollt von selbst, immer schneller. Wer unten aus dem Bild fällt, stürzt ab.
+      if (this.los) this.kamera += (SCROLL[this.api.tempo()] + Math.min(5, Math.floor(this.t / 30)) * 6) * (beiAufgabe ? 0.5 : 1) * dt;
+      const soll = this.y - H * 0.45;
+      if (soll > this.kamera) this.kamera += (soll - this.kamera) * Math.min(1, dt * 7);
+      if (this.y < this.kamera - 40) this.abstuerzen();
 
-      const soll = Math.max(this.y - H * 0.3, this.wasser - 46);
-      this.kamera += (soll - this.kamera) * Math.min(1, dt * 7);
       for (const p of this.truemmer) { p.v += 1500 * dt; p.y -= p.v * dt; p.t -= dt; }
       this.truemmer = this.truemmer.filter((p) => p.t > 0);
       for (const m of this.texte) { m.t -= dt; m.y -= 30 * dt; }
       this.texte = this.texte.filter((m) => m.t > 0);
-      // Was tief unter Wasser liegt, wird nicht mehr gebraucht
-      this.platten = this.platten.filter((p) => p.y > this.wasser - 80 || p.art === 'antwort' || p.art === 'boden');
+      // Was weit unter dem Bild liegt, wird nicht mehr gebraucht
+      this.platten = this.platten.filter((p) => p.y > this.kamera - 200 || p.art === 'antwort' || p.art === 'boden');
     }
 
-    abtauchen() {
-      this.auf = null; this.waehlt = false; this.ziel = null;
+    abstuerzen() {
+      this.auf = null; this.waehlt = false;
       if (this.ringe > 0) {
         this.ringe--;
-        this.y = this.wasser; this.vy = 1450; this.wasser -= 170; this.letzte = this.y;
+        // Bild etwas zurück (mindestens bis zum Aufgabenboden), dann knapp darüber schleudern
+        const boden = this.aufgabe?.boden.y, nah = boden !== undefined && this.kamera > boden - 220;
+        this.kamera = Math.min(this.kamera - 120, nah ? boden - 200 : Infinity);
+        this.y = this.kamera;
+        const ziel = nah ? boden + 60 : this.kamera + this.api.groesse().H * 0.55;
+        this.vy = Math.sqrt(2 * FALL * (ziel - this.y)); this.letzte = this.y;
         this.meldung('Gerettet!'); this.api.ton('richtig');
       } else {
-        this.phase = 'aus'; this.rest = 1.2; this.finger = 0; this.api.ton('falsch');
-        funken(this.funken, this.api.groesse().B / 2, this.bildY(this.wasser), ['#a8ecf0', '#ffffff'], 50);
+        this.phase = 'aus'; this.rest = 1.2; this.griff = null; this.halten = false; this.api.ton('falsch');
+        funken(this.funken, this.api.groesse().B / 2, this.api.groesse().H - 10, ['#a8ecf0', '#ffffff'], 50);
       }
     }
 
@@ -221,28 +225,31 @@
       c.globalAlpha = 1;
       if (this.phase === 'klettern') pinguin(c, px(this.x), this.bildY(this.y), this.blick, this.t, !this.auf ? 'luft' : Math.abs(this.vx) > 30 ? 'lauf' : '');
       funkenZug(c, this.funken, dt);
-      // Wasser
-      const wy = this.bildY(this.wasser), t = ruhigeAnsicht() ? 0 : this.t;
-      for (const [farbe, hub, v] of [['#1f8fd0b0', 0, 2.4], ['#0b5f9ac0', 14, -3.1]]) {
-        form(c, farbe, () => {
-          c.moveTo(0, H);
-          for (let x = 0; x <= B + 20; x += 20) c.lineTo(x, wy + hub + Math.sin(x / 34 + t * v) * 6);
-          c.lineTo(B, H);
-        });
-      }
       // Frage direkt über den Antwortplatten
+      // Ist die Frage noch über dem Bild, klebt sie oben: so kann man beim Klettern schon rechnen
       const a = this.aufgabe;
       if (a) {
-        const y = this.bildY(a.y) - 24 - SCHILD / 2;
-        if (y > -SCHILD / 2) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Platte antippen' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
+        const y = Math.max(this.bildY(a.y) - 24 - SCHILD / 2, 46 + SCHILD / 2);
+        if (this.t >= 4) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
       }
-      if (this.t < 5) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
+      if (this.t < 4) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
+      if (this.api.touch) this.maleBedienung(c);
       // Anzeige oben links
       kasten(c, '#041a20cc', 8, 8, 176, 30, 10);
       for (let i = 0; i < 3; i++) this.ding(c, 26 + i * 24, 23, 'ring', i >= this.ringe);
       schrift(c, `Etage ${this.stufe}`, 135, 23, 84, 15, '#eefafa');
       for (const m of this.texte) { c.globalAlpha = Math.min(1, m.t * 2); schrift(c, m.text, klemme(m.x, 90, B - 90), m.y, 220, 22, m.farbe); }
       c.globalAlpha = 1;
+    }
+
+    maleBedienung(c) {
+      const { B, H } = this.api.groesse(), g = this.griff;
+      const x = g ? klemme(g.ox, 52, B / 2 - 20) : 66, y = g ? klemme(g.oy, 52, H - 52) : H - 70;
+      c.lineWidth = 3; c.strokeStyle = '#eefafa90';
+      oval(c, '#041a2070', x, y, 40); c.beginPath(); c.arc(x, y, 40, 0, 7); c.stroke();
+      oval(c, '#eefafac0', x + (g ? g.r * 26 : 0), y, 19);
+      oval(c, this.halten ? '#ffe08ad0' : '#041a2070', B - 62, H - 70, 38); c.beginPath(); c.arc(B - 62, H - 70, 38, 0, 7); c.stroke();
+      schrift(c, 'Sprung', B - 62, H - 70, 64, 17, this.halten ? '#041a20' : '#eefafa');
     }
 
     ding(c, x, y, art, leer) {
@@ -268,6 +275,5 @@
     platte(c, x0 + b * 0.72, H * 0.45, b * 0.34);
     platte(c, x0 + b * 0.3, H * 0.2, b * 0.34);
     pinguin(c, x0 + b * 0.55, H * 0.4, 1, 0, 'luft');
-    form(c, '#1f8fd0c0', () => { c.moveTo(0, H); for (let x = 0; x <= B + 20; x += 20) c.lineTo(x, H - 30 + Math.sin(x / 34) * 6); c.lineTo(B, H); });
   };
 })(globalThis);

@@ -22,8 +22,8 @@ Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtig
 - Richtige abgeschossen: die falschen dazu lösen sich auf.
 
 ## Eisturm Turbo (Testvariante, `turbo.js`)
-Nach dem Vorbild von Icy Tower: Anlauf gibt Sprunghöhe, Wände werfen zurück, das Wasser steigt immer schneller. Beim Klettern springt der Pinguin selbst.
-Alle 5 Platten eine Aufgabe: Frage direkt über drei Antwortplatten. Richtig = Katapult, falsch = Platte bricht. Rettungsringe (max. 3) katapultieren nach einem Absturz wieder hoch; Sterne und Federschuhe zum Einsammeln.
+Nach dem Vorbild von Icy Tower: Anlauf gibt Sprunghöhe, Wände werfen zurück, der Turm scrollt von selbst und immer schneller (kein Wasser). Handy: links Joystick, rechts Sprungknopf; PC: Pfeile und Leertaste.
+Alle 4 Platten eine Aufgabe: Frage direkt über drei Antwortplatten (beim Klettern oben angeheftet), man springt selbst drauf. Richtig = Katapult, falsch = Platte bricht. Rettungsringe (max. 3) katapultieren nach einem Absturz wieder hoch; Sterne und Federschuhe zum Einsammeln.
 
 ## Endgegner (`boss.js`)
 Am Rundenende: alle gerechneten Aufgaben in Reihenfolge, grün richtig, rot falsch.
