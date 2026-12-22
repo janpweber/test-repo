@@ -73,8 +73,10 @@
       richtig = w;
       if (a * b !== w) wichtig = [a * b]; // der typische Fehler: 5³ = 15
       rest = a === 10
-        ? [w * 10, w / 10, w * 100]
-        : [(a + 1) ** b, (a - 1) ** b, b > 2 ? a ** (b - 1) : w + a, w + a, w - a, w + 10, w + 2];
+        ? [w * 10, w / 10, w * 100, w * 2, w + 10]
+        : [(a + 1) ** b, (a - 1) ** b, b > 2 ? a ** (b - 1) : w + a, w + a, w - a, w + 10, w - 10, w + 2];
+      // Plausibel bleiben: eine zweistellige Zahl hoch irgendwas ist nie zweistellig (12² = 24 sieht niemand als möglich an)
+      if (a >= 10) { wichtig = wichtig.filter((x) => x >= 100); rest = rest.filter((x) => x >= 100); }
       erklaerung = b > 7 ? `${a}${hoch(b)} = ${zahl(w)}, also ${b}-mal die ${a} malnehmen` : `${a}${hoch(b)} = ${produkt(a, b)} = ${zahl(w)}`;
     } else if (art === 's') {
       frage = `${produkt(a, b)} = ?`;

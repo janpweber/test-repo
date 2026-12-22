@@ -25,6 +25,13 @@ test('2 · 2 · 2 · 2 bietet 4² nicht als falsche Antwort an', () => {
   for (let i = 0; i < 50; i++) assert.ok(!L.aufgabe('s:2:4', 4).optionen.some((o) => o.text === '4²'));
 });
 
+test('bei zweistelliger Basis ist keine falsche Antwort kleiner als 100', () => {
+  const rnd = zufall(4);
+  for (const liste of [L.THEMEN.potenzen, L.THEMEN.quadrat]) for (const key of liste.filter((k) => /^p:\d\d:/.test(k))) for (let i = 0; i < 40; i++) {
+    for (const o of L.aufgabe(key, 5, rnd).optionen) assert.ok(Number(o.text.replace(/\D/g, '')) >= 100, `${key}: ${o.text}`);
+  }
+});
+
 test('typischer Fehler Basis mal Exponent ist immer dabei', () => {
   assert.ok(L.aufgabe('p:5:3', 3).optionen.some((o) => o.text === '15'));
 });
