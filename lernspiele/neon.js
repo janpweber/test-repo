@@ -48,7 +48,8 @@
     });
   };
 
-  const spieler = (art) => mitSchein('schiff' + art, 120, 120, 1, G.schiff[art] || G.schiff.s1);
+  const KLEIN = 0.76; // eigenes Schiff: kleiner, damit man leichter ausweicht
+  const spieler = (art) => mitSchein('schiff' + art, 120, 120, KLEIN, G.schiff[art] || G.schiff.s1);
   const feind = (typ) => mitSchein('feind' + typ, 100, 100, 0.8, G.gegner[typ]);
   const neutral = (art) => bild('neutral' + art, 90, 90, G.neutral[art]);
   const splitter = () => bild('splitter', 30, 30, G.splitter);
@@ -110,7 +111,7 @@
   }
 
   function schiffMitSchub(c, x, y, t, neigung, art) {
-    c.save(); c.translate(x, y); c.rotate(neigung);
+    c.save(); c.translate(x, y); c.rotate(neigung); c.scale(KLEIN, KLEIN);
     c.globalCompositeOperation = 'lighter';
     const f = 1 + Math.sin(t * 40) * 0.2;
     for (const [farbe, b, l] of [[PINK, 10, 40], [CYAN, 5, 24]]) {
@@ -121,7 +122,7 @@
   }
 
   // Vorschau für die Schiffswahl auf der Startseite
-  root.Spiele.maleSchiff = (c, B, H, art) => { c.clearRect(0, 0, B, H); const s = spieler(art), m = H / 100; c.drawImage(s, B / 2 - 60 * m, H / 2 - 58 * m, 120 * m, 120 * m); };
+  root.Spiele.maleSchiff = (c, B, H, art) => { c.clearRect(0, 0, B, H); const s = spieler(art), m = H / 100 / KLEIN; c.drawImage(s, B / 2 - 60 * m, H / 2 - 59 * m, 120 * m, 120 * m); };
 
   Jagd.prototype.male = function (c, dt) {
     const { B, H } = this.api.groesse(), ruhig = ruhigeAnsicht();

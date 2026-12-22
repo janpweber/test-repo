@@ -24,12 +24,44 @@
 
   function funken(liste, x, y, farben, n = 22) {
     if (ruhigeAnsicht()) return;
+    if (liste.neon) return neonFunken(liste, x, y, farben, n);
     for (let i = 0; i < n; i++) {
       const w = Math.random() * 7, v = 60 + Math.random() * 260;
       liste.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, t: 0.7, r: 2 + Math.random() * 5, f: farben[i % farben.length] });
     }
   }
+  // Neon-Funken (Jagd): viele winzige Leuchtstriche, schnell raus, dann abgebremst; bei großen Treffern Druckwelle.
+  function neonFunken(liste, x, y, farben, n) {
+    for (let i = 0; i < Math.min(130, Math.round(n * 3.6)); i++) {
+      const w = Math.random() * 6.283, v = 900 * (0.25 + Math.random() * 0.75), leben = 0.35 + Math.random() * 0.55;
+      liste.push({ x, y, vx: Math.cos(w) * v, vy: Math.sin(w) * v, t: leben, dick: 1 + Math.random() * 1.6, f: farben[Math.random() < 0.6 ? 0 : 1 % farben.length] });
+    }
+    if (n >= 10) liste.push({ x, y, vx: 0, vy: 0, t: 0.3, ring: n >= 30 ? 100 : 62, f: farben[0] });
+    if (liste.length > 700) liste.splice(0, liste.length - 700);
+  }
+  function neonZug(c, liste, dt) {
+    const bremse = Math.exp(-3.6 * dt);
+    c.lineCap = 'round';
+    for (const p of liste) {
+      if ((p.t -= dt) <= 0) continue;
+      if (p.ring) {
+        const u = 1 - p.t / 0.3;
+        c.strokeStyle = c.fillStyle = p.f;
+        c.globalAlpha = (1 - u) * 0.35; c.beginPath(); c.arc(p.x, p.y, 26 * (1 - u) + 6, 0, 7); c.fill();
+        c.globalAlpha = 1 - u; c.lineWidth = 5 * (1 - u) + 0.5; c.beginPath(); c.arc(p.x, p.y, p.ring * (1 - (1 - u) ** 3), 0, 7); c.stroke();
+        continue;
+      }
+      p.vx *= bremse; p.vy = p.vy * bremse + 40 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const a = Math.min(1, p.t * 3.5);
+      c.strokeStyle = p.f; c.beginPath(); c.moveTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); c.lineTo(p.x, p.y);
+      c.globalAlpha = a * 0.28; c.lineWidth = p.dick * 3.2; c.stroke();
+      c.globalAlpha = a; c.lineWidth = p.dick; c.stroke();
+    }
+    c.globalAlpha = 1;
+    for (let i = liste.length; i--;) if (liste[i].t <= 0) liste.splice(i, 1);
+  }
   function funkenZug(c, liste, dt) {
+    if (liste.neon) return neonZug(c, liste, dt);
     for (const p of liste) {
       p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt;
       if (p.t > 0) { c.globalAlpha = Math.min(1, p.t * 2); oval(c, p.f, p.x, p.y, p.r); }
@@ -327,7 +359,7 @@
         const rohre = this.waffe === 1 ? [0] : [-12, 12];
         // Auf Antwort-Aliens wirkt je Salve höchstens ein Treffer.
         const salve = {};
-        for (const dx of rohre) this.schuesse.push({ x: this.x + dx, y: this.y - 40, vx: 0, salve });
+        for (const dx of rohre) this.schuesse.push({ x: this.x + dx, y: this.y - (this.funken.neon ? 30 : 40), vx: 0, salve });
       }
       for (const s of this.schuesse) { s.y -= 760 * dt; s.x += s.vx * dt; }
     }
@@ -335,7 +367,7 @@
     trifft(x, y, r) {
       const dx = Math.abs(x - this.x), dy = y - this.y;
       const rechteck = (halb, oben, unten) => Math.hypot(Math.max(0, dx - halb), Math.max(0, oben - dy, dy - unten)) < r;
-      return rechteck(9, -34, 24) || rechteck(29, 8, 24); // Flügelspitzen verzeihen
+      return rechteck(7, -27, 18) || rechteck(22, 6, 18); // Flügelspitzen verzeihen
     }
     drohneStarten() {
       const { B } = this.api.groesse();
@@ -353,7 +385,7 @@
           if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 3) continue;
           const tot = (d.hp -= this.kraft || 1) <= 0.01;
           s.weg = !(tot && this.durchschlag);
-          if (tot) { d.hp = 0; funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.01); }
+          if (tot) { d.hp = 0; funken(this.funken, d.x, d.y, this.funken.neon ? ['#ffb13d', '#fff23d'] : ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.01); }
         }
         if (d.hp > 0 && this.unverwundbar <= 0 && this.trifft(d.x, d.y, typ.r * 0.85)) {
           d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer', typ.schaden);
@@ -387,6 +419,7 @@
 
   // ---------- Weltraum-Jagd (Testvariante) ----------
   // Umriss der drei Gegner (grafik.js): halbe Breite, Höhe nach oben, Höhe nach unten
+  const NEON = [['#ff3df2', '#a97bff'], ['#3df6ff', '#4dff9a'], ['#fff23d', '#ff9a3d']]; // Funkenfarbe je Gegner
   const UMRISS = [[34, 34, 35], [36, 26, 20], [35, 36, 30]];
   // Statt Antwort-Aliens fliegen kleine Raumschiffe mit fertigen Gleichungen: richtige abschießen, falsche ziehen lassen.
   const FLUGZEIT = { ruhig: 10, normal: 7.5, flott: 5.5 }; // Sekunden von oben nach unten
@@ -416,6 +449,7 @@
       super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0;
       this.schutz = 0; this.leben = this.max = 100; this.splitter = []; this.splitterZeit = 0; this.weh = 0;
       this.balken = 0; this.rate = 1; this.kraft = 1; this.bremse = 1; this.fenster = 2;
+      this.funken.neon = true;
     }
     // Treffer und entwischte richtige Rechnungen kosten Leben; bei 0 ist Schluss.
     bestrafen(_, schaden = 20) {
@@ -425,7 +459,7 @@
       this.meldung(`−${schaden}`, '#ff7a62');
       if (this.leben > 0) return;
       this.phase = 'aus'; this.rest = 1.3; this.halten = false;
-      funken(this.funken, this.x, this.y, ['#ff7a62', '#ffe08a', '#eefafa'], 60);
+      funken(this.funken, this.x, this.y, ['#ff4d6d', '#ffb13d'], 60);
     }
     optionen() { return 5; }
     neu(a) {
@@ -461,7 +495,7 @@
         k.x += k.vx * dt; k.y += k.v * this.bremse * dt; k.t += dt;
         if (this.trifft(k.x, k.y, 5)) {
           k.weg = true; this.weh = 0.15; this.leben = Math.max(0, this.leben - 3);
-          funken(this.funken, k.x, k.y, ['#ffb08a'], 4);
+          funken(this.funken, k.x, k.y, ['#ff9a3d', '#ff4d6d'], 4);
           if (!this.leben) this.bestrafen(null, 0);
         }
       }
@@ -509,7 +543,7 @@
           s.salve.getroffen = true; g.blitz = 0.1;
           if ((g.hp -= this.kraft) > 0.01) continue;
           g.weg = true;
-          funken(this.funken, g.x, g.y, ALIENS[g.farbe].concat('#eefafa'), g.ok ? 34 : 16);
+          funken(this.funken, g.x, g.y, NEON[g.typ], g.ok ? 34 : 16);
           if (!g.offen) { this.api.punkte(10); continue; }
           if (g.ok) {
             if (this.urteil(true)) this.laden(0.25);
@@ -518,7 +552,7 @@
               this.info = { frage: this.loesung, hinweis: 'Jetzt hast du sie!' }; this.infoZeit = 2;
             }
             // Richtige gefunden: die falschen dazu lösen sich auf
-            for (const q of this.schiffe) if (q !== g) { q.weg = true; funken(this.funken, q.x, q.y, ['#cfd8ec', '#8b9ab8'], 10); }
+            for (const q of this.schiffe) if (q !== g) { q.weg = true; funken(this.funken, q.x, q.y, NEON[q.typ], 12); }
             this.abschliessen(0.5);
           } else {
             this.laden(-0.25); this.meldung('Balken sinkt', '#ff7a62');
