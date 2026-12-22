@@ -698,5 +698,6 @@
     },
   };
 
-  root.Spiele = { weltraum: Weltraum, jagd: Jagd, turm: Turm, bilder };
+  const kit = { klemme, form, oval, kasten, schrift, funken, funkenZug, schild, SCHILD, eishoehle, turm, platte, pinguin, ruhigeAnsicht };
+  root.Spiele = { weltraum: Weltraum, jagd: Jagd, turm: Turm, bilder, kit };
 })(globalThis);

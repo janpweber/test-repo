@@ -2,8 +2,8 @@
 {
   const $ = (id) => document.getElementById(id);
   const RUNDE = 15;
-  const LANGSAM = { weltraum: 9, jagd: 7, turm: 8 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
-  const NAMEN = { weltraum: 'Weltraum-Shooter', jagd: 'Weltraum-Jagd', turm: 'Eisturm' };
+  const LANGSAM = { weltraum: 9, jagd: 7, turm: 8, turbo: 9 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
+  const NAMEN = { weltraum: 'Weltraum-Shooter', jagd: 'Weltraum-Jagd', turm: 'Eisturm', turbo: 'Eisturm Turbo' };
   const touch = matchMedia('(pointer: coarse)').matches;
 
   // ---------- Speichern ----------
@@ -128,7 +128,7 @@
     $('sitzt-titel').textContent = wer ? `Was bei ${spieler[wer].name} schon sitzt` : 'Was schon sitzt';
     for (const b of $('themen').children) b.setAttribute('aria-pressed', b.dataset.thema === einst.thema);
     for (const b of $('tempi').children) b.setAttribute('aria-pressed', b.dataset.tempo === einst.tempo);
-    for (const name of ['weltraum', 'jagd', 'turm']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
+    for (const name of ['weltraum', 'jagd', 'turbo', 'turm']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
     if (einst.thema === 'einmaleins') {
       const z = [2, 3, 4, 5, 6, 7, 8, 9, 10];
       $('karte').className = 'felder gitter';
@@ -226,7 +226,7 @@
         tafel(a.frage.replace('?', a.loesung), 'Richtig!', false);
       } else {
         lauf.serie = 0; lauf.fehler.add(a.key);
-        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : lauf.name === 'jagd' ? grund : `${grund} Merk dir die gelbe Platte.`.trim(), true);
+        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : lauf.name === 'jagd' ? grund : lauf.name === 'turbo' ? '' : `${grund} Merk dir die gelbe Platte.`.trim(), true);
       }
       kopfzeile();
     },
@@ -256,12 +256,12 @@
     const { name, richtig, punkte, spiel, fehler, beantwortet } = lauf;
     const von = verloren ? beantwortet : RUNDE;
     lauf = null;
-    $('lob').textContent = verloren ? `Raumschiff kaputt, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
+    $('lob').textContent = verloren ? `${name === 'turbo' ? 'Abgetaucht' : 'Raumschiff kaputt'}, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
     $('quote').textContent = `${richtig} von ${von}`;
-    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turm' ? `, Stufe ${spiel.stufe} erreicht` : ''}`;
+    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turm' ? `, Stufe ${spiel.stufe} erreicht` : name === 'turbo' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;
     $('fehler').innerHTML = [...fehler].map((k) => feldHtml(k, Lernen.kurz(k))).join('');
-    const anderes = name === 'turm' ? 'weltraum' : 'turm';
+    const anderes = name === 'turm' || name === 'turbo' ? 'jagd' : 'turbo';
     $('nochmal').onclick = () => starte(name);
     $('anderes').textContent = NAMEN[anderes] + ' spielen';
     $('anderes').onclick = () => starte(anderes);
@@ -285,6 +285,7 @@
   $('los-weltraum').onclick = () => starte('weltraum');
   $('los-turm').onclick = () => starte('turm');
   $('los-jagd').onclick = () => starte('jagd');
+  $('los-turbo').onclick = () => starte('turbo');
   $('ende').onclick = heim;
   $('heim').onclick = heim;
   $('halt').onclick = () => pausiere(true);

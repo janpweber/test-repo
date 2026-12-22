@@ -20,6 +20,10 @@ Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtig
 - Start mit Doppelschild. Treffer oder entwischte richtige Rechnung kostet eine Stufe; ohne Schild ist die Runde verloren.
 - Skill-Balken oben links: füllt sich durch richtige (viel) und neutrale Abschüsse (wenig), sinkt bei falschen. Voll = Extra.
 
+## Eisturm Turbo (Testvariante, `turbo.js`)
+Nach dem Vorbild von Icy Tower: Anlauf gibt Sprunghöhe, Wände werfen zurück, das Wasser steigt immer schneller. Beim Klettern springt der Pinguin selbst.
+Alle 5 Platten eine Aufgabe: Frage direkt über drei Antwortplatten. Richtig = Katapult, falsch = Platte bricht. Rettungsringe (max. 3) katapultieren nach einem Absturz wieder hoch; Sterne und Federschuhe zum Einsammeln.
+
 ## Wiederholung
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.
 - Fehler: kommt nach 3 Aufgaben wieder, danach nochmal.
