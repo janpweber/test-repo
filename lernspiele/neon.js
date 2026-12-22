@@ -74,23 +74,9 @@
   };
   const GEGNER = [
     { rand: '#9fb2d6', male: (c) => { paar(c, [[6, -10], [36, -24], [30, 6], [8, 8]], '#6f7f9c'); form2(c, [[0, 32], [-13, 6], [-10, -22], [10, -22], [13, 6]], '#8b9ab8'); rund(c, 0, 0, 6, 9, '#c96b6b'); } },
-    { rand: '#b4a6d0', male: (c) => { rund(c, 0, 4, 38, 15, '#7b6f94', 4); rund(c, 0, -6, 18, 15, '#a9b8c9'); for (const x of [-22, 0, 22]) rund(c, x, 9, 4, 4, '#d9c48a', 2); } },
-    { rand: '#cfa3ae', male: (c) => {
-      paar(c, [[14, -16], [34, -28], [30, -6]], '#8a6470'); paar(c, [[18, 6], [38, 16], [24, 22]], '#8a6470');
-      rund(c, 0, 0, 24, 26, '#9c7682', 4); form2(c, [[-20, -6], [20, -6], [14, 6], [-14, 6]], '#3b2c40', 3);
-      rund(c, -7, 0, 3, 3, '#ffd98a', 0); rund(c, 7, 0, 3, 3, '#ffd98a', 0);
-    } },
-    { rand: '#9cc4c0', male: (c) => { paar(c, [[10, -4], [30, -4], [30, -26], [40, -26], [40, 26], [30, 26], [30, 8], [10, 8]], '#5f8583'); rund(c, 0, 2, 17, 17, '#86a7a3', 4); rund(c, 0, 6, 7, 7, '#2a3a44'); rund(c, 0, 6, 3, 3, '#ff8a65', 0); } },
   ];
   const spieler = (art) => mitSchein('schiff' + art, 120, 120, 1, SCHIFFE[art] || SCHIFFE.s1);
   const feind = (typ) => mitSchein('feind' + typ, 100, 90, 0.74, GEGNER[typ].male);
-
-  // Jede Runde hat eine andere Mischung: ein Gegnertyp ist häufig, einer selten.
-  const neueMischung = () => [4, 3, 2, 1].sort(() => Math.random() - 0.5);
-  function ziehTyp(mischung) {
-    let r = Math.random() * 10;
-    return mischung.findIndex((g) => (r -= g) < 0);
-  }
 
   // Comic-Asteroiden: warmes Braun, dicke Kontur, Krater. Klar anders als die Schiffe.
   const neutral = (art) => bild('neutral' + art, 90, 90, (c) => {
@@ -182,13 +168,12 @@
     himmel(c, B, H, ruhig ? 0 : this.t, ruhig ? 0 : this.x || 0);
     for (const s of this.schuesse) setze(c, geschoss(), s.x, s.y);
     for (const d of this.drohnen) setze(c, neutral(d.art), d.x, d.y, d.t * (d.art === 'brocken' ? 0.6 : 1.6));
-    this.mischung ??= neueMischung();
     for (const k of this.splitter) {
       c.save(); c.translate(k.x, k.y); c.rotate(k.t * 5);
       form2(c, [[0, -8], [6, 1], [1, 7], [-7, 2]], '#ff9a6a', 2);
       c.restore();
     }
-    for (const g of this.schiffe) { g.typ ??= ziehTyp(this.mischung); jaeger(c, g, this.t); }
+    for (const g of this.schiffe) { g.typ = 0; jaeger(c, g, this.t); }
     this.maleBoss?.(c);
 
     c.globalCompositeOperation = 'lighter';
@@ -232,8 +217,8 @@
 
   root.Spiele.bilder.jagd = (c, B, H) => {
     himmel(c, B, H, 0);
-    [['3² = 9', 0.2, 0.22, 0], ['2³ = 6', 0.52, 0.42, 1], ['5² = 10', 0.82, 0.2, 2]].forEach(([text, x, y, typ]) =>
-      jaeger(c, { text, x: klemme(B * x, 45, B - 45), y: H * y, typ, blitz: 0 }, 0));
+    [['3² = 9', 0.2, 0.22], ['2³ = 6', 0.52, 0.42], ['5² = 10', 0.82, 0.2]].forEach(([text, x, y]) =>
+      jaeger(c, { text, x: klemme(B * x, 45, B - 45), y: H * y, typ: 0, blitz: 0 }, 0));
     schiffMitSchub(c, B / 2, H - 44, 0.3, 0, 's1');
   };
 })(globalThis);

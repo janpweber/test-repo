@@ -23,10 +23,15 @@
     if (this.balken < 0.999 || this.wahl) return;
     this.balken = 0;
     this.level = (this.level || 1) + 1;
+    this.angebot(`Level ${this.level}!`);
+  };
+
+  // Drei Extras zur Wahl: beim Levelaufstieg und nach jedem besiegten Boss.
+  Jagd.prototype.angebot = function (titel) {
     this.genommen ??= new Map();
     const frei = EXTRAS.filter((e) => (this.genommen.get(e) || 0) < (e.max ?? Infinity) && (!e.nur || e.nur(this)));
     if (frei.length < 3) frei.push(...[{ name: ['Bonus-', 'Punkte'], wert: '+200', nimm: (s) => s.api.punkte(200) }, { name: ['Noch mehr', 'Punkte'], wert: '+300', nimm: (s) => s.api.punkte(300) }, { name: ['Super-', 'Punkte'], wert: '+400', nimm: (s) => s.api.punkte(400) }]);
-    this.wahl = { kacheln: frei.sort(() => Math.random() - 0.5).slice(0, 3), t: 0 };
+    this.wahl = { titel, kacheln: frei.sort(() => Math.random() - 0.5).slice(0, 3), t: 0 };
     this.griff = null;
     this.api.ton('richtig');
   };
@@ -70,7 +75,7 @@
     const { B, H } = this.api.groesse();
     c.fillStyle = '#080419b0'; c.fillRect(0, 0, B, H);
     const erste = this.kachel(0), letzte = this.kachel(2), breite = letzte.x + letzte.w - erste.x;
-    schrift(c, `Level ${this.level}! Wähle ein Extra`, B / 2, erste.y - 36, breite, 24, '#ffd23f');
+    schrift(c, `${this.wahl.titel} Wähle ein Extra`, B / 2, erste.y - 36, breite, 24, '#ffd23f');
     this.wahl.kacheln.forEach((e, i) => {
       const k = this.kachel(i), m = k.x + k.w / 2;
       kasten(c, '#120a1f', k.x, k.y, k.w, k.h, 14);

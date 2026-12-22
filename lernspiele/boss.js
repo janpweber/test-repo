@@ -78,12 +78,12 @@
       funken(this.funken, q.x, q.y, ['#eefafa', '#ffe08a'], 22);
       const f = b.frage;
       if (q.ok) {
-        if (f.offen) this.api.bossAntwort(f.key, true); else this.api.punkte(30);
+        if (f.offen) this.api.bossAntwort(f.key, true, f.loesung); else this.api.punkte(30);
         b.blasen = []; b.frage = null; b.offen = this.fenster; b.sperre = 0; b.kugeln = [];
         this.info = { frage: f.loesung, hinweis: 'Jetzt den Boss treffen!' }; this.infoZeit = 1.6;
         this.api.ton('richtig');
       } else {
-        if (f.offen) { f.offen = false; this.api.bossAntwort(f.key, false); }
+        if (f.offen) { f.offen = false; this.api.bossAntwort(f.key, false, f.loesung); }
         this.api.ton('falsch');
         this.info = { frage: f.kopf, hinweis: 'Falsch. Weich aus!', falsch: true }; this.infoZeit = 2;
         for (const w of [-0.4, -0.2, 0, 0.2, 0.4]) this.bossSchuss(w);
@@ -93,9 +93,11 @@
     b.blasen = b.blasen.filter((q) => q.hp > 0);
     this.schuesse = this.schuesse.filter((s) => !s.weg && s.y > -30);
 
-    // Dauerbeschuss: gezielte Dreiersalven, jede dritte ein breiter Fächer. Im Feuerfenster etwas seltener.
-    if (b.t > RUHE + EINFLUG && !b.besiegt && (b.salve -= dt) <= 0) {
-      b.salve = { ruhig: 1.3, normal: 0.95, flott: 0.75 }[this.api.tempo()] * (b.offen > 0 ? 1.4 : 1);
+    // Dauerbeschuss: gezielte Dreiersalven, jede dritte ein breiter Fächer.
+    // Im Feuerfenster schweigt der Boss und holt danach kurz Luft.
+    if (b.offen > 0) b.salve = 0.7;
+    else if (b.t > RUHE + EINFLUG && !b.besiegt && (b.salve -= dt) <= 0) {
+      b.salve = { ruhig: 1.3, normal: 0.95, flott: 0.75 }[this.api.tempo()];
       b.salven = (b.salven || 0) + 1;
       for (const w of b.salven % 3 ? [-0.13, 0, 0.13] : [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75]) this.bossSchuss(w);
     }
@@ -105,7 +107,7 @@
     }
     b.kugeln = b.kugeln.filter((k) => !k.weg && k.y < H + 20 && k.y > -20 && k.x > -20 && k.x < B + 20);
 
-    if (b.besiegt && (b.pause -= dt) <= 0) { this.boss = null; this.zeit = 0; this.takt = 0.8; }
+    if (b.besiegt && (b.pause -= dt) <= 0) { this.boss = null; this.zeit = 0; this.takt = 0.8; this.angebot('Boss besiegt!'); }
   };
 
   Jagd.prototype.bossBesiegt = function () {

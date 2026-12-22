@@ -62,6 +62,10 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 .stark{background:var(--koralle);color:#2b0a04;border-radius:12px;padding:10px 24px;font-weight:700}
 .zweit{background:var(--flaeche);border-radius:12px;padding:10px 24px;font-weight:500}
 #ergebnis .innen{display:grid;gap:22px;max-width:720px}
+#liste{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#liste li{padding:6px 10px;border-radius:8px;font-weight:500;color:#0b1a14}
+#liste .gut{background:#8fe3a8}
+#liste .daneben{background:#ff9d94}
 .gross{font-size:clamp(56px,14vw,96px);line-height:1;font-weight:800;color:var(--eis)}
 .reihe{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:420px){.gitter span{font-size:13px}.karte canvas{height:190px}}
@@ -130,6 +134,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
     <div><p class="gross" id="quote"></p><p id="punkte"></p></div>
     <div id="nochmal-block"><h2>Das üben wir weiter</h2><p>Diese Aufgaben kommen in der nächsten Runde öfter:</p><div class="felder" id="fehler" style="margin-top:12px"></div></div>
     <div class="reihe"><button class="stark" id="nochmal">Nächste Runde</button><button class="zweit" id="anderes"></button><button class="zweit" id="heim">Zur Übersicht</button></div>
+    <div id="liste-block"><h2 id="liste-titel"></h2><ol id="liste"></ol></div>
   </div>
 </main>
 

@@ -225,6 +225,7 @@
     antwort(ok, sekunden, grund = '') {
       const a = lauf.aufgabe;
       lauf.beantwortet++;
+      lauf.protokoll.push({ text: a.frage.replace('?', a.loesung), ok });
       trainer.antwort(a.key, ok, sekunden > LANGSAM[lauf.name]);
       speichern();
       ton(ok ? 'richtig' : 'falsch');
@@ -246,7 +247,8 @@
       const a = Lernen.aufgabe(key, 3);
       return { ...a, kopf: a.frage, loesung: a.frage.replace('?', a.loesung) };
     },
-    bossAntwort(key, ok) {
+    bossAntwort(key, ok, loesung) {
+      lauf.protokoll.push({ text: loesung, ok });
       trainer.antwort(key, ok);
       if (ok) lauf.punkte += 100; else lauf.fehler.add(key);
       speichern(); kopfzeile();
@@ -257,7 +259,7 @@
   function starte(name) {
     if (!wer) { zeige('start'); neuOffen = true; zeichneSpieler(); $('name').focus(); return; }
     zeige('spiel'); messen(); tasten.clear();
-    lauf = { name, nr: 0, beantwortet: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), pause: false };
+    lauf = { name, nr: 0, beantwortet: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), protokoll: [], pause: false };
     lauf.spiel = new Spiele[name](api);
     pausiere(false);
     naechsteAufgabe();
@@ -273,7 +275,7 @@
   }
 
   function abschluss(verloren = false) {
-    const { name, richtig, punkte, spiel, fehler, beantwortet } = lauf;
+    const { name, richtig, punkte, spiel, fehler, beantwortet, protokoll } = lauf;
     const von = verloren ? beantwortet : RUNDE;
     lauf = null;
     $('lob').textContent = verloren ? `${name === 'turbo' ? 'Abgetaucht' : 'Raumschiff kaputt'}, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
@@ -281,6 +283,11 @@
     $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turm' ? `, Stufe ${spiel.stufe} erreicht` : name === 'turbo' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;
     $('fehler').innerHTML = [...fehler].map((k) => feldHtml(k, Lernen.kurz(k))).join('');
+    // Alle gerechneten Aufgaben in der Reihenfolge, in der sie kamen (Boss-Fragen eingeschlossen)
+    const treffer = protokoll.filter((p) => p.ok).length;
+    $('liste-block').hidden = !protokoll.length;
+    $('liste-titel').textContent = `Deine Aufgaben: ${protokoll.length} gerechnet, ${treffer} richtig, ${protokoll.length - treffer} falsch`;
+    $('liste').innerHTML = protokoll.map((p) => `<li class="${p.ok ? 'gut' : 'daneben'}"><b aria-label="${p.ok ? 'richtig' : 'falsch'}">${p.ok ? '✓' : '✗'}</b> ${p.text}</li>`).join('');
     const anderes = name === 'turm' || name === 'turbo' ? 'jagd' : 'turbo';
     $('nochmal').onclick = () => starte(name);
     $('anderes').textContent = NAMEN[anderes] + ' spielen';
