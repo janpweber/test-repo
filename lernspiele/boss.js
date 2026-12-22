@@ -120,29 +120,25 @@
     this.meldung('Pokal gewonnen! Leben voll');
   };
 
-  // ---------- Zeichnen (Comic: dicke Kontur, ruhige Farben) ----------
+  // ---------- Zeichnen (Figuren aus grafik.js, unbewegte Teile nur einmal in einen Puffer) ----------
   const RAND = '#120a1f';
-  function krake(c, t) {
-    c.lineCap = 'round';
-    for (let i = -3; i <= 3; i++) {
-      const wx = i * 30 + Math.sin(t * 2.4 + i) * 12;
-      for (const [farbe, dick] of [[RAND, 16], ['#7d6aa8', 9]]) {
-        c.strokeStyle = farbe; c.lineWidth = dick;
-        c.beginPath(); c.moveTo(i * 14, 30); c.quadraticCurveTo(i * 36, 56, wx, 84); c.stroke();
-      }
+  const G = root.Spiele.grafik, puffer = new Map();
+  function stempel(c, name, r, zeichne, x = 0, y = 0, dreh = 0) {
+    let s = puffer.get(name);
+    if (!s) {
+      s = document.createElement('canvas'); s.width = s.height = r * 4;
+      const z = s.getContext('2d'); z.scale(2, 2); z.translate(r, r); zeichne(z);
+      puffer.set(name, s);
     }
-    c.lineWidth = 5; c.strokeStyle = RAND;
-    oval(c, '#9a85c4', 0, -4, 68, 58); c.beginPath(); c.ellipse(0, -4, 68, 58, 0, 0, 7); c.stroke();
-    for (const x of [-22, 22]) { oval(c, RAND, x, -28, 14); oval(c, '#fff', x, -28, 11); oval(c, RAND, x, -25, 5); }
+    c.save(); c.translate(x, y); c.rotate(dreh); c.drawImage(s, -r, -r, r * 2, r * 2); c.restore();
+  }
+  function krake(c, t) {
+    G.arme(c, t);
+    stempel(c, 'kraken', 82, G.krakenKopf);
   }
   function koloss(c, t) {
-    c.save(); c.rotate(Math.sin(t * 0.8) * 0.12);
-    c.beginPath();
-    [[-70, -18], [-44, -58], [8, -66], [56, -42], [72, 8], [44, 52], [-10, 62], [-58, 38]].forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y));
-    c.closePath(); c.fillStyle = '#8f6a55'; c.fill(); c.lineWidth = 6; c.lineJoin = 'round'; c.strokeStyle = RAND; c.stroke();
-    for (const [x, y, r] of [[-40, -16, 13], [38, -28, 10], [36, 30, 13], [-24, 36, 8]]) oval(c, '#6d4f40', x, y, r);
-    c.restore();
-    for (const x of [-20, 20]) { oval(c, '#ffd23f', x, -34, 9, 6); oval(c, RAND, x, -34, 3, 5); }
+    stempel(c, 'koloss', 92, G.kolossKoerper, 0, 0, Math.sin(t * 0.8) * 0.12);
+    stempel(c, 'augen', 60, G.kolossAugen);
   }
 
   Jagd.prototype.maleBoss = function (c) {
@@ -169,12 +165,13 @@
       if (b.offen > 0) kasten(c, '#ffd23f', x - 87, b.y - 69, 174 * Math.min(1, b.offen / this.fenster), 5, 2);
     }
     for (const q of b.blasen) {
-      if (b.art === 'krake') { oval(c, RAND, q.x, q.y, 37); oval(c, '#bfe4ee', q.x, q.y, 33); oval(c, '#ffffffcc', q.x - 13, q.y - 16, 8, 5, -0.6); }
-      else { oval(c, RAND, q.x, q.y, 39, 33, 0.2); oval(c, '#b88a6a', q.x, q.y, 35, 29, 0.2); oval(c, '#94694f', q.x + 18, q.y - 14, 6); }
+      if (b.art === 'krake') stempel(c, 'blase', 42, G.blase, q.x, q.y);
+      else stempel(c, 'brockenblase', 44, G.brockenBlase, q.x, q.y, Math.sin(b.t + q.i * 2) * 0.25);
       if (q.blitz > 0) oval(c, '#ffffffaa', q.x, q.y, 33);
       kasten(c, '#fff', q.x - 29, q.y - 14, 58, 28, 8);
       schrift(c, q.text, q.x, q.y, 52, 21, '#120a1f');
     }
-    for (const k of b.kugeln) { oval(c, RAND, k.x, k.y, 10); oval(c, b.art === 'krake' ? '#c9a8ff' : '#ff9a5c', k.x, k.y, 7); }
+    const [farbe, rand] = b.art === 'krake' ? ['#c9a8ff', '#8a4dff'] : ['#ffb05c', '#ff4a1a'];
+    for (const k of b.kugeln) stempel(c, 'kugel' + b.art, 18, G.kugel(farbe, rand), k.x, k.y);
   };
 })(globalThis);

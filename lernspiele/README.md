@@ -16,7 +16,7 @@ Jeder Spieler hat eigenen Fortschritt, eigenes Thema und Tempo.
 - Antwort-Aliens brauchen 3 Treffer und tun nichts. Richtig: Power-up (Doppel-, Dreifachschuss, Schild). Falsch: Power-down.
 
 ## Weltraum-Jagd (Testvariante)
-Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtige abschießen, falsche ziehen lassen. Entwischt die richtige, zählt das als Fehler. Comic-Look in `neon.js` (selbst gezeichnet): Schiff S1/S2 wählbar je Spieler, ein Gegnertyp.
+Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtige abschießen, falsche ziehen lassen. Entwischt die richtige, zählt das als Fehler. Comic-Look, selbst gezeichnet (`grafik.js`): Schiff S1/S2 wählbar je Spieler, drei Gegner (Jäger, Untertasse, Drohne).
 - Health-Leiste (100). Brocken 32, Asteroiden 15–18, Boss-Schuss 10, entwischte richtige Rechnung 20, Splitter 3 (nicht abschießbar, nur ausweichen). Bei 0 ist die Runde verloren.
 - Skill-Balken oben links: füllt sich durch richtige (viel) und neutrale Abschüsse (wenig), sinkt bei falschen. Voll = Level hoch: ohne Zeitdruck eines von drei Extras wählen (`extras.js`).
 - Richtige abgeschossen: die falschen dazu lösen sich auf.
