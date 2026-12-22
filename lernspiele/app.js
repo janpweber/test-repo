@@ -193,7 +193,7 @@
     const r = $('buehne').getBoundingClientRect();
     if (!r.width || !r.height) return;
     // Mindestens 340 × 470 Spieleinheiten; größere Bühnen zeigen mehr statt nur größer.
-    massstab = Math.min(r.width / 340, r.height / 470, Math.max(1, r.height / 620));
+    massstab = Math.min(r.width / 340, r.height / 470, Math.max(1, r.height / 620)) * (lauf?.spiel.constructor.ZOOM || 1);
     groesse = { B: r.width / massstab, H: r.height / massstab };
   }
 
@@ -261,6 +261,7 @@
     zeige('spiel'); messen(); tasten.clear();
     lauf = { name, nr: 0, beantwortet: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), protokoll: [], pause: false };
     lauf.spiel = new Spiele[name](api);
+    messen();
     pausiere(false);
     naechsteAufgabe();
     $('feld').focus({ preventScroll: true });

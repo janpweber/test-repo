@@ -9,9 +9,11 @@
   const ABSTAND = 95;       // Höhe zwischen zwei Kletterplatten
   const STUFEN = 12;        // Kletterplatten vor jeder Aufgabe
   const ANTWORT_HOCH = 118; // Antwortplatten über dem Aufgabenboden
-  const SCROLL = { ruhig: 22, normal: 32, flott: 46 }; // Anfangstempo, wird alle 30 s schneller
+  const SCROLL = { ruhig: 36, normal: 52, flott: 70 }; // Anfangstempo, wird alle 20 s schneller
 
   class Turbo {
+    // Weiter herausgezoomt: der Turm ist breiter und man sieht mehr Stufen
+    static ZOOM = 0.74;
     static anleitung(touch) {
       return touch ? 'Pfeile laufen, Mitte springt. Anlauf = höher.' : 'Pfeile laufen, Leertaste springt. Anlauf = höher.';
     }
@@ -31,7 +33,7 @@
     // Nächstes Stück Turm: Kletterplatten, Aufgabenboden, Antwortplatten.
     neu(a) {
       for (let i = 1; i <= STUFEN; i++) {
-        const w = 0.3 + Math.random() * 0.16, wurf = Math.random();
+        const w = 0.22 + Math.random() * 0.14, wurf = Math.random();
         this.platten.push({
           art: 'normal', y: this.oben + i * ABSTAND, w, x: w / 2 + Math.random() * (1 - w), nr: 1,
           ding: wurf < 0.14 ? 'ring' : wurf < 0.24 ? 'feder' : wurf < 0.6 ? 'stern' : null,
@@ -51,11 +53,11 @@
 
     // Handy: drei Tasten unten (links, Sprung, rechts) mit Lücken dazwischen; zwei gleichzeitig gehen.
     tasten_() {
-      const { B, H } = this.api.groesse(), y = H - 68;
-      return { l: { x: 52, y }, s: { x: B / 2, y }, r: { x: B - 52, y } };
+      const { B, H } = this.api.groesse(), g = 1 / Turbo.ZOOM, y = H - 68 * g;
+      return { l: { x: 52 * g, y }, s: { x: B / 2, y }, r: { x: B - 52 * g, y } };
     }
     zeiger(art, x, y, typ, id) {
-      const treffer = () => Object.entries(this.tasten_()).find(([, k]) => Math.hypot(x - k.x, y - k.y) < 62)?.[0];
+      const treffer = () => Object.entries(this.tasten_()).find(([, k]) => Math.hypot(x - k.x, y - k.y) < 62 / Turbo.ZOOM)?.[0];
       this.griff ??= new Map(); // Finger → Taste (null nach einer Pause)
       if (art === 'runter') {
         this.angefasst = true;
@@ -187,7 +189,7 @@
       const beiAufgabe = a && this.y > a.boden.y - 60;
       if (beiAufgabe && a.offen) a.zeit += dt;
       // Der Turm scrollt von selbst, immer schneller. Wer unten aus dem Bild fällt, stürzt ab.
-      if (this.los) this.kamera += (SCROLL[this.api.tempo()] + Math.min(5, Math.floor(this.t / 30)) * 6) * (beiAufgabe ? 0.5 : 1) * dt;
+      if (this.los) this.kamera += (SCROLL[this.api.tempo()] + Math.min(6, Math.floor(this.t / 20)) * 8) * (beiAufgabe ? 0.5 : 1) * dt;
       const soll = this.y - H * 0.45;
       if (soll > this.kamera) this.kamera += (soll - this.kamera) * Math.min(1, dt * 7);
       if (this.y < this.kamera - 40) this.abstuerzen();
@@ -222,9 +224,11 @@
       const px = (x) => f.x0 + x * f.b;
       eishoehle(c, B, H, this.kamera);
       turm(c, f.x0, f.b, H, this.kamera);
+      // Solange die Antworten noch oben angeheftet sind, werden die echten Platten dahinter nicht gezeichnet
+      const vorschau = 46 + SCHILD + 24, angeheftet = this.aufgabe && this.bildY(this.aufgabe.y) < vorschau;
       for (const p of this.platten) {
         const y = this.bildY(p.y);
-        if (y < -60 || y > H + 20) continue;
+        if (y < -60 || y > H + 20 || (angeheftet && p.art === 'antwort')) continue;
         platte(c, px(p.x), y, p.w * f.b, p.text, p.an);
         if (p.ding) this.ding(c, px(p.x), y - 26, p.ding);
       }
@@ -238,7 +242,14 @@
       if (a) {
         const y = Math.max(this.bildY(a.y) - 24 - SCHILD / 2, 46 + SCHILD / 2);
         // Frage erst zeigen, wenn die Antworten bald ins Bild kommen; davor wird nur geklettert
-        if (this.bildY(a.y) > -H * 0.5 && (this.t >= 2.5 || this.los || this.angefasst)) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
+        if (this.bildY(a.y) > -H * 0.8 && (this.t >= 2.5 || this.los || this.angefasst)) {
+          schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
+          // Sind die Antwortplatten noch über dem Bild, hängt eine Vorschau an derselben Stelle unter der Frage
+          if (angeheftet) {
+            kasten(c, '#041a20d0', f.x0 - 4, vorschau - 12, f.b + 8, 58, 14);
+            for (const p of this.platten) if (p.art === 'antwort') platte(c, px(p.x), vorschau, p.w * f.b, p.text);
+          }
+        }
       }
       if (this.t < 2.5 && !this.los && !this.angefasst) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
       if (this.api.touch) this.maleBedienung(c);
@@ -251,14 +262,20 @@
     }
 
     maleBedienung(c) {
-      for (const [name, k] of Object.entries(this.tasten_())) {
+      const g = 1 / Turbo.ZOOM;
+      for (const [name, t] of Object.entries(this.tasten_())) {
+        const k = { x: 0, y: 0 };
+        c.save(); c.translate(t.x, t.y); c.scale(g, g);
         const an = name === 's' ? this.halten : this.gedrueckt(name);
         c.lineWidth = 3; c.strokeStyle = '#eefafa90';
         oval(c, an ? '#ffe08ad0' : '#041a2080', k.x, k.y, 40); c.beginPath(); c.arc(k.x, k.y, 40, 0, 7); c.stroke();
         const farbe = an ? '#041a20' : '#eefafa';
-        if (name === 's') { schrift(c, 'Sprung', k.x, k.y, 66, 17, farbe); continue; }
-        const d = name === 'l' ? -1 : 1;
-        form(c, farbe, () => { c.moveTo(k.x + d * 17, k.y); c.lineTo(k.x - d * 11, k.y - 17); c.lineTo(k.x - d * 11, k.y + 17); });
+        if (name === 's') schrift(c, 'Sprung', k.x, k.y, 66, 17, farbe);
+        else {
+          const d = name === 'l' ? -1 : 1;
+          form(c, farbe, () => { c.moveTo(k.x + d * 17, k.y); c.lineTo(k.x - d * 11, k.y - 17); c.lineTo(k.x - d * 11, k.y + 17); });
+        }
+        c.restore();
       }
     }
 
