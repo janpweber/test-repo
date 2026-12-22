@@ -190,24 +190,30 @@
       if (art === 'runter') {
         const k = this.knopf();
         if (Math.hypot(x - k.x, y - k.y) < k.r + 22) { this.feuerFinger = id; this.halten = true; }
-        else { this.griff = { id, ox: x, oy: y, rx: 0, ry: 0 }; this.ziel = null; }
+        else {
+          const m = this.stickMitte();
+          if (Math.hypot(x - m.x, y - m.y) < 130) { this.griff = { id, rx: 0, ry: 0 }; this.ziel = null; this.lenke(x, y); }
+        }
       } else if (art === 'zieh') {
-        const g = this.griff;
-        if (g?.id !== id) return;
-        const dx = x - g.ox, dy = y - g.oy, l = Math.max(36, Math.hypot(dx, dy));
-        g.rx = dx / l; g.ry = dy / l;
+        if (this.griff?.id === id) this.lenke(x, y);
       } else {
         if (this.feuerFinger === id) { this.feuerFinger = null; this.halten = false; }
         if (this.griff?.id === id) this.griff = null;
       }
     }
+    // Der Joystick sitzt fest links unten; schon ein kurzer Weg gibt volles Tempo.
+    stickMitte() { return { x: 72, y: this.api.groesse().H - 76 }; }
+    lenke(x, y) {
+      const m = this.stickMitte(), dx = x - m.x, dy = y - m.y, l = Math.hypot(dx, dy) || 1;
+      const kraft = klemme((l - 4) / 18, 0, 1);
+      this.griff.rx = dx / l * kraft; this.griff.ry = dy / l * kraft;
+    }
     maleStick(c) {
-      const { B, H } = this.api.groesse(), g = this.griff;
-      const x = g ? klemme(g.ox, 50, B - 50) : 66, y = g ? klemme(g.oy, 50, H - 50) : H - 66;
+      const { x, y } = this.stickMitte(), g = this.griff;
       c.save();
-      c.fillStyle = '#05021255'; c.strokeStyle = '#eefafa80'; c.lineWidth = 3;
-      c.beginPath(); c.arc(x, y, 40, 0, 7); c.fill(); c.stroke();
-      oval(c, '#eefafab0', x + (g ? g.rx * 26 : 0), y + (g ? g.ry * 26 : 0), 18);
+      c.fillStyle = '#05021266'; c.strokeStyle = '#eefafa90'; c.lineWidth = 3;
+      c.beginPath(); c.arc(x, y, 46, 0, 7); c.fill(); c.stroke();
+      oval(c, '#eefafac0', x + (g ? g.rx * 28 : 0), y + (g ? g.ry * 28 : 0), 20);
       c.restore();
     }
     maleKnopf(c) {
@@ -232,10 +238,10 @@
       else if (this.waffe > 1) { this.waffe--; this.meldung(text, '#ff7a62'); }
       else { this.lahm = 4; this.meldung('Waffe klemmt', '#ff7a62'); }
     }
-    falsch(grund) {
+    falsch(grund, wahl) {
       if (this.phase !== 'zielen') return;
       this.phase = 'zeigen'; // nur noch die richtige Antwort zählt
-      this.api.antwort(false, this.zeit, grund);
+      this.api.antwort(false, this.zeit, grund, wahl);
     }
     schritt(dt, tasten) {
       const { B, H } = this.api.groesse();
@@ -273,7 +279,7 @@
             if (g.ok) {
               if (this.phase === 'zielen') { this.api.antwort(true, this.zeit); this.belohnen(); }
               this.phase = 'jubel'; this.rest = 0.9;
-            } else { this.bestrafen('Waffe schwächer'); this.falsch('Falsches Alien!'); }
+            } else { this.bestrafen('Waffe schwächer'); this.falsch('Falsches Alien!', g.text); }
           }
           if (this.phase === 'jubel') break;
         }
@@ -304,9 +310,10 @@
       const achse = (plus, minus) => (plus.some((k) => tasten.has(k)) ? 1 : 0) - (minus.some((k) => tasten.has(k)) ? 1 : 0);
       const rx = achse(['ArrowRight', 'KeyD'], ['ArrowLeft', 'KeyA']), ry = achse(['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW']);
       const vorher = this.x;
+      if (rx || ry || this.ziel || this.griff || this.halten || tasten.has('Space')) this.gesteuert = true;
       const g = this.griff;
       if (rx || ry) { this.ziel = null; this.x += rx * 480 * dt; this.y += ry * 480 * dt; }
-      else if (g) { this.x += g.rx * 460 * dt; this.y += g.ry * 460 * dt; }
+      else if (g) { this.x += g.rx * 620 * dt; this.y += g.ry * 620 * dt; }
       else if (this.ziel) {
         this.x += klemme(this.ziel.x - this.x, -900 * dt, 900 * dt);
         this.y += klemme(this.ziel.y - this.y, -900 * dt, 900 * dt);
@@ -324,6 +331,12 @@
       }
       for (const s of this.schuesse) { s.y -= 760 * dt; s.x += s.vx * dt; }
     }
+    // Trefferfläche des eigenen Schiffs: schmaler Rumpf plus Flügel hinten (statt eines Kreises)
+    trifft(x, y, r) {
+      const dx = Math.abs(x - this.x), dy = y - this.y;
+      const rechteck = (halb, oben, unten) => Math.hypot(Math.max(0, dx - halb), Math.max(0, oben - dy, dy - unten)) < r;
+      return rechteck(9, -34, 24) || rechteck(29, 8, 24); // Flügelspitzen verzeihen
+    }
     drohneStarten() {
       const { B } = this.api.groesse();
       const w = Math.random(), art = w < 0.55 ? 'stein' : w < 0.85 ? 'zickzack' : 'brocken';
@@ -337,12 +350,12 @@
         d.t += dt; d.y += typ.v * faktor * dt;
         if (d.art === 'zickzack') d.x = klemme(d.x0 + Math.sin(d.t * 2.6) * 70, 24, B - 24);
         for (const s of this.schuesse) {
-          if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 6) continue;
+          if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 3) continue;
           const tot = (d.hp -= this.kraft || 1) <= 0.01;
           s.weg = !(tot && this.durchschlag);
-          if (tot) { d.hp = 0; funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.03); }
+          if (tot) { d.hp = 0; funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.01); }
         }
-        if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 10) {
+        if (d.hp > 0 && this.unverwundbar <= 0 && this.trifft(d.x, d.y, typ.r * 0.85)) {
           d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer', typ.schaden);
         }
       }
@@ -373,6 +386,8 @@
   }
 
   // ---------- Weltraum-Jagd (Testvariante) ----------
+  // Umriss der drei Gegner (grafik.js): halbe Breite, Höhe nach oben, Höhe nach unten
+  const UMRISS = [[34, 34, 35], [36, 26, 20], [35, 36, 30]];
   // Statt Antwort-Aliens fliegen kleine Raumschiffe mit fertigen Gleichungen: richtige abschießen, falsche ziehen lassen.
   const FLUGZEIT = { ruhig: 10, normal: 7.5, flott: 5.5 }; // Sekunden von oben nach unten
 
@@ -418,19 +433,19 @@
       const alle = a.optionen.filter((o) => !o.ok);
       const falsche = Array.from({ length: 1 + Math.floor(Math.random() * 4) }, (_, i) => alle[i % alle.length]).sort(() => Math.random() - 0.5);
       this.folge = [...falsche, a.optionen.find((o) => o.ok)].sort(() => Math.random() - 0.5)
-        .map((o) => ({ ok: o.ok, text: a.frage.replace('?', o.text) }));
+        .map((o) => ({ ok: o.ok, wert: o.text, text: a.frage.replace('?', o.text) }));
       this.frage = a.frage; this.loesung = a.erklaerung;
       this.takt = this.runde++ ? 0.3 : 1.5;
       this.zeit = 0; this.phase = 'jagen';
     }
-    starten({ ok, text }) {
+    starten({ ok, text, wert }) {
       const { B } = this.api.groesse(), feld = Math.min(B, 600);
       // Spur mit dem meisten Abstand zu den Schiffen, die noch oben sind
       const oben = this.schiffe.filter((g) => g.y < 200);
       const spuren = [0.18, 0.5, 0.82].map((s) => (B - feld) / 2 + feld * s).sort(() => Math.random() - 0.5);
       const frei = (x) => Math.min(999, ...oben.map((g) => Math.abs(g.x0 - x)));
       const x = spuren.sort((a, b) => frei(b) - frei(a))[0];
-      this.schiffe.push({ ok, text, x, x0: x, y: -55, p: Math.random() * 6, farbe: Math.floor(Math.random() * 4), hp: 2, blitz: 0, weg: false, offen: true });
+      this.schiffe.push({ ok, text, x, x0: x, y: -55, p: Math.random() * 6, farbe: Math.floor(Math.random() * 4), typ: (this.gegnerNr = ((this.gegnerNr ?? -1) + 1) % 3), wert, hp: 2, blitz: 0, weg: false, offen: true });
     }
     // Kleine Splitter: nicht abschießbar, nur ausweichen. Jeder kratzt ein wenig am Leben.
     splitterZug(dt) {
@@ -444,7 +459,7 @@
       }
       for (const k of this.splitter) {
         k.x += k.vx * dt; k.y += k.v * this.bremse * dt; k.t += dt;
-        if (Math.hypot(k.x - this.x, k.y - this.y) < 20) {
+        if (this.trifft(k.x, k.y, 5)) {
           k.weg = true; this.weh = 0.15; this.leben = Math.max(0, this.leben - 3);
           funken(this.funken, k.x, k.y, ['#ffb08a'], 4);
           if (!this.leben) this.bestrafen(null, 0);
@@ -453,9 +468,9 @@
       this.splitter = this.splitter.filter((k) => !k.weg && k.y < H + 20);
     }
     merke() { this.info = this.api.tafel(); this.infoZeit = this.info.falsch ? 3.5 : 1.3; }
-    urteil(ok, grund) {
+    urteil(ok, grund, wahl) {
       if (this.phase !== 'jagen') return false;
-      this.api.antwort(ok, this.zeit, grund);
+      this.api.antwort(ok, this.zeit, grund, wahl);
       this.merke();
       return true;
     }
@@ -486,7 +501,9 @@
         g.blitz -= dt;
         if (g.ok && g.offen) this.zeit += dt;
         for (const s of this.schuesse) {
-          if (s.weg || g.weg || Math.abs(s.x - g.x) > 27 || s.y > g.y + 45 || s.y < g.y - 25) continue;
+          const [halb, oben, unten] = UMRISS[g.typ];
+          // s.y ist die Mitte des Schusses, er ragt 12 nach oben und unten
+          if (s.weg || g.weg || Math.abs(s.x - g.x) > halb + 2 || s.y - 12 > g.y + unten || s.y + 12 < g.y - oben) continue;
           s.weg = true;
           if (s.salve.getroffen) continue;
           s.salve.getroffen = true; g.blitz = 0.1;
@@ -505,7 +522,7 @@
             this.abschliessen(0.5);
           } else {
             this.laden(-0.25); this.meldung('Balken sinkt', '#ff7a62');
-            if (this.urteil(false, 'Die war falsch!')) {
+            if (this.urteil(false, 'Die war falsch!', g.wert)) {
               // Lösung noch nicht zeigen, sonst muss man nicht mehr rechnen
               this.info = { frage: this.frage, hinweis: 'Die war falsch. Rechne nochmal!', falsch: true };
               this.infoZeit = 2.5;
@@ -692,7 +709,7 @@
         if (this.stufe > 0) { faellt({ x: 0.5, ganz: true }, this.stufe * STUFE); this.stufe--; this.wuchs = 1; }
         this.rest = 4.2;
       }
-      this.api.antwort(!!p?.ok, this.zeit, p ? '' : 'Das Wasser war schneller!');
+      this.api.antwort(!!p?.ok, this.zeit, p ? '' : 'Das Wasser war schneller!', p?.text);
       this.api.hoehe?.(this.stufe);
     }
     wasser(c, B, H) {

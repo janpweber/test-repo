@@ -48,7 +48,6 @@
     });
   };
 
-  const RAND_FARBE = ['#f0899b', '#9fd8f0', '#ffb877']; // Rahmen der Rechnung, passend zum Gegner
   const spieler = (art) => mitSchein('schiff' + art, 120, 120, 1, G.schiff[art] || G.schiff.s1);
   const feind = (typ) => mitSchein('feind' + typ, 100, 100, 0.8, G.gegner[typ]);
   const neutral = (art) => bild('neutral' + art, 90, 90, G.neutral[art]);
@@ -81,13 +80,13 @@
   }
 
   function jaeger(c, g, t) {
-    const farbe = RAND_FARBE[g.typ];
+    const farbe = g.hp < 2 ? '#ffb13d' : '#8fb6e8'; // orange: schon angeschossen, noch ein Treffer zerstört
     setze(c, feind(g.typ), g.x, g.y + Math.sin(t * 3 + g.x) * 1.5);
     if (g.blitz > 0) { c.globalAlpha = 0.7; oval(c, '#ffffff', g.x, g.y, 20); c.globalAlpha = 1; }
     c.font = "800 19px Rubik,'Trebuchet MS',sans-serif";
     const w = c.measureText(g.text).width + 18;
     kasten(c, '#0b0420e6', g.x - w / 2, g.y + 25, w, 28, 8);
-    c.strokeStyle = farbe; c.lineWidth = 2; c.beginPath(); c.roundRect(g.x - w / 2, g.y + 25, w, 28, 8); c.stroke();
+    c.strokeStyle = farbe; c.lineWidth = g.hp < 2 ? 3.5 : 2; c.beginPath(); c.roundRect(g.x - w / 2, g.y + 25, w, 28, 8); c.stroke();
     schrift(c, g.text, g.x, g.y + 39, w - 8, 19, '#ffffff');
   }
 
@@ -132,7 +131,7 @@
     for (const k of this.splitter) {
       setze(c, splitter(), k.x, k.y, k.t * 5);
     }
-    for (const g of this.schiffe) { g.typ ??= this.gegnerNr = ((this.gegnerNr ?? -1) + 1) % 3; jaeger(c, g, this.t); }
+    for (const g of this.schiffe) jaeger(c, g, this.t);
     this.maleBoss?.(c);
 
     c.globalCompositeOperation = 'lighter';
@@ -163,7 +162,7 @@
     if (this.weh > 0) { c.strokeStyle = `rgba(255,77,109,${Math.min(0.8, this.weh * 3)})`; c.lineWidth = 10; c.strokeRect(0, 0, B, H); }
 
     if (this.infoZeit > 0) hinweis(c, B, this.boss ? 345 : 74, this.info, this.infoZeit);
-    else if (this.runde === 1 && this.t < 4) hinweis(c, B, H * 0.3, { frage: 'Los!', hinweis: this.api.touch ? 'Joystick fliegt, Knopf feuert' : 'Klick oder Leertaste feuert' }, 4 - this.t);
+    else if (this.runde === 1 && this.t < 2.5 && !this.gesteuert) hinweis(c, B, H * 0.3, { frage: 'Los!', hinweis: this.api.touch ? 'Joystick fliegt, Knopf feuert' : 'Klick oder Leertaste feuert' }, 2.5 - this.t);
   };
 
   Jagd.prototype.maleKnopf = function (c) {
@@ -177,7 +176,7 @@
   root.Spiele.bilder.jagd = (c, B, H) => {
     himmel(c, B, H, 0);
     [['3² = 9', 0.2, 0.22], ['2³ = 6', 0.52, 0.42], ['5² = 10', 0.82, 0.2]].forEach(([text, x, y], typ) =>
-      jaeger(c, { text, x: klemme(B * x, 45, B - 45), y: H * y, typ, blitz: 0 }, 0));
+      jaeger(c, { text, x: klemme(B * x, 45, B - 45), y: H * y, typ, hp: 2, blitz: 0 }, 0));
     schiffMitSchub(c, B / 2, H - 44, 0.3, 0, 's1');
   };
 })(globalThis);

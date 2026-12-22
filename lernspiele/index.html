@@ -66,6 +66,15 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 #liste .gut{color:#6fe39a}
 #liste .daneben{color:#ff8a7e}
 #liste-titel{font-size:20px}
+#liste button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#liste button:focus-visible{outline:2px solid currentColor}
+#liste .korrigiert{color:#ffe08a}
+#korrektur{margin-top:14px;padding:14px;border:2px solid #ff8a7e;border-radius:14px}
+#k-frage{margin:0 0 10px;font-size:28px;font-weight:800}
+#k-optionen button{min-width:72px;padding:10px 16px;border:0;border-radius:10px;background:#eefafa;color:#041a20;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+#k-optionen button.nein{background:#ff8a7e;opacity:.6}
+#offen{margin:12px 0 0;color:#ff8a7e;font-weight:500}
+#ergebnis button:disabled{opacity:.35;cursor:default}
 .gross{font-size:clamp(56px,14vw,96px);line-height:1;font-weight:800;color:var(--eis)}
 .reihe{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:420px){.gitter span{font-size:13px}.karte canvas{height:190px}}
@@ -132,7 +141,9 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
   <div class="innen">
     <h1 id="lob"></h1>
     <div><p class="gross" id="quote"></p><p id="punkte"></p></div>
-    <div id="liste-block"><h2 id="liste-titel"></h2><ol id="liste"></ol></div>
+    <div id="liste-block"><h2 id="liste-titel"></h2><ol id="liste"></ol>
+      <div id="korrektur" hidden><p id="k-frage"></p><div id="k-optionen" class="reihe"></div></div>
+      <p id="offen" hidden></p></div>
     <div id="nochmal-block"><h2>Das üben wir weiter</h2><p>Diese Aufgaben kommen in der nächsten Runde öfter:</p><div class="felder" id="fehler" style="margin-top:12px"></div></div>
     <div class="reihe"><button class="stark" id="nochmal">Nächste Runde</button><button class="zweit" id="anderes"></button><button class="zweit" id="heim">Zur Übersicht</button></div>
   </div>

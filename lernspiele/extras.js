@@ -18,15 +18,16 @@
     { name: ['Längeres', 'Boss-Fenster'], wert: '+0,25 s', max: 3, nimm: (s) => { s.fenster += 0.25; } },
   ];
 
+  // Voller Balken ruft den Boss (boss.js); erst sein Sieg bringt das Level und das Extra.
   Jagd.prototype.laden = function (menge) {
-    this.balken = Math.max(0, this.balken + menge);
-    if (this.balken < 0.999 || this.wahl) return;
-    this.balken = 0;
-    this.level = (this.level || 1) + 1;
-    this.angebot(`Level ${this.level}!`);
+    if (this.bossFaellig || this.boss) return;
+    this.balken = Math.min(1, Math.max(0, this.balken + menge));
+    if (this.balken < 0.999) return;
+    this.bossFaellig = true;
+    this.meldung('Boss kommt!', '#ff7a62');
   };
 
-  // Drei Extras zur Wahl: beim Levelaufstieg und nach jedem besiegten Boss.
+  // Drei Extras zur Wahl nach jedem Levelaufstieg.
   Jagd.prototype.angebot = function (titel) {
     this.genommen ??= new Map();
     const frei = EXTRAS.filter((e) => (this.genommen.get(e) || 0) < (e.max ?? Infinity) && (!e.nur || e.nur(this)));

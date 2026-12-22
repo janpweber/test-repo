@@ -1,4 +1,4 @@
-// Endgegner der Weltraum-Jagd: vor jeder 5. Aufgabe. Kurze Ruhe, dann schwebt der Boss langsam ein.
+// Endgegner der Weltraum-Jagd: kommt, wenn der Skill-Balken voll ist. Wer ihn besiegt, steigt ein Level auf. Kurze Ruhe, dann schwebt der Boss langsam ein.
 // Er fragt die Aufgaben, die gerade am schlechtesten sitzen. Drei richtige Treffer besiegen ihn.
 //   Krake:          Aufgabe auf dem Körper, Ergebnisse in Blasen.
 //   Meteor-Koloss:  Ergebnis auf dem Körper, Rechnungen auf den Brocken (umgedreht).
@@ -13,7 +13,8 @@
   const TREFFERPAUSE = 0.4; // so oft zählt ein Treffer im offenen Fenster höchstens
   Jagd.prototype.neu = function (a) {
     neu.call(this, a);
-    if (this.runde % 5) return;
+    if (!this.bossFaellig) return;
+    this.bossFaellig = false;
     this.bossNr = (this.bossNr || 0) + 1;
     this.boss = { art: this.bossNr % 2 ? 'krake' : 'koloss', t: 0, y: -110, energie: ENERGIE, offen: 0, sperre: 0, frage: null, blasen: [], kugeln: [], gefragt: [], salve: 0.3, x: 0, pause: 0, blitz: 0, warte: 0 };
     this.drohnen.forEach((d) => funken(this.funken, d.x, d.y, ['#d9b38c'], 5));
@@ -78,12 +79,12 @@
       funken(this.funken, q.x, q.y, ['#eefafa', '#ffe08a'], 22);
       const f = b.frage;
       if (q.ok) {
-        if (f.offen) this.api.bossAntwort(f.key, true, f.loesung); else this.api.punkte(30);
+        if (f.offen) this.api.bossAntwort(true, f, b.art === 'koloss', q.text); else this.api.punkte(30);
         b.blasen = []; b.frage = null; b.offen = this.fenster; b.sperre = 0; b.kugeln = [];
         this.info = { frage: f.loesung, hinweis: 'Jetzt den Boss treffen!' }; this.infoZeit = 1.6;
         this.api.ton('richtig');
       } else {
-        if (f.offen) { f.offen = false; this.api.bossAntwort(f.key, false, f.loesung); }
+        if (f.offen) { f.offen = false; this.api.bossAntwort(false, f, b.art === 'koloss', q.text); }
         this.api.ton('falsch');
         this.info = { frage: f.kopf, hinweis: 'Falsch. Weich aus!', falsch: true }; this.infoZeit = 2;
         for (const w of [-0.4, -0.2, 0, 0.2, 0.4]) this.bossSchuss(w);
@@ -103,13 +104,13 @@
     }
     for (const k of b.kugeln) {
       k.x += k.vx * dt; k.y += k.vy * dt;
-      if (this.unverwundbar <= 0 && Math.hypot(k.x - this.x, k.y - this.y) < 22) { k.weg = true; this.bestrafen(null, 10); }
+      if (this.unverwundbar <= 0 && this.trifft(k.x, k.y, 6)) { k.weg = true; this.bestrafen(null, 10); }
     }
     b.kugeln = b.kugeln.filter((k) => !k.weg && k.y < H + 20 && k.y > -20 && k.x > -20 && k.x < B + 20);
 
     if (b.besiegt && (b.pause -= dt) <= 0) { this.boss = null; this.zeit = 0; this.takt = 0.8;
-      this.balken = 0; // das Boss-Extra zählt als Aufstieg, sonst käme gleich noch eine Auswahl
-      this.angebot('Boss besiegt!'); }
+      this.balken = 0; this.level = (this.level || 1) + 1;
+      this.angebot(`Level ${this.level}!`); }
   };
 
   Jagd.prototype.bossBesiegt = function () {

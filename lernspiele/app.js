@@ -222,10 +222,10 @@
     touch,
     ton,
     punkte(n) { lauf.punkte += n; kopfzeile(); },
-    antwort(ok, sekunden, grund = '') {
+    antwort(ok, sekunden, grund = '', wahl = null) {
       const a = lauf.aufgabe;
       lauf.beantwortet++;
-      lauf.protokoll.push({ text: a.frage.replace('?', a.loesung), ok });
+      lauf.protokoll.push({ frage: a.frage, optionen: a.optionen, wahl, ok });
       trainer.antwort(a.key, ok, sekunden > LANGSAM[lauf.name]);
       speichern();
       ton(ok ? 'richtig' : 'falsch');
@@ -247,10 +247,10 @@
       const a = Lernen.aufgabe(key, 3);
       return { ...a, kopf: a.frage, loesung: a.frage.replace('?', a.loesung) };
     },
-    bossAntwort(key, ok, loesung) {
-      lauf.protokoll.push({ text: loesung, ok });
-      trainer.antwort(key, ok);
-      if (ok) lauf.punkte += 100; else lauf.fehler.add(key);
+    bossAntwort(ok, f, umgedreht, wahl) {
+      lauf.protokoll.push({ frage: umgedreht ? `? = ${f.kopf}` : f.kopf, optionen: f.optionen, wahl, ok });
+      trainer.antwort(f.key, ok);
+      if (ok) lauf.punkte += 100; else lauf.fehler.add(f.key);
       speichern(); kopfzeile();
     },
     pokal() { spieler[wer].pokale = (spieler[wer].pokale || 0) + 1; speichern(); },
@@ -274,6 +274,46 @@
     (an ? $('weiter') : $('feld')).focus({ preventScroll: true });
   }
 
+  // Endbildschirm: Fehler stehen rot mit der eigenen Wahl da und müssen antippend korrigiert werden,
+  // vorher geht es nicht weiter. Die Lösung wird dabei nicht verraten.
+  function zeigeListe(protokoll) {
+    const richtig = (p) => p.optionen.find((o) => o.ok).text;
+    const offen = () => protokoll.filter((p) => !p.ok && !p.korrigiert).length;
+    const sperren = () => {
+      const n = offen();
+      for (const id of ['nochmal', 'anderes', 'heim']) $(id).disabled = n > 0;
+      $('offen').hidden = !n;
+      $('offen').textContent = `Tipp die roten Aufgaben an und löse sie richtig (noch ${n}). Dann geht es weiter.`;
+    };
+    const eintrag = (p, li) => {
+      const gut = p.ok || p.korrigiert;
+      const text = gut ? p.frage.replace('?', richtig(p)) : p.wahl === null ? `${p.frage} verpasst` : p.frage.replace('?', p.wahl);
+      li.className = p.ok ? 'gut' : p.korrigiert ? 'korrigiert' : 'daneben';
+      const inhalt = `<b aria-label="${gut ? 'richtig' : 'falsch'}">${gut ? '✓' : '✗'}</b> ${text}`;
+      li.innerHTML = gut ? inhalt : `<button type="button">${inhalt}</button>`;
+      if (!gut) li.firstChild.onclick = () => frage(p, li);
+    };
+    function frage(p, li) {
+      const falsche = p.optionen.filter((o) => !o.ok).sort(() => Math.random() - 0.5).slice(0, 3);
+      const wahl = [...falsche, p.optionen.find((o) => o.ok)].sort(() => Math.random() - 0.5);
+      $('korrektur').hidden = false;
+      $('k-frage').textContent = p.frage;
+      $('k-optionen').replaceChildren(...wahl.map((o) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = o.text;
+        b.onclick = () => {
+          if (!o.ok) { b.disabled = true; b.classList.add('nein'); ton('falsch'); return; }
+          p.korrigiert = true; ton('richtig'); eintrag(p, li); $('korrektur').hidden = true; sperren();
+        };
+        return b;
+      }));
+      $('korrektur').scrollIntoView({ block: 'nearest' });
+    }
+    $('korrektur').hidden = true;
+    $('liste').replaceChildren(...protokoll.map((p) => { const li = document.createElement('li'); eintrag(p, li); return li; }));
+    sperren();
+  }
+
   function abschluss(verloren = false) {
     const { name, richtig, punkte, spiel, fehler, beantwortet, protokoll } = lauf;
     const von = verloren ? beantwortet : RUNDE;
@@ -287,12 +327,12 @@
     const treffer = protokoll.filter((p) => p.ok).length;
     $('liste-block').hidden = !protokoll.length;
     $('liste-titel').textContent = `Deine Aufgaben: ${protokoll.length} gerechnet, ${treffer} richtig, ${protokoll.length - treffer} falsch`;
-    $('liste').innerHTML = protokoll.map((p) => `<li class="${p.ok ? 'gut' : 'daneben'}"><b aria-label="${p.ok ? 'richtig' : 'falsch'}">${p.ok ? '✓' : '✗'}</b> ${p.text}</li>`).join('');
+    zeigeListe(protokoll);
     const anderes = name === 'turm' || name === 'turbo' ? 'jagd' : 'turbo';
     $('nochmal').onclick = () => starte(name);
     $('anderes').textContent = NAMEN[anderes] + ' spielen';
     $('anderes').onclick = () => starte(anderes);
-    zeige('ergebnis'); $('nochmal').focus();
+    zeige('ergebnis'); $('ergebnis').scrollIntoView(); if (!$('nochmal').disabled) $('nochmal').focus();
   }
 
   let bild = 0, letzte = 0;

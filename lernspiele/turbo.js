@@ -52,12 +52,14 @@
     // Handy: links ein kleiner Joystick (Daumen dort aufsetzen, wo es passt), rechts der Sprungknopf.
     zeiger(art, x, y, typ, id) {
       const { B } = this.api.groesse();
+      const lenke = (g) => { const d = x - 68; g.r = Math.sign(d) * klemme((Math.abs(d) - 4) / 20, 0, 1); };
       if (art === 'runter') {
-        if (x < B / 2) this.griff = { id, ox: x, oy: y, r: 0 };
+        this.angefasst = true;
+        if (x < B / 2) { this.griff = { id, r: 0 }; lenke(this.griff); }
         else { this.halten = true; this.knopfId = id; this.wunsch = 0.15; }
       } else if (art === 'zieh') {
         const g = this.griff;
-        if (g && g.id === id) g.r = klemme((x - g.ox) / 34, -1, 1);
+        if (g && g.id === id) lenke(g);
       } else {
         if (this.griff?.id === id) this.griff = null;
         if (this.knopfId === id) this.halten = false;
@@ -113,7 +115,7 @@
         this.platten = this.platten.filter((q) => q !== p);
         this.waehlt = false; this.richtigeInFolge = 0; this.vy = -100; this.auf = null;
         // Lösung noch nicht zeigen: die Frage bleibt stehen, bis man selbst richtig gesprungen ist
-        if (auf.offen) { auf.offen = false; this.api.antwort(false, auf.zeit); }
+        if (auf.offen) { auf.offen = false; this.api.antwort(false, auf.zeit, '', p.text); }
       }
     }
 
@@ -230,9 +232,9 @@
       const a = this.aufgabe;
       if (a) {
         const y = Math.max(this.bildY(a.y) - 24 - SCHILD / 2, 46 + SCHILD / 2);
-        if (this.t >= 4) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
+        if (this.t >= 2.5 || this.los || this.angefasst) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
       }
-      if (this.t < 4) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
+      if (this.t < 2.5 && !this.los && !this.angefasst) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
       if (this.api.touch) this.maleBedienung(c);
       // Anzeige oben links
       kasten(c, '#041a20cc', 8, 8, 176, 30, 10);
@@ -244,7 +246,7 @@
 
     maleBedienung(c) {
       const { B, H } = this.api.groesse(), g = this.griff;
-      const x = g ? klemme(g.ox, 52, B / 2 - 20) : 66, y = g ? klemme(g.oy, 52, H - 52) : H - 70;
+      const x = 68, y = H - 70; // sitzt fest links unten
       c.lineWidth = 3; c.strokeStyle = '#eefafa90';
       oval(c, '#041a2070', x, y, 40); c.beginPath(); c.arc(x, y, 40, 0, 7); c.stroke();
       oval(c, '#eefafac0', x + (g ? g.r * 26 : 0), y, 19);
