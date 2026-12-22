@@ -9,15 +9,15 @@
   const Jagd = root.Spiele.jagd;
   const neu = Jagd.prototype.neu, schritt = Jagd.prototype.schritt;
 
-  const RUHE = 0.8, EINFLUG = 1.4, ENERGIE = 10, BOSS_Y = 215;
+  const RUHE = 0.8, EINFLUG = 1.4, ENERGIE = 10, BOSS_Y = 235;
   const TREFFERPAUSE = 0.4; // so oft zählt ein Treffer im offenen Fenster höchstens
   Jagd.prototype.neu = function (a) {
     neu.call(this, a);
     if (this.runde % 5) return;
     this.bossNr = (this.bossNr || 0) + 1;
-    this.boss = { art: this.bossNr % 2 ? 'krake' : 'koloss', t: 0, y: -110, energie: ENERGIE, offen: 0, sperre: 0, frage: null, blasen: [], kugeln: [], gefragt: [], salve: 3, pause: 0, blitz: 0 };
+    this.boss = { art: this.bossNr % 2 ? 'krake' : 'koloss', t: 0, y: -110, energie: ENERGIE, offen: 0, sperre: 0, frage: null, blasen: [], kugeln: [], gefragt: [], salve: 0.3, x: 0, pause: 0, blitz: 0 };
     this.drohnen.forEach((d) => funken(this.funken, d.x, d.y, ['#d9b38c'], 5));
-    this.drohnen = []; this.schiffe = []; this.infoZeit = 0;
+    this.drohnen = []; this.schiffe = []; this.splitter = []; this.infoZeit = 0;
   };
 
   Jagd.prototype.bossFrage = function () {
@@ -29,9 +29,9 @@
 
   // Schüsse des Bosses: gezielt auf das Schiff, langsam genug zum Ausweichen.
   Jagd.prototype.bossSchuss = function (winkel) {
-    const { B } = this.api.groesse(), b = this.boss;
-    const w = Math.atan2(this.y - b.y, this.x - B / 2) + winkel, v = 175;
-    b.kugeln.push({ x: B / 2, y: b.y + 30, vx: Math.cos(w) * v, vy: Math.sin(w) * v });
+    const b = this.boss;
+    const w = Math.atan2(this.y - b.y, this.x - b.x) + winkel, v = { ruhig: 190, normal: 235, flott: 280 }[this.api.tempo()] * this.bremse;
+    b.kugeln.push({ x: b.x, y: b.y + 30, vx: Math.cos(w) * v, vy: Math.sin(w) * v });
   };
 
   Jagd.prototype.schritt = function (dt, tasten) {
@@ -42,6 +42,8 @@
     this.texteZug(dt);
     this.infoZeit -= dt; b.t += dt; b.blitz -= dt;
 
+    this.splitterZug(dt);
+    b.x = B / 2 + Math.sin(b.t * 1.1) * Math.min(100, B * 0.22);
     if (b.t > RUHE) b.y += (Math.min(BOSS_Y, H * 0.34) - b.y) * Math.min(1, dt * 1.6);
     if (!b.frage && !b.besiegt && b.offen <= 0 && b.t > RUHE + EINFLUG) this.bossFrage();
     b.sperre -= dt;
@@ -59,7 +61,7 @@
     for (const s of this.schuesse) {
       const q = n && b.blasen.find((k) => k.hp > 0 && Math.hypot(s.x - k.x, s.y - k.y) < 38);
       if (!q) {
-        if (Math.hypot(s.x - B / 2, s.y - b.y) > 66) continue;
+        if (Math.hypot(s.x - b.x, s.y - b.y) > 66) continue;
         s.weg = true; // bei geschlossenem Fenster prallt alles ab
         if (b.offen > 0 && b.sperre <= 0) {
           b.sperre = TREFFERPAUSE; b.blitz = 0.15; b.energie -= this.kraft;
@@ -91,10 +93,15 @@
     b.blasen = b.blasen.filter((q) => q.hp > 0);
     this.schuesse = this.schuesse.filter((s) => !s.weg && s.y > -30);
 
-    if (b.frage && (b.salve -= dt) <= 0) { b.salve = { ruhig: 3.6, normal: 2.8, flott: 2 }[this.api.tempo()]; this.bossSchuss(0); }
+    // Dauerbeschuss: gezielte Dreiersalven, jede dritte ein breiter Fächer. Im Feuerfenster etwas seltener.
+    if (b.t > RUHE + EINFLUG && !b.besiegt && (b.salve -= dt) <= 0) {
+      b.salve = { ruhig: 1.3, normal: 0.95, flott: 0.75 }[this.api.tempo()] * (b.offen > 0 ? 1.4 : 1);
+      b.salven = (b.salven || 0) + 1;
+      for (const w of b.salven % 3 ? [-0.13, 0, 0.13] : [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75]) this.bossSchuss(w);
+    }
     for (const k of b.kugeln) {
       k.x += k.vx * dt; k.y += k.vy * dt;
-      if (this.unverwundbar <= 0 && Math.hypot(k.x - this.x, k.y - this.y) < 22) { k.weg = true; this.bestrafen(); }
+      if (this.unverwundbar <= 0 && Math.hypot(k.x - this.x, k.y - this.y) < 22) { k.weg = true; this.bestrafen(null, 10); }
     }
     b.kugeln = b.kugeln.filter((k) => !k.weg && k.y < H + 20 && k.y > -20 && k.x > -20 && k.x < B + 20);
 
@@ -104,11 +111,11 @@
   Jagd.prototype.bossBesiegt = function () {
     const b = this.boss, { B } = this.api.groesse();
     b.besiegt = true; b.pause = 2.2; b.kugeln = [];
-    funken(this.funken, B / 2, b.y, ['#ffe08a', '#ff8a65', '#eefafa'], 90);
-    this.schutz = 2;
+    funken(this.funken, b.x, b.y, ['#ffe08a', '#ff8a65', '#eefafa'], 90);
+    this.leben = this.max;
     this.api.punkte(500);
     this.api.pokal();
-    this.meldung('Pokal gewonnen! Schilde voll');
+    this.meldung('Pokal gewonnen! Leben voll');
   };
 
   // ---------- Zeichnen (Comic: dicke Kontur, ruhige Farben) ----------
@@ -139,7 +146,7 @@
   Jagd.prototype.maleBoss = function (c) {
     const b = this.boss;
     if (!b) return;
-    const { B, H } = this.api.groesse(), x = B / 2;
+    const { H } = this.api.groesse(), x = b.x;
     if (b.t < RUHE) return;
     if (!b.besiegt) {
       c.save(); c.translate(x, b.y + Math.sin(b.t * 1.4) * 5);
@@ -156,11 +163,8 @@
       // Energiebalken
       kasten(c, RAND, x - 90, b.y - 88, 180, 15, 6);
       if (b.energie > 0) kasten(c, '#e5566d', x - 87, b.y - 85, 174 * b.energie / ENERGIE, 9, 4);
-      if (b.offen > 0) { // Angriffsfenster: pulsierender Ring mit ablaufender Zeit
-        c.strokeStyle = '#ffd23f'; c.lineWidth = 6;
-        c.beginPath(); c.arc(x, b.y, 76 + Math.sin(b.t * 14) * 3, -1.571, -1.571 + 6.283 * b.offen / this.fenster); c.stroke();
-        schrift(c, 'Feuer!', x, b.y + 108, 160, 28, '#ffd23f');
-      }
+      // Angriffsfenster: nur ein schmaler Zeitstreifen unter dem Energiebalken
+      if (b.offen > 0) kasten(c, '#ffd23f', x - 87, b.y - 69, 174 * Math.min(1, b.offen / this.fenster), 5, 2);
     }
     for (const q of b.blasen) {
       if (b.art === 'krake') { oval(c, RAND, q.x, q.y, 37); oval(c, '#bfe4ee', q.x, q.y, 33); oval(c, '#ffffffcc', q.x - 13, q.y - 16, 8, 5, -0.6); }

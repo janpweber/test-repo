@@ -183,6 +183,11 @@
     for (const s of this.schuesse) setze(c, geschoss(), s.x, s.y);
     for (const d of this.drohnen) setze(c, neutral(d.art), d.x, d.y, d.t * (d.art === 'brocken' ? 0.6 : 1.6));
     this.mischung ??= neueMischung();
+    for (const k of this.splitter) {
+      c.save(); c.translate(k.x, k.y); c.rotate(k.t * 5);
+      form2(c, [[0, -8], [6, 1], [1, 7], [-7, 2]], '#ff9a6a', 2);
+      c.restore();
+    }
     for (const g of this.schiffe) { g.typ ??= ziehTyp(this.mischung); jaeger(c, g, this.t); }
     this.maleBoss?.(c);
 
@@ -193,7 +198,6 @@
     const lebt = this.phase !== 'aus' && this.phase !== 'vorbei';
     if (lebt && this.x !== null) {
       if (this.unverwundbar <= 0 || Math.floor(this.t * 10) % 2) schiffMitSchub(c, this.x, this.y, this.t, this.kipp, this.api.schiff());
-      for (let i = 0; i < this.schutz; i++) setze(c, bild('schild' + i, 150, 150, (k) => leucht(k, i ? LILA : CYAN, () => k.arc(0, 0, 46 + i * 9, 0, 7), null, 2)), this.x, this.y - 4);
     }
     this.maleTexte(c);
     if (lebt) this.maleKnopf(c);
@@ -206,12 +210,16 @@
       g.addColorStop(0, CYAN); g.addColorStop(1, PINK);
       kasten(c, g, 16, 17, Math.max(12, 120 * this.balken), 12, 6);
     }
-    for (let i = 0; i < 2; i++) {
-      const x = 156 + i * 24;
-      kasten(c, i < this.schutz ? CYAN : '#ffffff22', x - 8, 14, 16, 18, [3, 3, 9, 9]);
-    }
+    schrift(c, `Lv ${this.level || 1}`, 170, 23, 56, 15, '#ffffff');
+    // Health-Leiste; wird sie länger, hat man mehr Leben
+    const lang = Math.min(B - 40, 180 * this.max / 100), teil = this.leben / this.max;
+    kasten(c, '#0b0420d0', 8, 42, lang + 16, 24, 9);
+    kasten(c, '#ffffff22', 16, 48, lang, 12, 6);
+    if (teil > 0) kasten(c, teil > 0.5 ? GRUEN : teil > 0.25 ? GELB : ROT, 16, 48, Math.max(8, lang * teil), 12, 6);
+    schrift(c, `${Math.ceil(this.leben)}`, 16 + lang / 2, 54, 60, 13, '#0b0420');
+    if (this.weh > 0) { c.strokeStyle = `rgba(255,77,109,${Math.min(0.8, this.weh * 3)})`; c.lineWidth = 10; c.strokeRect(0, 0, B, H); }
 
-    if (this.infoZeit > 0) hinweis(c, B, 46, this.info, this.infoZeit);
+    if (this.infoZeit > 0) hinweis(c, B, this.boss ? 345 : 74, this.info, this.infoZeit);
     else if (this.runde === 1 && this.t < 4) hinweis(c, B, H * 0.3, { frage: 'Los!', hinweis: this.api.touch ? 'Wischen fliegt, Knopf feuert' : 'Klick oder Leertaste feuert' }, 4 - this.t);
   };
 

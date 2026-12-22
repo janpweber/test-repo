@@ -1,20 +1,21 @@
 // Levelaufstieg der Weltraum-Jagd: Ist der Skill-Balken voll, steht die Welt kurz still
-// und man wählt in 4 Sekunden eines von drei Extras.
+// und man wählt ohne Zeitdruck eines von drei Extras.
 (function (root) {
   'use strict';
   const { kasten, schrift } = root.Spiele.kit;
   const Jagd = root.Spiele.jagd;
-  const ZEIT = 4, SPERRE = 0.4; // die ersten Sekundenbruchteile zählen nicht, damit nichts aus Versehen gewählt wird
+  const SPERRE = 0.4; // die ersten Sekundenbruchteile zählen nicht, damit nichts aus Versehen gewählt wird
 
   // max = wie oft man das Extra höchstens bekommt
   const EXTRAS = [
-    { name: ['Schnelleres', 'Feuer'], wert: '+15 %', max: 4, nimm: (s) => { s.rate *= 1.15; } },
-    { name: ['Stärkere', 'Schüsse'], wert: '+25 %', max: 4, nimm: (s) => { s.kraft += 0.25; } },
-    { name: ['Schild', 'aufladen'], wert: '+1 Stufe', nur: (s) => s.schutz < 2, nimm: (s) => { s.schutz++; } },
+    { name: ['Schnelleres', 'Feuer'], wert: '+7 %', max: 4, nimm: (s) => { s.rate *= 1.07; } },
+    { name: ['Stärkere', 'Schüsse'], wert: '+10 %', max: 4, nimm: (s) => { s.kraft += 0.1; } },
+    { name: ['Mehr', 'Leben'], wert: '+15 %', max: 4, nimm: (s) => { s.max += 15; s.leben += 15; } },
+    { name: ['Repara-', 'tur'], wert: '+30 Leben', nur: (s) => s.leben < s.max - 10, nimm: (s) => { s.leben = Math.min(s.max, s.leben + 30); } },
     { name: ['Doppel-', 'schuss'], wert: '2 Rohre', max: 1, nimm: (s) => { s.waffe = 2; } },
     { name: ['Durch-', 'schlag'], wert: 'durch Felsen', max: 1, nimm: (s) => { s.durchschlag = true; } },
-    { name: ['Zeit-', 'lupe'], wert: 'Gegner −8 %', max: 3, nimm: (s) => { s.bremse *= 0.92; } },
-    { name: ['Langes', 'Boss-Fenster'], wert: '+0,5 s', max: 3, nimm: (s) => { s.fenster += 0.5; } },
+    { name: ['Zeit-', 'lupe'], wert: 'Gegner −4 %', max: 3, nimm: (s) => { s.bremse *= 0.96; } },
+    { name: ['Längeres', 'Boss-Fenster'], wert: '+0,25 s', max: 3, nimm: (s) => { s.fenster += 0.25; } },
   ];
 
   Jagd.prototype.laden = function (menge) {
@@ -49,7 +50,6 @@
   Jagd.prototype.schritt = function (dt, tasten) {
     if (!this.wahl) return schritt.call(this, dt, tasten);
     this.wahl.t += dt;
-    if (this.wahl.t >= ZEIT) this.waehleExtra(Math.floor(Math.random() * 3));
   };
   Jagd.prototype.zeiger = function (art, x, y, typ, id) {
     if (!this.wahl || art === 'los' || art === 'ab') return zeiger.call(this, art, x, y, typ, id);
@@ -71,8 +71,6 @@
     c.fillStyle = '#080419b0'; c.fillRect(0, 0, B, H);
     const erste = this.kachel(0), letzte = this.kachel(2), breite = letzte.x + letzte.w - erste.x;
     schrift(c, `Level ${this.level}! Wähle ein Extra`, B / 2, erste.y - 36, breite, 24, '#ffd23f');
-    kasten(c, '#ffffff30', erste.x, erste.y - 16, breite, 7, 3);
-    kasten(c, '#ffd23f', erste.x, erste.y - 16, breite * Math.max(0, 1 - this.wahl.t / ZEIT), 7, 3);
     this.wahl.kacheln.forEach((e, i) => {
       const k = this.kachel(i), m = k.x + k.w / 2;
       kasten(c, '#120a1f', k.x, k.y, k.w, k.h, 14);

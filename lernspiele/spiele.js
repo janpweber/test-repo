@@ -130,9 +130,9 @@
 
   // Neutrale Gegner: ohne Aufgabe, nur zwischen den Aufgaben.
   const DROHNEN = {
-    stein: { r: 21, hp: 1, v: 115, punkte: 10 },
-    zickzack: { r: 19, hp: 1, v: 135, punkte: 20 },
-    brocken: { r: 32, hp: 4, v: 75, punkte: 40 },
+    stein: { r: 21, hp: 1, v: 115, punkte: 10, schaden: 18 },
+    zickzack: { r: 19, hp: 1, v: 135, punkte: 20, schaden: 15 },
+    brocken: { r: 32, hp: 4, v: 75, punkte: 40, schaden: 32 },
   };
 
   function drohne(c, d) {
@@ -327,10 +327,10 @@
           if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 6) continue;
           const tot = (d.hp -= this.kraft || 1) <= 0.01;
           s.weg = !(tot && this.durchschlag);
-          if (tot) { d.hp = 0; funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.05); }
+          if (tot) { d.hp = 0; funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.03); }
         }
         if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 10) {
-          d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer');
+          d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer', typ.schaden);
         }
       }
       this.drohnen = this.drohnen.filter((d) => d.hp > 0 && d.y < H + 50);
@@ -386,13 +386,16 @@
     }
     constructor(api) {
       super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0;
-      this.schutz = 2; this.balken = 0; this.rate = 1; this.kraft = 1; this.bremse = 1; this.fenster = 2.5;
+      this.schutz = 0; this.leben = this.max = 100; this.splitter = []; this.splitterZeit = 0; this.weh = 0;
+      this.balken = 0; this.rate = 1; this.kraft = 1; this.bremse = 1; this.fenster = 2;
     }
-    // Ein Treffer (oder eine entwischte richtige Rechnung) kostet eine Schildstufe; ohne Schild ist Schluss.
-    bestrafen() {
+    // Treffer und entwischte richtige Rechnungen kosten Leben; bei 0 ist Schluss.
+    bestrafen(_, schaden = 20) {
       if (this.phase === 'aus') return;
-      this.unverwundbar = 2; this.api.ton('falsch');
-      if (this.schutz) { this.schutz--; this.meldung(this.schutz ? 'Schild schwächer!' : 'Kein Schild mehr!', '#ff7a62'); return; }
+      this.unverwundbar = 1; this.api.ton('falsch'); this.weh = 0.3;
+      this.leben = Math.max(0, this.leben - schaden);
+      this.meldung(`−${schaden}`, '#ff7a62');
+      if (this.leben > 0) return;
       this.phase = 'aus'; this.rest = 1.3; this.halten = false;
       funken(this.funken, this.x, this.y, ['#ff7a62', '#ffe08a', '#eefafa'], 60);
     }
@@ -415,6 +418,26 @@
       const frei = (x) => Math.min(999, ...oben.map((g) => Math.abs(g.x0 - x)));
       const x = spuren.sort((a, b) => frei(b) - frei(a))[0];
       this.schiffe.push({ ok, text, x, x0: x, y: -55, p: Math.random() * 6, farbe: Math.floor(Math.random() * 4), hp: 2, blitz: 0, weg: false, offen: true });
+    }
+    // Kleine Splitter: nicht abschießbar, nur ausweichen. Jeder kratzt ein wenig am Leben.
+    splitterZug(dt) {
+      const { B, H } = this.api.groesse();
+      this.weh -= dt;
+      if ((this.splitterZeit -= dt) <= 0) {
+        this.splitterZeit = { ruhig: 0.55, normal: 0.4, flott: 0.3 }[this.api.tempo()];
+        // Jeder dritte zielt ungefähr aufs Schiff, damit Stehenbleiben nicht sicher ist
+        const gezielt = Math.random() < 0.34, x = gezielt ? klemme(this.x + Math.random() * 60 - 30, 8, B - 8) : 8 + Math.random() * (B - 16);
+        this.splitter.push({ x, y: -12, vx: gezielt ? 0 : Math.random() * 60 - 30, v: 130 + Math.random() * 110, t: Math.random() * 6 });
+      }
+      for (const k of this.splitter) {
+        k.x += k.vx * dt; k.y += k.v * this.bremse * dt; k.t += dt;
+        if (Math.hypot(k.x - this.x, k.y - this.y) < 20) {
+          k.weg = true; this.weh = 0.15; this.leben = Math.max(0, this.leben - 3);
+          funken(this.funken, k.x, k.y, ['#ffb08a'], 4);
+          if (!this.leben) this.bestrafen(null, 0);
+        }
+      }
+      this.splitter = this.splitter.filter((k) => !k.weg && k.y < H + 20);
     }
     merke() { this.info = this.api.tafel(); this.infoZeit = this.info.falsch ? 3.5 : 1.3; }
     urteil(ok, grund) {
@@ -439,6 +462,7 @@
       if ((this.nachschub -= dt) <= 0) { this.nachschub = 1.2; this.drohneStarten(); }
       // Die neutralen Gegner fliegen hier so viel schneller wie das gewählte Tempo.
       this.drohnenZug(dt, 10 / FLUGZEIT[this.api.tempo()] * 1.2 * this.bremse);
+      this.splitterZug(dt);
       if (this.phase === 'aus') return;
       this.infoZeit -= dt;
       if (this.phase === 'jagen' && this.folge.length && (this.takt -= dt) <= 0) { this.takt = 1.1; this.starten(this.folge.shift()); }
@@ -458,7 +482,7 @@
           funken(this.funken, g.x, g.y, ALIENS[g.farbe].concat('#eefafa'), g.ok ? 34 : 16);
           if (!g.offen) { this.api.punkte(10); continue; }
           if (g.ok) {
-            if (this.urteil(true)) this.laden(0.34);
+            if (this.urteil(true)) this.laden(0.25);
             else { // nach einem Fehler selbst gefunden: jetzt darf die Lösung erscheinen
               this.api.punkte(30);
               this.info = { frage: this.loesung, hinweis: 'Jetzt hast du sie!' }; this.infoZeit = 2;
