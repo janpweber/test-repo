@@ -13,7 +13,7 @@
 
   class Turbo {
     static anleitung(touch) {
-      return touch ? 'Links Joystick, rechts Springen. Anlauf = höher.' : 'Pfeile laufen, Leertaste springt. Anlauf = höher.';
+      return touch ? 'Pfeile laufen, Mitte springt. Anlauf = höher.' : 'Pfeile laufen, Leertaste springt. Anlauf = höher.';
     }
     constructor(api) {
       this.api = api;
@@ -49,22 +49,27 @@
       this.texte.push({ text, farbe, t: 1.3, x: f.x0 + this.x * f.b, y: this.bildY(this.y) - 80 });
     }
 
-    // Handy: links ein kleiner Joystick (Daumen dort aufsetzen, wo es passt), rechts der Sprungknopf.
+    // Handy: drei Tasten unten (links, Sprung, rechts) mit Lücken dazwischen; zwei gleichzeitig gehen.
+    tasten_() {
+      const { B, H } = this.api.groesse(), y = H - 68;
+      return { l: { x: 52, y }, s: { x: B / 2, y }, r: { x: B - 52, y } };
+    }
     zeiger(art, x, y, typ, id) {
-      const { B } = this.api.groesse();
-      const lenke = (g) => { const d = x - 68; g.r = Math.sign(d) * klemme((Math.abs(d) - 4) / 20, 0, 1); };
+      const treffer = () => Object.entries(this.tasten_()).find(([, k]) => Math.hypot(x - k.x, y - k.y) < 62)?.[0];
+      this.griff ??= new Map(); // Finger → Taste (null nach einer Pause)
       if (art === 'runter') {
         this.angefasst = true;
-        if (x < B / 2) { this.griff = { id, r: 0 }; lenke(this.griff); }
-        else { this.halten = true; this.knopfId = id; this.wunsch = 0.15; }
+        const k = treffer();
+        if (k) this.griff.set(id, k);
+        if (k === 's') this.wunsch = 0.15;
       } else if (art === 'zieh') {
-        const g = this.griff;
-        if (g && g.id === id) lenke(g);
-      } else {
-        if (this.griff?.id === id) this.griff = null;
-        if (this.knopfId === id) this.halten = false;
-      }
+        // Der Daumen darf auf eine andere Richtung rutschen
+        const k = this.griff.has(id) && treffer();
+        if (k) this.griff.set(id, k);
+      } else this.griff.delete(id);
+      this.halten = [...this.griff.values()].includes('s');
     }
+    gedrueckt(k) { return !!this.griff && [...this.griff.values()].includes(k); }
     taste(code, runter) {
       if (runter && ['Space', 'ArrowUp', 'KeyW'].includes(code)) this.wunsch = 0.15;
     }
@@ -128,8 +133,8 @@
       if (this.phase === 'vorbei') return;
       const f = this.feld(), { H } = this.api.groesse();
       this.t += dt; this.feder -= dt; this.wunsch -= dt; this.kante -= dt;
-      const stick = this.griff && Math.abs(this.griff.r) > 0.18 ? this.griff.r : 0;
-      const r = (tasten.has('ArrowRight') || tasten.has('KeyD') ? 1 : 0) - (tasten.has('ArrowLeft') || tasten.has('KeyA') ? 1 : 0) || stick;
+      const knopf = (this.gedrueckt('r') ? 1 : 0) - (this.gedrueckt('l') ? 1 : 0);
+      const r = (tasten.has('ArrowRight') || tasten.has('KeyD') ? 1 : 0) - (tasten.has('ArrowLeft') || tasten.has('KeyA') ? 1 : 0) || knopf;
 
       // Springen: Knopf gedrückt halten springt bei jeder Landung; kurz nach der Kante geht es auch noch
       const will = this.wunsch > 0 || this.halten || tasten.has('Space') || tasten.has('ArrowUp') || tasten.has('KeyW');
@@ -246,13 +251,15 @@
     }
 
     maleBedienung(c) {
-      const { B, H } = this.api.groesse(), g = this.griff;
-      const x = 68, y = H - 70; // sitzt fest links unten
-      c.lineWidth = 3; c.strokeStyle = '#eefafa90';
-      oval(c, '#041a2070', x, y, 40); c.beginPath(); c.arc(x, y, 40, 0, 7); c.stroke();
-      oval(c, '#eefafac0', x + (g ? g.r * 26 : 0), y, 19);
-      oval(c, this.halten ? '#ffe08ad0' : '#041a2070', B - 62, H - 70, 38); c.beginPath(); c.arc(B - 62, H - 70, 38, 0, 7); c.stroke();
-      schrift(c, 'Sprung', B - 62, H - 70, 64, 17, this.halten ? '#041a20' : '#eefafa');
+      for (const [name, k] of Object.entries(this.tasten_())) {
+        const an = name === 's' ? this.halten : this.gedrueckt(name);
+        c.lineWidth = 3; c.strokeStyle = '#eefafa90';
+        oval(c, an ? '#ffe08ad0' : '#041a2080', k.x, k.y, 40); c.beginPath(); c.arc(k.x, k.y, 40, 0, 7); c.stroke();
+        const farbe = an ? '#041a20' : '#eefafa';
+        if (name === 's') { schrift(c, 'Sprung', k.x, k.y, 66, 17, farbe); continue; }
+        const d = name === 'l' ? -1 : 1;
+        form(c, farbe, () => { c.moveTo(k.x + d * 17, k.y); c.lineTo(k.x - d * 11, k.y - 17); c.lineTo(k.x - d * 11, k.y + 17); });
+      }
     }
 
     ding(c, x, y, art, leer) {

@@ -19,7 +19,7 @@ Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtig
 - Richtige abgeschossen: die falschen dazu lösen sich auf.
 
 ## Eisturm Turbo (`turbo.js`)
-Nach dem Vorbild von Icy Tower: Anlauf gibt Sprunghöhe, Wände werfen zurück, der Turm scrollt von selbst und immer schneller (kein Wasser). Handy: links Joystick, rechts Sprungknopf; PC: Pfeile und Leertaste.
+Nach dem Vorbild von Icy Tower: Anlauf gibt Sprunghöhe, Wände werfen zurück, der Turm scrollt von selbst und immer schneller (kein Wasser). Handy: Taste links, Sprung in der Mitte, Taste rechts; PC: Pfeile und Leertaste.
 Alle 12 Platten eine Aufgabe: Frage direkt über drei Antwortplatten (kurz vorher schon oben angeheftet), man springt selbst drauf. Richtig = Katapult, falsch = Platte bricht. Rettungsringe (max. 3) katapultieren nach einem Absturz wieder hoch; Sterne und Federschuhe zum Einsammeln.
 
 ## Endgegner (`boss.js`)
