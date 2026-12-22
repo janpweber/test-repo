@@ -17,6 +17,8 @@ Jeder Spieler hat eigenen Fortschritt, eigenes Thema und Tempo.
 
 ## Weltraum-Jagd (Testvariante)
 Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtige abschießen, falsche ziehen lassen. Entwischt die richtige, zählt das als Fehler.
+- Start mit Doppelschild. Treffer oder entwischte richtige Rechnung kostet eine Stufe; ohne Schild ist die Runde verloren.
+- Skill-Balken oben links: füllt sich durch richtige (viel) und neutrale Abschüsse (wenig), sinkt bei falschen. Voll = Extra.
 
 ## Wiederholung
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.

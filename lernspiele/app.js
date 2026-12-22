@@ -2,7 +2,7 @@
 {
   const $ = (id) => document.getElementById(id);
   const RUNDE = 15;
-  const LANGSAM = { weltraum: 9, jagd: 10, turm: 8 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
+  const LANGSAM = { weltraum: 9, jagd: 7, turm: 8 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
   const NAMEN = { weltraum: 'Weltraum-Shooter', jagd: 'Weltraum-Jagd', turm: 'Eisturm' };
   const touch = matchMedia('(pointer: coarse)').matches;
 
@@ -217,6 +217,7 @@
     punkte(n) { lauf.punkte += n; kopfzeile(); },
     antwort(ok, sekunden, grund = '') {
       const a = lauf.aufgabe;
+      lauf.beantwortet++;
       trainer.antwort(a.key, ok, sekunden > LANGSAM[lauf.name]);
       speichern();
       ton(ok ? 'richtig' : 'falsch');
@@ -230,12 +231,13 @@
       kopfzeile();
     },
     fertig: () => naechsteAufgabe(),
+    verloren: () => abschluss(true),
   };
 
   function starte(name) {
     if (!wer) { zeige('start'); neuOffen = true; zeichneSpieler(); $('name').focus(); return; }
     zeige('spiel'); messen(); tasten.clear();
-    lauf = { name, nr: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), pause: false };
+    lauf = { name, nr: 0, beantwortet: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), pause: false };
     lauf.spiel = new Spiele[name](api);
     pausiere(false);
     naechsteAufgabe();
@@ -250,11 +252,12 @@
     (an ? $('weiter') : $('feld')).focus({ preventScroll: true });
   }
 
-  function abschluss() {
-    const { name, richtig, punkte, spiel, fehler } = lauf;
+  function abschluss(verloren = false) {
+    const { name, richtig, punkte, spiel, fehler, beantwortet } = lauf;
+    const von = verloren ? beantwortet : RUNDE;
     lauf = null;
-    $('lob').textContent = `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
-    $('quote').textContent = `${richtig} von ${RUNDE}`;
+    $('lob').textContent = verloren ? `Raumschiff kaputt, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
+    $('quote').textContent = `${richtig} von ${von}`;
     $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turm' ? `, Stufe ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;
     $('fehler').innerHTML = [...fehler].map((k) => feldHtml(k, Lernen.kurz(k))).join('');

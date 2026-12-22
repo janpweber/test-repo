@@ -297,18 +297,18 @@
       const x = 30 + Math.random() * (B - 60);
       this.drohnen.push({ art, x, x0: x, y: -40, t: Math.random() * 6, hp: DROHNEN[art].hp });
     }
-    drohnenZug(dt) {
+    drohnenZug(dt, faktor = 1) {
       const { B, H } = this.api.groesse();
       for (const d of this.drohnen) {
         const typ = DROHNEN[d.art];
-        d.t += dt; d.y += typ.v * dt;
+        d.t += dt; d.y += typ.v * faktor * dt;
         if (d.art === 'zickzack') d.x = klemme(d.x0 + Math.sin(d.t * 2.6) * 70, 24, B - 24);
         for (const s of this.schuesse) {
           if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 6) continue;
           s.weg = true;
-          if (--d.hp <= 0) { funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); }
+          if (--d.hp <= 0) { funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.05); }
         }
-        if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 17) {
+        if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 10) {
           d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer');
         }
       }
@@ -318,6 +318,11 @@
       for (const m of this.texte) { m.t -= dt; m.y -= 30 * dt; }
       this.texte = this.texte.filter((m) => m.t > 0);
     }
+    maleTexte(c) {
+      const { B } = this.api.groesse();
+      for (const m of this.texte) { c.globalAlpha = Math.min(1, m.t * 2); schrift(c, m.text, klemme(m.x, 90, B - 90), m.y, 220, 22, m.farbe); }
+      c.globalAlpha = 1;
+    }
     maleSchuesse(c) {
       for (const s of this.schuesse) { kasten(c, '#ff7a62', s.x - 3, s.y - 12, 6, 24, 3); kasten(c, '#ffe08a', s.x - 1.5, s.y - 10, 3, 14, 1.5); }
     }
@@ -326,16 +331,15 @@
       funkenZug(c, this.funken, dt);
       if (this.x !== null) {
         if (this.unverwundbar <= 0 || Math.floor(this.t * 10) % 2) schiff(c, this.x, this.y, this.t, this.kipp);
-        if (this.schutz) { c.strokeStyle = '#a8ecf0'; c.lineWidth = 3; c.beginPath(); c.arc(this.x, this.y - 6, 46, 0, 7); c.stroke(); }
+        for (let i = 0; i < this.schutz; i++) { c.strokeStyle = i ? '#a8ecf088' : '#a8ecf0'; c.lineWidth = 3; c.beginPath(); c.arc(this.x, this.y - 6, 46 + i * 8, 0, 7); c.stroke(); }
       }
-      for (const m of this.texte) { c.globalAlpha = Math.min(1, m.t * 2); schrift(c, m.text, klemme(m.x, 90, B - 90), m.y, 220, 22, m.farbe); }
-      c.globalAlpha = 1;
+      this.maleTexte(c);
     }
   }
 
   // ---------- Weltraum-Jagd (Testvariante) ----------
   // Statt Antwort-Aliens fliegen kleine Raumschiffe mit fertigen Gleichungen: richtige abschießen, falsche ziehen lassen.
-  const FLUGZEIT = { ruhig: 14, normal: 11, flott: 8 }; // Sekunden von oben nach unten
+  const FLUGZEIT = { ruhig: 10, normal: 7.5, flott: 5.5 }; // Sekunden von oben nach unten
 
   function jaeger(c, g, t) {
     c.save(); c.translate(g.x, g.y);
@@ -358,13 +362,37 @@
     static anleitung(touch) {
       return `${touch ? 'Finger drauf: fliegen und feuern.' : 'Klick oder Leertaste halten feuert.'} Nur richtige Rechnungen abschießen!`;
     }
-    constructor(api) { super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0; }
+    constructor(api) {
+      super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0;
+      this.schutz = 2; this.balken = 0; this.schnell = false;
+    }
+    // Skill-Balken: füllt sich durch Treffer; jedes Mal, wenn er voll ist, gibt es ein Extra.
+    laden(menge) {
+      this.balken += menge;
+      if (this.balken < 0.999) { this.balken = Math.max(0, this.balken); return; }
+      this.balken = 0;
+      if (!this.schutz) { this.schutz = 1; this.meldung('Schild aufgeladen!'); }
+      else if (this.waffe === 1) { this.waffe = 2; this.meldung('Doppelschuss!'); }
+      else if (this.schutz < 2) { this.schutz++; this.meldung('Schild aufgeladen!'); }
+      else if (this.waffe === 2) { this.waffe = 3; this.meldung('Dreifachschuss!'); }
+      else if (!this.schnell) { this.schnell = true; this.meldung('Schnellfeuer!'); }
+      else { this.api.punkte(200); this.meldung('+200 Punkte'); }
+    }
+    // Ein Treffer (oder eine entwischte richtige Rechnung) kostet eine Schildstufe; ohne Schild ist Schluss.
+    bestrafen() {
+      if (this.phase === 'aus') return;
+      this.unverwundbar = 2; this.api.ton('falsch');
+      if (this.schutz) { this.schutz--; this.meldung(this.schutz ? 'Schild schwächer!' : 'Kein Schild mehr!', '#ff7a62'); return; }
+      this.phase = 'aus'; this.rest = 1.3; this.halten = false;
+      funken(this.funken, this.x, this.y, ['#ff7a62', '#ffe08a', '#eefafa'], 60);
+    }
     optionen() { return 3; }
     neu(a) {
-      // Je Aufgabe genau eine richtige Gleichung, davor 0 bis 2 falsche.
-      const falsche = a.optionen.filter((o) => !o.ok).sort(() => Math.random() - 0.5).slice(0, Math.floor(Math.random() * 3));
+      // Je Aufgabe genau eine richtige Gleichung, davor 1 bis 4 falsche.
+      const alle = a.optionen.filter((o) => !o.ok);
+      const falsche = Array.from({ length: 1 + Math.floor(Math.random() * 4) }, (_, i) => alle[i % alle.length]).sort(() => Math.random() - 0.5);
       this.folge = [...falsche, a.optionen.find((o) => o.ok)].map((o) => ({ ok: o.ok, text: a.frage.replace('?', o.text) }));
-      this.takt = this.runde++ ? 0.6 : 2.5;
+      this.takt = this.runde++ ? 0.3 : 1.5;
       this.zeit = 0; this.phase = 'jagen';
     }
     starten({ ok, text }) {
@@ -389,11 +417,20 @@
     }
     schritt(dt, tasten) {
       const { B, H } = this.api.groesse();
+      if (this.phase === 'aus') {
+        this.t += dt; this.texteZug(dt);
+        if ((this.rest -= dt) <= 0) { this.phase = 'vorbei'; this.api.verloren(); }
+        return;
+      }
+      if (this.phase === 'vorbei') return;
       this.steuern(dt, tasten);
-      if ((this.nachschub -= dt) <= 0) { this.nachschub = 2.4; this.drohneStarten(); }
-      this.drohnenZug(dt);
+      if (this.schnell && this.sperre > 0.17) this.sperre = 0.17;
+      if ((this.nachschub -= dt) <= 0) { this.nachschub = 1.2; this.drohneStarten(); }
+      // Die neutralen Gegner fliegen hier so viel schneller wie das gewählte Tempo.
+      this.drohnenZug(dt, 10 / FLUGZEIT[this.api.tempo()] * 1.2);
+      if (this.phase === 'aus') return;
       this.infoZeit -= dt;
-      if (this.phase === 'jagen' && this.folge.length && (this.takt -= dt) <= 0) { this.takt = 2.2; this.starten(this.folge.shift()); }
+      if (this.phase === 'jagen' && this.folge.length && (this.takt -= dt) <= 0) { this.takt = 1.1; this.starten(this.folge.shift()); }
 
       for (const g of this.schiffe) {
         g.y += (H + 40) / FLUGZEIT[this.api.tempo()] * dt;
@@ -410,11 +447,11 @@
           funken(this.funken, g.x, g.y, ALIENS[g.farbe].concat('#eefafa'), g.ok ? 34 : 16);
           if (!g.offen) { this.api.punkte(10); continue; }
           if (g.ok) {
-            if (this.urteil(true)) this.belohnen();
+            if (this.urteil(true)) this.laden(0.34);
             else this.api.punkte(30); // nach einem Fehler nachgeholt
-            this.abschliessen(1.2);
+            this.abschliessen(0.5);
           } else {
-            this.bestrafen('Waffe schwächer');
+            this.laden(-0.25); this.meldung('Balken sinkt', '#ff7a62');
             this.urteil(false, 'Die war falsch!');
             this.phase = 'nachholen'; // die richtige kommt noch
           }
@@ -422,14 +459,15 @@
         // Richtige Rechnung entwischt
         if (g.ok && g.offen && !g.weg && g.y > H + 20) {
           this.urteil(false, 'Entwischt!');
-          this.abschliessen(2.5);
+          this.abschliessen(1.5);
+          this.bestrafen();
         }
       }
       if (this.phase === 'nachholen') {
-        if (this.folge.length && (this.takt -= dt) <= 0) { this.takt = 2.2; this.starten(this.folge.shift()); }
+        if (this.folge.length && (this.takt -= dt) <= 0) { this.takt = 1.1; this.starten(this.folge.shift()); }
         const r = this.schiffe.find((g) => g.ok && g.offen);
         if (r) r.zeigen = true;
-        if (r && !r.weg && r.y > H + 20) this.abschliessen(0.5);
+        if (r && !r.weg && r.y > H + 20) { this.abschliessen(0.5); this.bestrafen(); }
       }
       this.schiffe = this.schiffe.filter((g) => !g.weg && g.y < H + 60);
       this.schuesse = this.schuesse.filter((s) => !s.weg && s.y > -30);
@@ -442,9 +480,18 @@
       this.maleSchuesse(c);
       for (const d of this.drohnen) drohne(c, d);
       for (const g of this.schiffe) jaeger(c, g, this.t);
-      if (this.infoZeit > 0) schild(c, B / 2, SCHILD / 2 + 10, B - 20, this.info, null);
+      if (this.infoZeit > 0) schild(c, B / 2, SCHILD / 2 + 44, B - 20, this.info, null);
       else if (this.runde === 1 && this.t < 4) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Los!', hinweis: Jagd.anleitung(this.api.touch) }, null);
-      this.vordergrund(c, dt);
+      if (this.phase === 'aus' || this.phase === 'vorbei') { funkenZug(c, this.funken, dt); this.maleTexte(c); }
+      else this.vordergrund(c, dt);
+      // Skill-Balken und Schildstufen oben links
+      kasten(c, '#041a20cc', 8, 8, 196, 30, 10);
+      kasten(c, '#ffffff25', 16, 17, 120, 12, 6);
+      if (this.balken > 0) kasten(c, '#ffe08a', 16, 17, Math.max(12, 120 * this.balken), 12, 6);
+      for (let i = 0; i < 2; i++) {
+        const x = 156 + i * 24;
+        form(c, i < this.schutz ? '#a8ecf0' : '#ffffff25', () => { c.moveTo(x - 9, 14); c.lineTo(x + 9, 14); c.lineTo(x + 9, 23); c.quadraticCurveTo(x + 7, 30, x, 33); c.quadraticCurveTo(x - 7, 30, x - 9, 23); });
+      }
     }
   }
 
