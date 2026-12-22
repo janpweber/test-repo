@@ -2,8 +2,8 @@
 {
   const $ = (id) => document.getElementById(id);
   const RUNDE = 15;
-  const LANGSAM = { weltraum: 9, jagd: 7, turm: 8, turbo: 9 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
-  const NAMEN = { weltraum: 'Weltraum-Shooter', jagd: 'Weltraum-Jagd', turm: 'Eisturm', turbo: 'Eisturm Turbo' };
+  const LANGSAM = { jagd: 7, turbo: 9 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
+  const NAMEN = { jagd: 'Weltraum-Jagd', turbo: 'Eisturm Turbo' };
   const touch = matchMedia('(pointer: coarse)').matches;
 
   // ---------- Speichern ----------
@@ -133,7 +133,7 @@
     $('sitzt-titel').textContent = wer ? `Was bei ${spieler[wer].name} schon sitzt` : 'Was schon sitzt';
     for (const b of $('themen').children) b.setAttribute('aria-pressed', b.dataset.thema === einst.thema);
     for (const b of $('tempi').children) b.setAttribute('aria-pressed', b.dataset.tempo === einst.tempo);
-    for (const name of ['weltraum', 'jagd', 'turbo', 'turm']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
+    for (const name of ['jagd', 'turbo']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
     if (einst.thema === 'einmaleins') {
       const z = [2, 3, 4, 5, 6, 7, 8, 9, 10];
       $('karte').className = 'felder gitter';
@@ -234,7 +234,7 @@
         tafel(a.frage.replace('?', a.loesung), 'Richtig!', false);
       } else {
         lauf.serie = 0; lauf.fehler.add(a.key);
-        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : lauf.name === 'jagd' ? grund : lauf.name === 'turbo' ? '' : `${grund} Spring auf die richtige Platte.`.trim(), true);
+        tafel(a.erklaerung, lauf.name === 'jagd' ? grund : '', true);
       }
       kopfzeile();
     },
@@ -274,6 +274,24 @@
     (an ? $('weiter') : $('feld')).focus({ preventScroll: true });
   }
 
+  // Was muss man eintippen? Eine Zahl, eine Potenz (Grundzahl, Hochzahl) oder zwei Faktoren.
+  const HOCHZAHLEN = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function eingabeArt(text) {
+    const t = text.replace(/\u202f/g, '');
+    let m;
+    if (/^\d+$/.test(t)) return { werte: [Number(t)] };
+    if ((m = t.match(/^(\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/))) return { zeichen: '^', werte: [Number(m[1]), Number([...m[2]].map((z) => HOCHZAHLEN.indexOf(z)).join(''))] };
+    if ((m = t.match(/^(\d+) · (\d+)$/))) return { zeichen: '·', werte: [Number(m[1]), Number(m[2])] };
+    return null;
+  }
+  function stimmt({ zeichen, werte }, [a, b], jedeSchreibweise) {
+    const [x, y] = werte;
+    if (!zeichen) return a === x;
+    if (zeichen === '^') return jedeSchreibweise ? b > 1 && a ** b === x ** y : a === x && b === y;
+    if (jedeSchreibweise) return a > 1 && b > 1 && a * b === x * y;
+    return (a === x && b === y) || (a === y && b === x);
+  }
+
   // Endbildschirm: Fehler stehen rot mit der eigenen Wahl da und müssen antippend korrigiert werden,
   // vorher geht es nicht weiter. Die Lösung wird dabei nicht verraten.
   function zeigeListe(protokoll) {
@@ -293,20 +311,46 @@
       li.innerHTML = gut ? inhalt : `<button type="button">${inhalt}</button>`;
       if (!gut) li.firstChild.onclick = () => frage(p, li);
     };
-    function frage(p, li) {
+    const geschafft = (p, li) => { p.korrigiert = true; ton('richtig'); eintrag(p, li); $('korrektur').hidden = true; sperren(); };
+    // Zweiter Anlauf: Auswahlknöpfe
+    function auswahl(p, li) {
       const falsche = p.optionen.filter((o) => !o.ok).sort(() => Math.random() - 0.5).slice(0, 3);
       const wahl = [...falsche, p.optionen.find((o) => o.ok)].sort(() => Math.random() - 0.5);
-      $('korrektur').hidden = false;
-      $('k-frage').textContent = p.frage;
+      $('k-eingabe').hidden = true;
       $('k-optionen').replaceChildren(...wahl.map((o) => {
         const b = document.createElement('button');
         b.type = 'button'; b.textContent = o.text;
         b.onclick = () => {
           if (!o.ok) { b.disabled = true; b.classList.add('nein'); ton('falsch'); return; }
-          p.korrigiert = true; ton('richtig'); eintrag(p, li); $('korrektur').hidden = true; sperren();
+          geschafft(p, li);
         };
         return b;
       }));
+    }
+    // Erster Anlauf: selbst eintippen (Ziffernblock). Potenzen und Malaufgaben haben zwei Felder.
+    function frage(p, li) {
+      $('korrektur').hidden = false;
+      $('k-frage').textContent = p.frage;
+      $('k-optionen').replaceChildren();
+      const art = eingabeArt(richtig(p));
+      if (!art) return auswahl(p, li);
+      const feld = (name) => Object.assign(document.createElement('input'), { type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', required: true, ariaLabel: name });
+      const felder = art.zeichen ? [feld(art.zeichen === '^' ? 'Grundzahl' : 'erste Zahl'), feld(art.zeichen === '^' ? 'Hochzahl' : 'zweite Zahl')] : [feld('Ergebnis')];
+      const teile = [...felder];
+      if (art.zeichen === '^') felder[1].className = 'hoch';
+      if (art.zeichen === '·') teile.splice(1, 0, '·');
+      const los = Object.assign(document.createElement('button'), { type: 'submit', textContent: 'Prüfen' });
+      const form = $('k-eingabe');
+      form.hidden = false;
+      form.replaceChildren(...teile, los);
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const zahlen = felder.map((f) => Number(f.value.replace(/\D/g, '')));
+        // „? = 81“ hat mehrere richtige Schreibweisen; sonst zählt genau die gesuchte
+        if (stimmt(art, zahlen, p.frage.startsWith('?'))) return geschafft(p, li);
+        ton('falsch'); auswahl(p, li);
+      };
+      felder[0].focus({ preventScroll: true });
       $('korrektur').scrollIntoView({ block: 'nearest' });
     }
     $('korrektur').hidden = true;
@@ -320,7 +364,7 @@
     lauf = null;
     $('lob').textContent = verloren ? `${name === 'turbo' ? 'Abgestürzt' : 'Raumschiff kaputt'}, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
     $('quote').textContent = `${richtig} von ${von}`;
-    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turm' ? `, Stufe ${spiel.stufe} erreicht` : name === 'turbo' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
+    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turbo' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;
     $('fehler').innerHTML = [...fehler].map((k) => feldHtml(k, Lernen.kurz(k))).join('');
     // Alle gerechneten Aufgaben in der Reihenfolge, in der sie kamen (Boss-Fragen eingeschlossen)
@@ -328,7 +372,7 @@
     $('liste-block').hidden = !protokoll.length;
     $('liste-titel').textContent = `Deine Aufgaben: ${protokoll.length} gerechnet, ${treffer} richtig, ${protokoll.length - treffer} falsch`;
     zeigeListe(protokoll);
-    const anderes = name === 'turm' || name === 'turbo' ? 'jagd' : 'turbo';
+    const anderes = name === 'turbo' ? 'jagd' : 'turbo';
     $('nochmal').onclick = () => starte(name);
     $('anderes').textContent = NAMEN[anderes] + ' spielen';
     $('anderes').onclick = () => starte(anderes);
@@ -349,8 +393,6 @@
 
   // ---------- Eingabe ----------
   const heim = () => { lauf = null; zeige('start'); zeichneStart(); };
-  $('los-weltraum').onclick = () => starte('weltraum');
-  $('los-turm').onclick = () => starte('turm');
   $('los-jagd').onclick = () => starte('jagd');
   $('los-turbo').onclick = () => starte('turbo');
   $('ende').onclick = heim;

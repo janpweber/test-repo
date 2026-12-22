@@ -7,7 +7,7 @@
   const FALL = 2100;
   const TEMPO_LAUF = 440;   // Höchstgeschwindigkeit
   const ABSTAND = 95;       // Höhe zwischen zwei Kletterplatten
-  const STUFEN = 4;         // Kletterplatten vor jeder Aufgabe
+  const STUFEN = 12;        // Kletterplatten vor jeder Aufgabe
   const ANTWORT_HOCH = 118; // Antwortplatten über dem Aufgabenboden
   const SCROLL = { ruhig: 22, normal: 32, flott: 46 }; // Anfangstempo, wird alle 30 s schneller
 
@@ -232,7 +232,8 @@
       const a = this.aufgabe;
       if (a) {
         const y = Math.max(this.bildY(a.y) - 24 - SCHILD / 2, 46 + SCHILD / 2);
-        if (this.t >= 2.5 || this.los || this.angefasst) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
+        // Frage erst zeigen, wenn die Antworten bald ins Bild kommen; davor wird nur geklettert
+        if (this.bildY(a.y) > -H * 0.5 && (this.t >= 2.5 || this.los || this.angefasst)) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
       }
       if (this.t < 2.5 && !this.los && !this.angefasst) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
       if (this.api.touch) this.maleBedienung(c);

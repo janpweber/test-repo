@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mathe-Lernspiele</title>
-<meta name="claude:search" content="Zwei Mathe-Lernspiele für die 5. Klasse: ein Weltraum-Shooter und ein Eisturm-Kletterspiel im Stil von Icy Tower. Man übt Potenzen, Quadratzahlen und das 1×1, indem man die richtige Antwort abschießt oder auf ihr landet. Schwierige Aufgaben kommen häufiger wieder, eine Übersicht zeigt, was schon sitzt. Dunkles Petrol mit Koralle und Eisblau.">
+<meta name="claude:search" content="Zwei Mathe-Lernspiele für die 5. Klasse: eine Weltraum-Jagd und ein Eisturm-Kletterspiel im Stil von Icy Tower. Man übt Potenzen, Quadratzahlen und das 1×1, indem man die richtige Antwort abschießt oder auf ihr landet. Schwierige Aufgaben kommen häufiger wieder, eine Übersicht zeigt, was schon sitzt. Dunkles Petrol mit Koralle und Eisblau.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
@@ -73,6 +73,12 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 #k-frage{margin:0 0 10px;font-size:28px;font-weight:800}
 #k-optionen button{min-width:72px;padding:10px 16px;border:0;border-radius:10px;background:#eefafa;color:#041a20;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
 #k-optionen button.nein{background:#ff8a7e;opacity:.6}
+#k-eingabe{align-items:flex-end}
+#k-eingabe[hidden]{display:none}
+#k-eingabe input{width:5em;box-sizing:border-box;padding:8px;border:2px solid #eefafa;border-radius:10px;background:#eefafa;color:#041a20;font:inherit;font-size:24px;font-weight:700;text-align:center}
+#k-eingabe input.hoch{width:3em;margin:0 0 22px -4px;font-size:18px}
+#k-eingabe button{padding:10px 18px;border:0;border-radius:10px;background:#ff7a62;color:#2b0a04;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+#k-eingabe{color:#eefafa;font-size:28px;font-weight:800}
 #offen{margin:12px 0 0;color:#ff8a7e;font-weight:500}
 #ergebnis button:disabled{opacity:.35;cursor:default}
 .gross{font-size:clamp(56px,14vw,96px);line-height:1;font-weight:800;color:var(--eis)}
@@ -115,10 +121,8 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
       </div>
     </div>
     <div class="spiele">
-      <button class="karte" id="los-weltraum"><canvas id="bild-weltraum" aria-hidden="true"></canvas><span><b>Weltraum-Shooter</b><i>Flieg, sammle Power-ups und schieß nur das Alien mit der richtigen Antwort ab.</i></span></button>
       <button class="karte" id="los-jagd"><canvas id="bild-jagd" aria-hidden="true"></canvas><span><b>Weltraum-Jagd (neu)</b><i>Schieß die Raumschiffe mit richtigen Rechnungen ab, lass die falschen ziehen.</i></span></button>
-      <button class="karte" id="los-turbo"><canvas id="bild-turbo" aria-hidden="true"></canvas><span><b>Eisturm Turbo (neu)</b><i>Renn, spring, nimm die Wände mit und bleib im Bild.</i></span></button>
-      <button class="karte" id="los-turm"><canvas id="bild-turm" aria-hidden="true"></canvas><span><b>Eisturm</b><i>Spring auf die richtige Antwort, bevor das Wasser dich erreicht.</i></span></button>
+      <button class="karte" id="los-turbo"><canvas id="bild-turbo" aria-hidden="true"></canvas><span><b>Eisturm Turbo</b><i>Renn, spring, nimm die Wände mit und bleib im Bild.</i></span></button>
     </div>
   </div>
   <section id="sitzt">
@@ -142,7 +146,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
     <h1 id="lob"></h1>
     <div><p class="gross" id="quote"></p><p id="punkte"></p></div>
     <div id="liste-block"><h2 id="liste-titel"></h2><ol id="liste"></ol>
-      <div id="korrektur" hidden><p id="k-frage"></p><div id="k-optionen" class="reihe"></div></div>
+      <div id="korrektur" hidden><p id="k-frage"></p><form id="k-eingabe" class="reihe" autocomplete="off"></form><div id="k-optionen" class="reihe"></div></div>
       <p id="offen" hidden></p></div>
     <div id="nochmal-block"><h2>Das üben wir weiter</h2><p>Diese Aufgaben kommen in der nächsten Runde öfter:</p><div class="felder" id="fehler" style="margin-top:12px"></div></div>
     <div class="reihe"><button class="stark" id="nochmal">Nächste Runde</button><button class="zweit" id="anderes"></button><button class="zweit" id="heim">Zur Übersicht</button></div>
