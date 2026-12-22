@@ -160,15 +160,15 @@
     kasten(c, '#0b0420d0', 8, 42, lang + 16, 24, 9);
     kasten(c, '#ffffff22', 16, 48, lang, 12, 6);
     if (teil > 0) kasten(c, teil > 0.5 ? GRUEN : teil > 0.25 ? GELB : ROT, 16, 48, Math.max(8, lang * teil), 12, 6);
-    schrift(c, `${Math.ceil(this.leben)}`, 16 + lang / 2, 54, 60, 13, '#0b0420');
     if (this.weh > 0) { c.strokeStyle = `rgba(255,77,109,${Math.min(0.8, this.weh * 3)})`; c.lineWidth = 10; c.strokeRect(0, 0, B, H); }
 
     if (this.infoZeit > 0) hinweis(c, B, this.boss ? 345 : 74, this.info, this.infoZeit);
-    else if (this.runde === 1 && this.t < 4) hinweis(c, B, H * 0.3, { frage: 'Los!', hinweis: this.api.touch ? 'Wischen fliegt, Knopf feuert' : 'Klick oder Leertaste feuert' }, 4 - this.t);
+    else if (this.runde === 1 && this.t < 4) hinweis(c, B, H * 0.3, { frage: 'Los!', hinweis: this.api.touch ? 'Joystick fliegt, Knopf feuert' : 'Klick oder Leertaste feuert' }, 4 - this.t);
   };
 
   Jagd.prototype.maleKnopf = function (c) {
     if (!this.api.touch) return;
+    this.maleStick(c);
     const k = this.knopf();
     setze(c, bild('knopf' + this.halten, 130, 130, (z) => leucht(z, PINK, () => z.arc(0, 0, k.r - 3, 0, 7), this.halten ? '#ff3df280' : '#ff3df230', 4)), k.x, k.y);
     schrift(c, 'Feuer', k.x, k.y, k.r * 1.5, 18, '#ffffff');

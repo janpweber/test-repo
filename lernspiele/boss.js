@@ -15,7 +15,7 @@
     neu.call(this, a);
     if (this.runde % 5) return;
     this.bossNr = (this.bossNr || 0) + 1;
-    this.boss = { art: this.bossNr % 2 ? 'krake' : 'koloss', t: 0, y: -110, energie: ENERGIE, offen: 0, sperre: 0, frage: null, blasen: [], kugeln: [], gefragt: [], salve: 0.3, x: 0, pause: 0, blitz: 0 };
+    this.boss = { art: this.bossNr % 2 ? 'krake' : 'koloss', t: 0, y: -110, energie: ENERGIE, offen: 0, sperre: 0, frage: null, blasen: [], kugeln: [], gefragt: [], salve: 0.3, x: 0, pause: 0, blitz: 0, warte: 0 };
     this.drohnen.forEach((d) => funken(this.funken, d.x, d.y, ['#d9b38c'], 5));
     this.drohnen = []; this.schiffe = []; this.splitter = []; this.infoZeit = 0;
   };
@@ -45,9 +45,9 @@
     this.splitterZug(dt);
     b.x = B / 2 + Math.sin(b.t * 1.1) * Math.min(100, B * 0.22);
     if (b.t > RUHE) b.y += (Math.min(BOSS_Y, H * 0.34) - b.y) * Math.min(1, dt * 1.6);
-    if (!b.frage && !b.besiegt && b.offen <= 0 && b.t > RUHE + EINFLUG) this.bossFrage();
+    if (!b.frage && !b.besiegt && b.offen <= 0 && (b.warte -= dt) <= 0 && b.t > RUHE + EINFLUG) this.bossFrage();
     b.sperre -= dt;
-    if (b.offen > 0 && (b.offen -= dt) <= 0) b.t = RUHE + EINFLUG - 0.4; // Fenster zu, gleich die nächste Frage
+    if (b.offen > 0 && (b.offen -= dt) <= 0) b.warte = 0.4; // Fenster zu, gleich die nächste Frage
 
     // Blasen kreisen unter dem Boss
     const n = b.blasen.length, breite = Math.min(B, 420);
@@ -107,12 +107,14 @@
     }
     b.kugeln = b.kugeln.filter((k) => !k.weg && k.y < H + 20 && k.y > -20 && k.x > -20 && k.x < B + 20);
 
-    if (b.besiegt && (b.pause -= dt) <= 0) { this.boss = null; this.zeit = 0; this.takt = 0.8; this.angebot('Boss besiegt!'); }
+    if (b.besiegt && (b.pause -= dt) <= 0) { this.boss = null; this.zeit = 0; this.takt = 0.8;
+      this.balken = 0; // das Boss-Extra zählt als Aufstieg, sonst käme gleich noch eine Auswahl
+      this.angebot('Boss besiegt!'); }
   };
 
   Jagd.prototype.bossBesiegt = function () {
     const b = this.boss, { B } = this.api.groesse();
-    b.besiegt = true; b.pause = 2.2; b.kugeln = [];
+    b.besiegt = true; b.pause = 0.5; b.kugeln = [];
     funken(this.funken, b.x, b.y, ['#ffe08a', '#ff8a65', '#eefafa'], 90);
     this.leben = this.max;
     this.api.punkte(500);

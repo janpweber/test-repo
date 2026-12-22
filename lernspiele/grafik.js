@@ -142,8 +142,8 @@ const neutral={
  brocken:(c)=>fels(c,33,['#c99a74','#8f6248','#553526']),
  zickzack:(c)=>fels(c,20,['#c4c0d4','#8d8798','#55506a'],true),
 };
-const splitter=(c)=>{const{lin,P,L,licht}=zeug(c);
- licht(0,0,13,'#ff7a3c');P([[0,-9],[6,-1],[2,8],[-7,3],[-5,-4]],lin(-6,-8,6,8,'#ffe0b0','#ff9a5c','#a8421a'),1.4);L([[0,-9],[-1,1],[2,8]],'#fff0d8',.9);L([[-1,1],[6,-1]],'#7a2c10',.9)};
+const splitter=(c)=>{const{lin,P,L}=zeug(c);
+ P([[0,-9],[6,-1],[2,8],[-7,3],[-5,-4]],lin(-6,-8,6,8,'#d9b394','#a9754f','#5e3c28'),1.6);L([[0,-9],[-1,1],[2,8]],'#f0d8c4',.9);L([[-1,1],[6,-1]],'#3a1a10',.9)};
 
 // Boss Krake: Fangarme bewegen sich (jedes Bild), der Kopf kommt aus dem Puffer
 function arme(c,t){const{E}=zeug(c);c.lineCap='round';

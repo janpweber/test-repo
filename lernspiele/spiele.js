@@ -152,7 +152,7 @@
 
   class Weltraum {
     static anleitung(touch) {
-      return touch ? 'Wischen fliegt, der Knopf unten rechts feuert. Schieß nur die richtige Antwort ab!' : 'Maus oder Pfeiltasten fliegen, Klick oder Leertaste halten feuert. Nur die richtige Antwort abschießen!';
+      return touch ? 'Links der Joystick fliegt, rechts wird gefeuert. Schieß nur die richtige Antwort ab!' : 'Maus oder Pfeiltasten fliegen, Klick oder Leertaste halten feuert. Nur die richtige Antwort abschießen!';
     }
     constructor(api) {
       this.api = api; this.x = null; this.y = null; this.ziel = null; this.griff = null; this.halten = false;
@@ -178,8 +178,8 @@
       const { B } = this.api.groesse(), n = this.wartend.length, feld = Math.min(B, 600);
       return { x: (B - feld) / 2 + feld * (i + 0.5) / n + (ruhigeAnsicht() ? 0 : Math.sin(this.t * 1.3 + i) * 8), b: Math.min(132, feld / n - 22) };
     }
-    // Handy: irgendwo wischen fliegt (das Schiff macht die Bewegung mit), nur der Feuerknopf schießt.
-    // So kann man ausweichen, ohne aus Versehen eine falsche Rechnung zu treffen. Beides geht gleichzeitig.
+    // Handy: links ein Joystick (entsteht, wo der Daumen aufsetzt), rechts unten der Feuerknopf.
+    // Fliegen und Schießen gehen unabhängig, damit man ausweichen kann, ohne eine falsche Rechnung zu treffen.
     knopf() { const { B, H } = this.api.groesse(); return { x: B - 58, y: H - 62, r: 42 }; }
     zeiger(art, x, y, typ, id) {
       if (typ === 'mouse') { // PC: Schiff folgt der Maus, gedrückte Taste feuert
@@ -190,18 +190,29 @@
       if (art === 'runter') {
         const k = this.knopf();
         if (Math.hypot(x - k.x, y - k.y) < k.r + 22) { this.feuerFinger = id; this.halten = true; }
-        else this.griff = { x, y, id };
+        else { this.griff = { id, ox: x, oy: y, rx: 0, ry: 0 }; this.ziel = null; }
       } else if (art === 'zieh') {
-        if (this.griff?.id !== id) return;
-        this.x += (x - this.griff.x) * 1.35; this.y += (y - this.griff.y) * 1.35;
-        this.griff = { x, y, id }; this.ziel = null;
+        const g = this.griff;
+        if (g?.id !== id) return;
+        const dx = x - g.ox, dy = y - g.oy, l = Math.max(36, Math.hypot(dx, dy));
+        g.rx = dx / l; g.ry = dy / l;
       } else {
         if (this.feuerFinger === id) { this.feuerFinger = null; this.halten = false; }
         if (this.griff?.id === id) this.griff = null;
       }
     }
+    maleStick(c) {
+      const { B, H } = this.api.groesse(), g = this.griff;
+      const x = g ? klemme(g.ox, 50, B - 50) : 66, y = g ? klemme(g.oy, 50, H - 50) : H - 66;
+      c.save();
+      c.fillStyle = '#05021255'; c.strokeStyle = '#eefafa80'; c.lineWidth = 3;
+      c.beginPath(); c.arc(x, y, 40, 0, 7); c.fill(); c.stroke();
+      oval(c, '#eefafab0', x + (g ? g.rx * 26 : 0), y + (g ? g.ry * 26 : 0), 18);
+      c.restore();
+    }
     maleKnopf(c) {
       if (!this.api.touch) return;
+      this.maleStick(c);
       const k = this.knopf();
       c.globalAlpha = this.halten ? 0.95 : 0.7;
       oval(c, '#ff7a62', k.x, k.y, k.r);
@@ -293,7 +304,9 @@
       const achse = (plus, minus) => (plus.some((k) => tasten.has(k)) ? 1 : 0) - (minus.some((k) => tasten.has(k)) ? 1 : 0);
       const rx = achse(['ArrowRight', 'KeyD'], ['ArrowLeft', 'KeyA']), ry = achse(['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW']);
       const vorher = this.x;
+      const g = this.griff;
       if (rx || ry) { this.ziel = null; this.x += rx * 480 * dt; this.y += ry * 480 * dt; }
+      else if (g) { this.x += g.rx * 460 * dt; this.y += g.ry * 460 * dt; }
       else if (this.ziel) {
         this.x += klemme(this.ziel.x - this.x, -900 * dt, 900 * dt);
         this.y += klemme(this.ziel.y - this.y, -900 * dt, 900 * dt);
@@ -382,7 +395,7 @@
 
   class Jagd extends Weltraum {
     static anleitung(touch) {
-      return `${touch ? 'Wischen fliegt, Knopf feuert.' : 'Klick oder Leertaste halten feuert.'} Nur richtige Rechnungen abschießen!`;
+      return `${touch ? 'Joystick fliegt, Knopf feuert.' : 'Klick oder Leertaste halten feuert.'} Nur richtige Rechnungen abschießen!`;
     }
     constructor(api) {
       super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0;
