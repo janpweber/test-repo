@@ -68,18 +68,6 @@
     g.addColorStop(0, '#05010f'); g.addColorStop(0.65, '#140633'); g.addColorStop(1, '#2a0845');
     c.fillStyle = g; c.fillRect(0, 0, B, H);
     for (const s of STERNE) { c.globalAlpha = 0.3 + s.r * 0.3; oval(c, s.f, s.x * B, (s.y * H + t * 45 * s.r) % H, s.r); }
-    // Gitterboden im Retro-Stil, läuft auf den Spieler zu
-    const horizont = H * 0.72;
-    c.globalAlpha = 0.28; c.lineWidth = 1.5; c.strokeStyle = PINK;
-    c.beginPath();
-    for (let i = 0; i < 9; i++) {
-      const k = ((i + (t * 0.9) % 1) / 9) ** 2, y = horizont + (H - horizont) * k;
-      c.moveTo(0, y); c.lineTo(B, y);
-    }
-    for (let i = -7; i <= 7; i++) { c.moveTo(B / 2 + i * 14, horizont); c.lineTo(B / 2 + i * B * 0.16, H); }
-    c.stroke();
-    c.globalAlpha = 0.6; c.strokeStyle = CYAN; c.beginPath(); c.moveTo(0, horizont); c.lineTo(B, horizont); c.stroke();
-    c.globalAlpha = 1;
   }
 
   function jaeger(c, g, t) {
@@ -96,18 +84,18 @@
   // Kleine Einblendung für richtig/falsch: zwei Zeilen, nur so breit wie nötig.
   function hinweis(c, B, y, info, dauer) {
     const farbe = info.falsch ? ROT : GRUEN;
-    c.font = "800 18px Rubik,'Trebuchet MS',sans-serif";
+    c.font = "800 25px Rubik,'Trebuchet MS',sans-serif";
     let w = c.measureText(info.frage).width;
-    c.font = "500 13px Rubik,'Trebuchet MS',sans-serif";
-    w = Math.min(B - 24, Math.max(w, c.measureText(info.hinweis || '').width) + 28);
-    const h = info.hinweis ? 44 : 30;
+    c.font = "500 16px Rubik,'Trebuchet MS',sans-serif";
+    w = Math.min(B - 24, Math.max(w, c.measureText(info.hinweis || '').width) + 36);
+    const h = info.hinweis ? 60 : 40;
     c.globalAlpha = Math.min(1, dauer * 3);
     kasten(c, '#0b0420e6', B / 2 - w / 2, y, w, h, 12);
     c.strokeStyle = farbe; c.lineWidth = 2; c.beginPath(); c.roundRect(B / 2 - w / 2, y, w, h, 12); c.stroke();
-    schrift(c, info.frage, B / 2, y + 15, w - 16, 18, farbe);
+    schrift(c, info.frage, B / 2, y + 21, w - 16, 25, farbe);
     if (info.hinweis) {
-      c.font = "500 13px Rubik,'Trebuchet MS',sans-serif"; c.fillStyle = '#ffffff';
-      c.fillText(info.hinweis, B / 2, y + 33, w - 16);
+      c.font = "500 16px Rubik,'Trebuchet MS',sans-serif"; c.fillStyle = '#ffffff';
+      c.fillText(info.hinweis, B / 2, y + 45, w - 16);
     }
     c.globalAlpha = 1;
   }
