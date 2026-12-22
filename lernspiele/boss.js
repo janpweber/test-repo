@@ -81,7 +81,7 @@
       if (q.ok) {
         if (f.offen) this.api.bossAntwort(true, f, b.art === 'koloss', q.text); else this.api.punkte(30);
         b.blasen = []; b.frage = null; b.offen = this.fenster; b.sperre = 0; b.kugeln = [];
-        this.info = { frage: f.loesung, hinweis: 'Jetzt den Boss treffen!' }; this.infoZeit = 1.6;
+        this.infoZeit = 0;
         this.api.ton('richtig');
       } else {
         if (f.offen) { f.offen = false; this.api.bossAntwort(false, f, b.art === 'koloss', q.text); }
@@ -164,8 +164,6 @@
       // Energiebalken
       kasten(c, RAND, x - 90, b.y - 88, 180, 15, 6);
       if (b.energie > 0) kasten(c, '#e5566d', x - 87, b.y - 85, 174 * b.energie / ENERGIE, 9, 4);
-      // Angriffsfenster: nur ein schmaler Zeitstreifen unter dem Energiebalken
-      if (b.offen > 0) kasten(c, '#ffd23f', x - 87, b.y - 69, 174 * Math.min(1, b.offen / this.fenster), 5, 2);
     }
     for (const q of b.blasen) {
       if (b.art === 'krake') stempel(c, 'blase', 42, G.blase, q.x, q.y);

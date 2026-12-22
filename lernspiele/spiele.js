@@ -233,11 +233,11 @@
         if (this.griff?.id === id) this.griff = null;
       }
     }
-    // Der Joystick sitzt fest links unten; schon ein kurzer Weg gibt volles Tempo.
+    // Der Joystick sitzt fest links unten; je weiter ausgelenkt, desto schneller.
     stickMitte() { return { x: 72, y: this.api.groesse().H - 76 }; }
     lenke(x, y) {
       const m = this.stickMitte(), dx = x - m.x, dy = y - m.y, l = Math.hypot(dx, dy) || 1;
-      const kraft = klemme((l - 4) / 18, 0, 1);
+      const kraft = klemme((l - 4) / 32, 0, 1);
       this.griff.rx = dx / l * kraft; this.griff.ry = dy / l * kraft;
     }
     maleStick(c) {
@@ -345,7 +345,7 @@
       if (rx || ry || this.ziel || this.griff || this.halten || tasten.has('Space')) this.gesteuert = true;
       const g = this.griff;
       if (rx || ry) { this.ziel = null; this.x += rx * 480 * dt; this.y += ry * 480 * dt; }
-      else if (g) { this.x += g.rx * 620 * dt; this.y += g.ry * 620 * dt; }
+      else if (g) { this.x += g.rx * 390 * dt; this.y += g.ry * 390 * dt; }
       else if (this.ziel) {
         this.x += klemme(this.ziel.x - this.x, -900 * dt, 900 * dt);
         this.y += klemme(this.ziel.y - this.y, -900 * dt, 900 * dt);
