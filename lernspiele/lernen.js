@@ -102,6 +102,20 @@
     return { key, frage, loesung, optionen, erklaerung };
   }
 
+  // Umgedreht: das Ergebnis steht fest, gesucht ist die passende Rechnung.
+  const term = (key) => { const { art, a, b } = teile(key); return art === 'm' ? `${a} · ${b}` : a + hoch(b); };
+  const wert = (key) => { const { art, a, b } = teile(key); return art === 'm' ? a * b : a ** b; };
+  function umgekehrt(key, liste, anzahl, rnd = Math.random) {
+    const w = wert(key), werte = new Set([w]), falsch = [];
+    // Nah liegende Ergebnisse zuerst, sonst wäre die Lösung schon am Schätzen erkennbar.
+    for (const k of mischen(liste, rnd).sort((x, y) => Math.abs(wert(x) - w) - Math.abs(wert(y) - w))) {
+      if (falsch.length >= anzahl - 1) break;
+      if (!werte.has(wert(k))) { werte.add(wert(k)); falsch.push(term(k)); }
+    }
+    const optionen = mischen([{ text: term(key), ok: true }, ...falsch.map((t) => ({ text: t, ok: false }))], rnd);
+    return { key, kopf: zahl(w), loesung: `${term(key)} = ${zahl(w)}`, optionen };
+  }
+
   const TAG = 864e5;
   const MAX = 4;
   const GEWICHT = [10, 6, 3, 1.2, 0.5]; // je unsicherer (Stufe 0), desto häufiger
@@ -121,6 +135,16 @@
 
     schwaeche(key) {
       return Math.max(...gruppen(key).map((g) => this.stand.gruppen[g] || 0));
+    }
+
+    // Die Aufgabe, die am schlechtesten sitzt (für den Endgegner). Ohne Geübtes: eine der schwereren.
+    schwerste(thema, ausser = []) {
+      const liste = THEMEN[thema];
+      const note = (k, i) => {
+        const it = this.stand.items[k];
+        return (it ? (MAX - it.s) * 10 + Math.min(it.f, 5) : 5 + (10 * i) / liste.length) + this.schwaeche(k) * 20 + this.rnd();
+      };
+      return liste.map((k, i) => [k, note(k, i)]).filter(([k]) => !ausser.includes(k)).sort((a, b) => b[1] - a[1])[0][0];
     }
 
     // Zufallszug, bei dem unsichere Aufgaben mehr Lose haben.
@@ -201,6 +225,6 @@
     return stand === b.stand ? b : a;
   };
 
-  root.Lernen = { THEMEN, mischeSpieler, Trainer, aufgabe, kurz, teile, gruppen, leer, neuerer, zahl, hoch };
+  root.Lernen = { THEMEN, mischeSpieler, umgekehrt, Trainer, aufgabe, kurz, teile, gruppen, leer, neuerer, zahl, hoch };
   if (typeof module !== 'undefined') module.exports = root.Lernen;
 })(globalThis);

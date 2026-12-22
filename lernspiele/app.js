@@ -113,7 +113,7 @@
     const liste = aktive();
     $('spielerliste').replaceChildren(...liste.map(([id, p]) => {
       const k = document.createElement('button');
-      k.textContent = p.name; k.dataset.id = id; k.setAttribute('aria-pressed', id === wer);
+      k.textContent = p.pokale ? `${p.name} · ${p.pokale} ${p.pokale > 1 ? 'Pokale' : 'Pokal'}` : p.name; k.dataset.id = id; k.setAttribute('aria-pressed', id === wer);
       return k;
     }));
     const plus = document.createElement('button');
@@ -232,6 +232,19 @@
     },
     fertig: () => naechsteAufgabe(),
     verloren: () => abschluss(true),
+    // Endgegner: Aufgaben zählen für den Lernstand, aber nicht für die 15 der Runde.
+    bossAufgabe(umgedreht, ausser) {
+      const key = trainer.schwerste(einst.thema, ausser);
+      if (umgedreht) return Lernen.umgekehrt(key, Lernen.THEMEN[einst.thema], 3);
+      const a = Lernen.aufgabe(key, 3);
+      return { ...a, kopf: a.frage, loesung: a.frage.replace('?', a.loesung) };
+    },
+    bossAntwort(key, ok) {
+      trainer.antwort(key, ok);
+      if (ok) lauf.punkte += 100; else lauf.fehler.add(key);
+      speichern(); kopfzeile();
+    },
+    pokal() { spieler[wer].pokale = (spieler[wer].pokale || 0) + 1; speichern(); },
   };
 
   function starte(name) {

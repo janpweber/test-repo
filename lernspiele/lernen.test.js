@@ -87,3 +87,22 @@ test('gelöschter Spieler bleibt gelöscht, sonst gewinnt der weitere Stand', ()
   assert.equal(L.mischeSpieler(b, { geloescht: true }).geloescht, true);
   assert.equal(L.mischeSpieler(undefined, a), a);
 });
+
+test('umgedrehte Aufgabe: genau eine Rechnung passt zum Ergebnis', () => {
+  const rnd = zufall(5);
+  for (const liste of Object.values(L.THEMEN)) for (const key of liste) for (let i = 0; i < 10; i++) {
+    const a = L.umgekehrt(key, liste, 3, rnd);
+    const rechne = (t) => { const [b, h] = t.split(/(?=[⁰¹²³⁴⁵⁶⁷⁸⁹])|\s·\s/); return t.includes('·') ? b * h : b ** [...t.slice(String(b).length)].map((z) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(z)).join(''); };
+    assert.equal(a.optionen.length, 3, key);
+    assert.equal(a.optionen.filter((o) => L.zahl(rechne(o.text)) === a.kopf).length, 1, key + ' ' + a.optionen.map((o) => o.text));
+  }
+});
+
+test('Endgegner fragt die wackligste Aufgabe und nicht zweimal dieselbe', () => {
+  const t = new L.Trainer(null, { rnd: zufall(6) });
+  for (const k of L.THEMEN.einmaleins) t.antwort(k, true);
+  t.antwort('m:7:8', false);
+  const erste = t.schwerste('einmaleins');
+  assert.equal(erste, 'm:7:8');
+  assert.notEqual(t.schwerste('einmaleins', [erste]), erste);
+});

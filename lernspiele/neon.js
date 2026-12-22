@@ -48,26 +48,42 @@
     leucht(c, farbe, zug(c, [[0, 22], [-9, 6], [-30, -12], [-9, -8], [0, -20], [9, -8], [30, -12], [9, 6]]), '#14072e', 3);
     leucht(c, farbe, () => c.arc(0, -1, 5, 0, 7), farbe, 2);
   });
-  const neutral = (art) => bild('neutral' + art, 110, 110, (c) => {
-    if (art === 'zickzack') {
-      leucht(c, CYAN, () => c.ellipse(0, 2, 25, 10, 0, 0, 7), '#0c1c36');
-      leucht(c, CYAN, () => c.ellipse(0, -5, 11, 10, 0, Math.PI, 0), '#123a55', 2);
-      return;
+  // Comic-Asteroiden: warmes Braun, dicke Kontur, Krater. Klar anders als die Schiffe.
+  const neutral = (art) => bild('neutral' + art, 90, 90, (c) => {
+    const r = art === 'brocken' ? 33 : art === 'stein' ? 23 : 20;
+    const [fuell, krater] = art === 'zickzack' ? ['#8d8798', '#69647a'] : ['#a9754f', '#85573a'];
+    const punkte = Array.from({ length: 8 }, (_, i) => { const w = i / 8 * 6.283, q = r * [1.05, 0.82, 1, 0.86, 1.1, 0.84, 0.98, 0.88][i]; return [Math.cos(w) * q, Math.sin(w) * q]; });
+    c.beginPath(); zug(c, punkte)();
+    c.fillStyle = fuell; c.fill(); c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = '#120a1f'; c.stroke();
+    for (const [x, y, k] of [[-0.3, -0.2, 0.26], [0.4, 0.25, 0.2], [0.3, -0.45, 0.11]]) {
+      c.beginPath(); c.arc(x * r, y * r, k * r, 0, 7); c.fillStyle = krater; c.fill(); c.lineWidth = 2; c.stroke();
     }
-    const r = art === 'brocken' ? 32 : 21;
-    const punkte = Array.from({ length: 9 }, (_, i) => { const w = i / 9 * 6.283, q = r * [1.05, 0.78, 0.98, 0.85, 1.1, 0.8, 1, 0.9, 0.82][i]; return [Math.cos(w) * q, Math.sin(w) * q]; });
-    leucht(c, art === 'brocken' ? ORANGE : LILA, zug(c, punkte), '#160b30');
-    leucht(c, art === 'brocken' ? ORANGE : LILA, () => c.arc(r * 0.25, -r * 0.1, r * 0.22, 0, 7), null, 1.2);
   });
   const geschoss = () => bild('geschoss', 30, 50, (c) => leucht(c, GELB, () => c.roundRect(-2.5, -11, 5, 22, 3), '#fffbd0', 2));
 
-  const STERNE = Array.from({ length: 70 }, (_, i) => ({ x: (i * 0.6180339) % 1, y: (i * 0.7548776) % 1, r: 0.5 + (i % 4) * 0.45, f: [CYAN, '#ffffff', PINK][i % 3] }));
+  // Drei Sternenebenen: fern und langsam bis nah und schnell (als kurze Striche)
+  const EBENEN = [[60, 0.8, 14, 0.35], [34, 1.4, 48, 0.6], [14, 2, 150, 0.85]].map(([n, r, v, a], e) => ({
+    r, v, a, e,
+    sterne: Array.from({ length: n }, (_, i) => ({ x: ((i + 1) * 0.6180339 + e * 0.31) % 1, y: ((i + 1) * 0.7548776 + e * 0.17) % 1, f: ['#cfe9ff', '#ffffff', '#e9d2ff'][i % 3] })),
+  }));
 
-  function himmel(c, B, H, t) {
-    const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#05010f'); g.addColorStop(0.65, '#140633'); g.addColorStop(1, '#2a0845');
-    c.fillStyle = g; c.fillRect(0, 0, B, H);
-    for (const s of STERNE) { c.globalAlpha = 0.3 + s.r * 0.3; oval(c, s.f, s.x * B, (s.y * H + t * 45 * s.r) % H, s.r); }
+  function himmel(c, B, H, t, seite = 0) {
+    c.fillStyle = '#080419'; c.fillRect(0, 0, B, H);
+    // Nebelwolken, die sehr langsam wandern
+    for (const [x, y, r, farbe, a] of [[0.15, 0.22, 0.95, '42,168,255', 0.34], [0.92, 0.66, 1.05, '180,61,255', 0.36], [0.35, 0.95, 0.7, '255,80,160', 0.16]]) {
+      const px = B * x - seite * 0.03, py = H * y + Math.sin(t * 0.08 + x * 9) * H * 0.05;
+      const n = c.createRadialGradient(px, py, 0, px, py, B * r);
+      n.addColorStop(0, `rgba(${farbe},${a})`); n.addColorStop(1, `rgba(${farbe},0)`);
+      c.fillStyle = n; c.fillRect(0, 0, B, H);
+    }
+    for (const { r, v, a, e, sterne } of EBENEN) {
+      c.globalAlpha = a;
+      for (const s of sterne) {
+        const x = (((s.x * B - seite * (e + 1) * 0.04) % B) + B) % B, y = (s.y * H + t * v) % H;
+        if (e === 2) kasten(c, s.f, x - 1, y - 9, 2, 14, 1); else oval(c, s.f, x, y, r);
+      }
+    }
+    c.globalAlpha = 1;
   }
 
   function jaeger(c, g, t) {
@@ -113,10 +129,11 @@
 
   Jagd.prototype.male = function (c, dt) {
     const { B, H } = this.api.groesse(), ruhig = ruhigeAnsicht();
-    himmel(c, B, H, ruhig ? 0 : this.t);
+    himmel(c, B, H, ruhig ? 0 : this.t, ruhig ? 0 : this.x || 0);
     for (const s of this.schuesse) setze(c, geschoss(), s.x, s.y);
-    for (const d of this.drohnen) setze(c, neutral(d.art), d.x, d.y, d.art === 'zickzack' ? 0 : d.t * (d.art === 'brocken' ? 0.6 : 1.6));
+    for (const d of this.drohnen) setze(c, neutral(d.art), d.x, d.y, d.t * (d.art === 'brocken' ? 0.6 : 1.6));
     for (const g of this.schiffe) jaeger(c, g, this.t);
+    this.maleBoss?.(c);
 
     c.globalCompositeOperation = 'lighter';
     funkenZug(c, this.funken, dt);

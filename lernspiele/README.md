@@ -24,6 +24,9 @@ Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtig
 Nach dem Vorbild von Icy Tower: Anlauf gibt Sprunghöhe, Wände werfen zurück, das Wasser steigt immer schneller. Beim Klettern springt der Pinguin selbst.
 Alle 5 Platten eine Aufgabe: Frage direkt über drei Antwortplatten. Richtig = Katapult, falsch = Platte bricht. Rettungsringe (max. 3) katapultieren nach einem Absturz wieder hoch; Sterne und Federschuhe zum Einsammeln.
 
+## Endgegner (`boss.js`)
+Vor jeder 5. Aufgabe der Jagd: 3 s Ruhe, dann Krake (Aufgabe → Ergebnis) oder Meteor-Koloss (Ergebnis → Rechnung) im Wechsel. Gefragt werden die wackligsten Aufgaben. 3 richtige Treffer: Pokal (bleibt beim Spieler), Schilde voll.
+
 ## Wiederholung
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.
 - Fehler: kommt nach 3 Aufgaben wieder, danach nochmal.
