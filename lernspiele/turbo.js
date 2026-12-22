@@ -40,7 +40,7 @@
       const boden = { art: 'boden', y: this.oben + (STUFEN + 1) * ABSTAND, x: 0.5, w: 1, nr: 1 };
       const antworten = a.optionen.map((o, i) => ({ ...o, art: 'antwort', y: boden.y + ANTWORT_HOCH, x: (i + 0.5) / 3, w: 0.29, nr: 1 }));
       this.platten.push(boden, ...antworten);
-      this.aufgabe = { boden, y: boden.y + ANTWORT_HOCH, zeit: 0, offen: true, tafel: this.api.tafel() };
+      this.aufgabe = { boden, y: boden.y + ANTWORT_HOCH, zeit: 0, offen: true, tafel: this.api.tafel(), loesung: a.erklaerung };
       this.oben = boden.y + ANTWORT_HOCH;
     }
 
@@ -98,6 +98,7 @@
           this.richtigeInFolge = (this.richtigeInFolge || 0) + 1;
           if (this.richtigeInFolge % 3 === 0 && this.ringe < 3) { this.ringe++; this.meldung('Rettungsring!'); }
         } else this.api.punkte(30);
+        if (!auf.offen) this.meldung(auf.loesung, '#eefafa');
         this.platten.filter((q) => q.art === 'antwort' && q !== p).forEach(bruch);
         this.platten = this.platten.filter((q) => q.art !== 'antwort');
         this.platten.push({ art: 'start', y: p.y, x: 0.5, w: 1, nr: 1 });
@@ -110,9 +111,9 @@
       } else {
         bruch(p);
         this.platten = this.platten.filter((q) => q !== p);
-        this.platten.forEach((q) => { if (q.art === 'antwort' && q.ok) q.an = true; });
         this.waehlt = false; this.richtigeInFolge = 0; this.vy = -100;
-        if (auf.offen) { auf.offen = false; this.api.antwort(false, auf.zeit); auf.tafel = this.api.tafel(); }
+        // Lösung noch nicht zeigen: die Frage bleibt stehen, bis man selbst richtig gesprungen ist
+        if (auf.offen) { auf.offen = false; this.api.antwort(false, auf.zeit); }
       }
     }
 
@@ -233,7 +234,7 @@
       const a = this.aufgabe;
       if (a) {
         const y = this.bildY(a.y) - 24 - SCHILD / 2;
-        if (y > -SCHILD / 2) schild(c, B / 2, y, B - 20, { ...a.tafel, hinweis: a.offen ? 'Platte antippen' : 'Nimm die gelbe Platte' }, null);
+        if (y > -SCHILD / 2) schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Platte antippen' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
       }
       if (this.t < 5) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
       // Anzeige oben links

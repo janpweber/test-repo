@@ -11,7 +11,7 @@ Weltraum-Shooter und Eisturm (Icy-Tower-Stil). Themen: Potenzen, Quadratzahlen, 
 Jeder Spieler hat eigenen Fortschritt, eigenes Thema und Tempo.
 
 ## Weltraum-Shooter
-- 2D: Handy wischen (Schiff folgt der Fingerbewegung), PC Maus oder Pfeiltasten/WASD. Feuer nur bei gedrücktem Finger, Maustaste oder Leertaste.
+- 2D: Handy wischen fliegt, Feuerknopf unten rechts schießt (beides gleichzeitig). PC: Maus oder Pfeiltasten/WASD, Maustaste oder Leertaste feuert.
 - Zwischen den Aufgaben: neutrale Gegner ohne Aufgabe.
 - Antwort-Aliens brauchen 3 Treffer und tun nichts. Richtig: Power-up (Doppel-, Dreifachschuss, Schild). Falsch: Power-down.
 

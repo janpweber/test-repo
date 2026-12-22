@@ -152,7 +152,7 @@
 
   class Weltraum {
     static anleitung(touch) {
-      return touch ? 'Finger drauf: fliegen und feuern. Schieß nur die richtige Antwort ab!' : 'Maus oder Pfeiltasten fliegen, Klick oder Leertaste halten feuert. Nur die richtige Antwort abschießen!';
+      return touch ? 'Wischen fliegt, der Knopf unten rechts feuert. Schieß nur die richtige Antwort ab!' : 'Maus oder Pfeiltasten fliegen, Klick oder Leertaste halten feuert. Nur die richtige Antwort abschießen!';
     }
     constructor(api) {
       this.api = api; this.x = null; this.y = null; this.ziel = null; this.griff = null; this.halten = false;
@@ -178,16 +178,36 @@
       const { B } = this.api.groesse(), n = this.wartend.length, feld = Math.min(B, 600);
       return { x: (B - feld) / 2 + feld * (i + 0.5) / n + (ruhigeAnsicht() ? 0 : Math.sin(this.t * 1.3 + i) * 8), b: Math.min(132, feld / n - 22) };
     }
-    // Finger: das Schiff macht die Wischbewegung mit (der Finger verdeckt es nicht). Maus: das Schiff fliegt zum Zeiger.
-    zeiger(art, x, y, typ) {
-      if (art === 'runter') this.halten = true;
-      else if (art !== 'zieh') this.halten = false;
-      if (typ === 'mouse') { this.ziel = { x, y }; return; }
-      if (art === 'runter') this.griff = { x, y };
-      else if (art === 'zieh' && this.griff) {
+    // Handy: irgendwo wischen fliegt (das Schiff macht die Bewegung mit), nur der Feuerknopf schießt.
+    // So kann man ausweichen, ohne aus Versehen eine falsche Rechnung zu treffen. Beides geht gleichzeitig.
+    knopf() { const { B, H } = this.api.groesse(); return { x: B - 58, y: H - 62, r: 42 }; }
+    zeiger(art, x, y, typ, id) {
+      if (typ === 'mouse') { // PC: Schiff folgt der Maus, gedrückte Taste feuert
+        if (art === 'runter') this.halten = true; else if (art !== 'zieh') this.halten = false;
+        this.ziel = { x, y };
+        return;
+      }
+      if (art === 'runter') {
+        const k = this.knopf();
+        if (Math.hypot(x - k.x, y - k.y) < k.r + 22) { this.feuerFinger = id; this.halten = true; }
+        else this.griff = { x, y, id };
+      } else if (art === 'zieh') {
+        if (this.griff?.id !== id) return;
         this.x += (x - this.griff.x) * 1.35; this.y += (y - this.griff.y) * 1.35;
-        this.griff = { x, y }; this.ziel = null;
-      } else if (art !== 'zieh') this.griff = null;
+        this.griff = { x, y, id }; this.ziel = null;
+      } else {
+        if (this.feuerFinger === id) { this.feuerFinger = null; this.halten = false; }
+        if (this.griff?.id === id) this.griff = null;
+      }
+    }
+    maleKnopf(c) {
+      if (!this.api.touch) return;
+      const k = this.knopf();
+      c.globalAlpha = this.halten ? 0.95 : 0.7;
+      oval(c, '#ff7a62', k.x, k.y, k.r);
+      c.strokeStyle = '#eefafa'; c.lineWidth = 3; c.beginPath(); c.arc(k.x, k.y, k.r - 7, 0, 7); c.stroke();
+      schrift(c, 'Feuer', k.x, k.y, k.r * 1.5, 18, '#2b0a04');
+      c.globalAlpha = 1;
     }
     taste() {}
     meldung(text, farbe = '#ffe08a') { this.texte.push({ text, farbe, t: 1.4, x: this.x, y: this.y - 60 }); }
@@ -259,7 +279,7 @@
         for (const g of this.gegner) {
           if (g.weg) continue;
           const { x, b } = this.bahn(g.i), blass = this.phase === 'jubel' || (this.phase === 'zeigen' && !g.ok);
-          alien(c, x, this.gy + (g.blitz > 0 ? -4 : 0), b, g.i + this.nr, this.t, g.text, blass, g.ok && this.phase === 'zeigen');
+          alien(c, x, this.gy + (g.blitz > 0 ? -4 : 0), b, g.i + this.nr, this.t, g.text, blass, false);
           if (g.hp < TREFFER && !blass) for (let k = 0; k < TREFFER; k++) kasten(c, k < g.hp ? '#ffe08a' : '#ffffff30', x - 23 + k * 16, this.gy + 58, 13, 5, 2);
         }
         schild(c, B / 2, this.gy - 66 - SCHILD / 2, B - 20, this.api.tafel(), null);
@@ -334,6 +354,7 @@
         for (let i = 0; i < this.schutz; i++) { c.strokeStyle = i ? '#a8ecf088' : '#a8ecf0'; c.lineWidth = 3; c.beginPath(); c.arc(this.x, this.y - 6, 46 + i * 8, 0, 7); c.stroke(); }
       }
       this.maleTexte(c);
+      this.maleKnopf(c);
     }
   }
 
@@ -353,14 +374,14 @@
     c.font = `800 19px ${SCHRIFT}`;
     const w = c.measureText(g.text).width + 18;
     kasten(c, '#041a20', -w / 2 - 2, 23, w + 4, 30, 9);
-    kasten(c, g.zeigen ? '#ffe08a' : '#eefafa', -w / 2, 25, w, 26, 7);
+    kasten(c, '#eefafa', -w / 2, 25, w, 26, 7);
     schrift(c, g.text, 0, 38, w - 8, 19, '#041a20');
     c.restore();
   }
 
   class Jagd extends Weltraum {
     static anleitung(touch) {
-      return `${touch ? 'Finger drauf: fliegen und feuern.' : 'Klick oder Leertaste halten feuert.'} Nur richtige Rechnungen abschießen!`;
+      return `${touch ? 'Wischen fliegt, Knopf feuert.' : 'Klick oder Leertaste halten feuert.'} Nur richtige Rechnungen abschießen!`;
     }
     constructor(api) {
       super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0;
@@ -391,7 +412,9 @@
       // Je Aufgabe genau eine richtige Gleichung, davor 1 bis 4 falsche.
       const alle = a.optionen.filter((o) => !o.ok);
       const falsche = Array.from({ length: 1 + Math.floor(Math.random() * 4) }, (_, i) => alle[i % alle.length]).sort(() => Math.random() - 0.5);
-      this.folge = [...falsche, a.optionen.find((o) => o.ok)].map((o) => ({ ok: o.ok, text: a.frage.replace('?', o.text) }));
+      this.folge = [...falsche, a.optionen.find((o) => o.ok)].sort(() => Math.random() - 0.5)
+        .map((o) => ({ ok: o.ok, text: a.frage.replace('?', o.text) }));
+      this.frage = a.frage; this.loesung = a.erklaerung;
       this.takt = this.runde++ ? 0.3 : 1.5;
       this.zeit = 0; this.phase = 'jagen';
     }
@@ -448,11 +471,18 @@
           if (!g.offen) { this.api.punkte(10); continue; }
           if (g.ok) {
             if (this.urteil(true)) this.laden(0.34);
-            else this.api.punkte(30); // nach einem Fehler nachgeholt
+            else { // nach einem Fehler selbst gefunden: jetzt darf die Lösung erscheinen
+              this.api.punkte(30);
+              this.info = { frage: this.loesung, hinweis: 'Jetzt hast du sie!' }; this.infoZeit = 2;
+            }
             this.abschliessen(0.5);
           } else {
             this.laden(-0.25); this.meldung('Balken sinkt', '#ff7a62');
-            this.urteil(false, 'Die war falsch!');
+            if (this.urteil(false, 'Die war falsch!')) {
+              // Lösung noch nicht zeigen, sonst muss man nicht mehr rechnen
+              this.info = { frage: this.frage, hinweis: 'Die war falsch. Rechne nochmal!', falsch: true };
+              this.infoZeit = 2.5;
+            }
             this.phase = 'nachholen'; // die richtige kommt noch
           }
         }
@@ -466,8 +496,10 @@
       if (this.phase === 'nachholen') {
         if (this.folge.length && (this.takt -= dt) <= 0) { this.takt = 1.1; this.starten(this.folge.shift()); }
         const r = this.schiffe.find((g) => g.ok && g.offen);
-        if (r) r.zeigen = true;
-        if (r && !r.weg && r.y > H + 20) { this.abschliessen(0.5); this.bestrafen(); }
+        if (r && !r.weg && r.y > H + 20) {
+          this.info = { frage: this.loesung, hinweis: 'Entwischt!', falsch: true }; this.infoZeit = 2.5;
+          this.abschliessen(0.5); this.bestrafen();
+        }
       }
       this.schiffe = this.schiffe.filter((g) => !g.weg && g.y < H + 60);
       this.schuesse = this.schuesse.filter((s) => !s.weg && s.y > -30);
@@ -629,7 +661,7 @@
       } else {
         // Platte bricht, der Boden darunter auch: eine Stufe tiefer. Die richtige bleibt zum Anschauen hängen.
         this.platten.filter((q) => !q.ok).forEach((q) => faellt(q, oben));
-        this.platten = this.platten.filter((q) => q.ok).map((q) => ({ ...q, an: true, hoehe: oben }));
+        this.platten = this.platten.filter((q) => q.ok).map((q) => ({ ...q, hoehe: oben }));
         if (this.stufe > 0) { faellt({ x: 0.5, ganz: true }, this.stufe * STUFE); this.stufe--; this.wuchs = 1; }
         this.rest = 4.2;
       }

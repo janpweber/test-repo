@@ -226,7 +226,7 @@
         tafel(a.frage.replace('?', a.loesung), 'Richtig!', false);
       } else {
         lauf.serie = 0; lauf.fehler.add(a.key);
-        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : lauf.name === 'jagd' ? grund : lauf.name === 'turbo' ? '' : `${grund} Merk dir die gelbe Platte.`.trim(), true);
+        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : lauf.name === 'jagd' ? grund : lauf.name === 'turbo' ? '' : `${grund} Spring auf die richtige Platte.`.trim(), true);
       }
       kopfzeile();
     },
@@ -248,7 +248,7 @@
 
   function pausiere(an) {
     if (!lauf) return;
-    lauf.pause = an; $('pause').hidden = !an; tasten.clear(); lauf.spiel.halten = false;
+    lauf.pause = an; $('pause').hidden = !an; tasten.clear(); Object.assign(lauf.spiel, { halten: false, griff: null, feuerFinger: null });
     (an ? $('weiter') : $('feld')).focus({ preventScroll: true });
   }
 
@@ -315,7 +315,7 @@
     if (!lauf || lauf.pause) return;
     const r = $('feld').getBoundingClientRect();
     if (art === 'runter') { try { $('feld').setPointerCapture(e.pointerId); } catch { /* egal */ } }
-    lauf.spiel.zeiger(art, (e.clientX - r.left) / massstab, (e.clientY - r.top) / massstab, e.pointerType);
+    lauf.spiel.zeiger(art, (e.clientX - r.left) / massstab, (e.clientY - r.top) / massstab, e.pointerType, e.pointerId);
   };
   $('feld').addEventListener('pointerdown', zeiger('runter'));
   $('feld').addEventListener('pointermove', zeiger('zieh'));
