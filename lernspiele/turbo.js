@@ -8,7 +8,9 @@
   const TEMPO_LAUF = 440;   // Höchstgeschwindigkeit
   const ABSTAND = 95;       // Höhe zwischen zwei Kletterplatten
   const STUFEN = 12;        // Kletterplatten vor jeder Aufgabe
-  const ANTWORT_HOCH = 118; // Antwortplatten über dem Aufgabenboden
+  const ANTWORT_HOCH = 215; // die Frage hängt zwischen Aufgabenboden und Antwortplatten
+  const BODENSPRUNG = 1020; // vom Aufgabenboden springt man höher, bis auf die Antworten
+  const SPAETER = 1.2;      // Sekunden: erst die Frage, dann die Antworten // Antwortplatten über dem Aufgabenboden
   const SCROLL = { ruhig: 36, normal: 52, flott: 70 }; // Anfangstempo, wird alle 20 s schneller
 
   class Turbo {
@@ -77,7 +79,7 @@
     }
 
     absprung() {
-      this.vy = (730 + Math.abs(this.vx) * 0.95) * (this.feder > 0 ? 1.18 : 1);
+      this.vy = this.auf?.art === 'boden' ? BODENSPRUNG : (730 + Math.abs(this.vx) * 0.95) * (this.feder > 0 ? 1.18 : 1);
       // Nur ein Sprung vom Aufgabenboden kann auf einer Antwort landen
       this.waehlt = this.auf?.art === 'boden';
       this.auf = null; this.wunsch = 0; this.kante = 0; this.los = true;
@@ -187,6 +189,7 @@
 
       const a = this.aufgabe;
       const beiAufgabe = a && this.y > a.boden.y - 60;
+      if (a && this.frageZeigen()) a.seit = (a.seit || 0) + dt;
       if (beiAufgabe && a.offen) a.zeit += dt;
       // Der Turm scrollt von selbst, immer schneller. Wer unten aus dem Bild fällt, stürzt ab.
       if (this.los) this.kamera += (SCROLL[this.api.tempo()] + Math.min(6, Math.floor(this.t / 20)) * 8) * (beiAufgabe ? 0.5 : 1) * dt;
@@ -219,38 +222,47 @@
       }
     }
 
+    frageZeigen() {
+      const a = this.aufgabe, { H } = this.api.groesse();
+      return !!a && this.bildY(a.y) > -H * 0.8 && (this.t >= 2.5 || this.los || !!this.angefasst);
+    }
+
+    // Frage und (kurz danach) darüber die Antwortplatten. Ist beides noch über dem Bild, klebt es oben.
+    maleAufgabe(c) {
+      const a = this.aufgabe;
+      if (!a || !this.frageZeigen()) return;
+      const { B } = this.api.groesse(), f = this.feld(), oben = 58;
+      const y = Math.max(this.bildY(a.y), oben), mitte = y + 92, w = Math.min(B - 20, 440), x = B / 2;
+      const falsch = !a.offen;
+      kasten(c, '#041a2066', x - w / 2, mitte - 31, w, 70, 14);
+      kasten(c, falsch ? '#ff7a62' : '#eefafa', x - w / 2, mitte - 35, w, 70, 14);
+      schrift(c, a.tafel.frage, x, mitte - 9, w - 24, 32, '#041a20');
+      schrift(c, falsch ? 'Falsch. Rechne nochmal!' : 'Spring auf die Lösung', x, mitte + 20, w - 24, 14, '#041a20');
+      const auf = klemme(((a.seit || 0) - SPAETER) / 0.25, 0, 1);
+      if (!auf && this.auf !== a.boden) return;
+      c.globalAlpha = this.auf === a.boden ? 1 : auf;
+      if (y > this.bildY(a.y)) kasten(c, '#041a20d0', f.x0 - 4, y - 12, f.b + 8, 58, 14);
+      for (const p of this.platten) if (p.art === 'antwort') platte(c, f.x0 + p.x * f.b, y, p.w * f.b, p.text);
+      c.globalAlpha = 1;
+    }
+
     male(c, dt) {
       const { B, H } = this.api.groesse(), f = this.feld();
       const px = (x) => f.x0 + x * f.b;
       eishoehle(c, B, H, this.kamera);
       turm(c, f.x0, f.b, H, this.kamera);
-      // Solange die Antworten noch oben angeheftet sind, werden die echten Platten dahinter nicht gezeichnet
-      const vorschau = 46 + SCHILD + 24, angeheftet = this.aufgabe && this.bildY(this.aufgabe.y) < vorschau;
       for (const p of this.platten) {
         const y = this.bildY(p.y);
-        if (y < -60 || y > H + 20 || (angeheftet && p.art === 'antwort')) continue;
+        if (y < -60 || y > H + 20 || p.art === 'antwort') continue;
         platte(c, px(p.x), y, p.w * f.b, p.text, p.an);
         if (p.ding) this.ding(c, px(p.x), y - 26, p.ding);
       }
       for (const p of this.truemmer) { c.globalAlpha = Math.min(1, p.t); platte(c, px(p.x), this.bildY(p.y), p.w * f.b, p.text); }
       c.globalAlpha = 1;
+      this.maleAufgabe(c);
       if (this.phase === 'klettern') pinguin(c, px(this.x), this.bildY(this.y), this.blick, this.t, !this.auf ? 'luft' : Math.abs(this.vx) > 30 ? 'lauf' : '');
       funkenZug(c, this.funken, dt);
       // Frage direkt über den Antwortplatten
-      // Ist die Frage noch über dem Bild, klebt sie oben: so kann man beim Klettern schon rechnen
-      const a = this.aufgabe;
-      if (a) {
-        const y = Math.max(this.bildY(a.y) - 24 - SCHILD / 2, 46 + SCHILD / 2);
-        // Frage erst zeigen, wenn die Antworten bald ins Bild kommen; davor wird nur geklettert
-        if (this.bildY(a.y) > -H * 0.8 && (this.t >= 2.5 || this.los || this.angefasst)) {
-          schild(c, B / 2, y, B - 20, a.offen ? { ...a.tafel, hinweis: 'Spring auf die Lösung' } : { frage: a.tafel.frage, hinweis: 'Falsch. Rechne nochmal!', falsch: true }, null);
-          // Sind die Antwortplatten noch über dem Bild, hängt eine Vorschau an derselben Stelle unter der Frage
-          if (angeheftet) {
-            kasten(c, '#041a20d0', f.x0 - 4, vorschau - 12, f.b + 8, 58, 14);
-            for (const p of this.platten) if (p.art === 'antwort') platte(c, px(p.x), vorschau, p.w * f.b, p.text);
-          }
-        }
-      }
       if (this.t < 2.5 && !this.los && !this.angefasst) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Renn los!', hinweis: Turbo.anleitung(this.api.touch) }, null);
       if (this.api.touch) this.maleBedienung(c);
       // Anzeige oben links
