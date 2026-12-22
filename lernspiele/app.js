@@ -2,8 +2,8 @@
 {
   const $ = (id) => document.getElementById(id);
   const RUNDE = 15;
-  const LANGSAM = { weltraum: 9, turm: 8 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
-  const NAMEN = { weltraum: 'Weltraum-Shooter', turm: 'Eisturm' };
+  const LANGSAM = { weltraum: 9, jagd: 10, turm: 8 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
+  const NAMEN = { weltraum: 'Weltraum-Shooter', jagd: 'Weltraum-Jagd', turm: 'Eisturm' };
   const touch = matchMedia('(pointer: coarse)').matches;
 
   // ---------- Speichern ----------
@@ -128,7 +128,7 @@
     $('sitzt-titel').textContent = wer ? `Was bei ${spieler[wer].name} schon sitzt` : 'Was schon sitzt';
     for (const b of $('themen').children) b.setAttribute('aria-pressed', b.dataset.thema === einst.thema);
     for (const b of $('tempi').children) b.setAttribute('aria-pressed', b.dataset.tempo === einst.tempo);
-    for (const name of ['weltraum', 'turm']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
+    for (const name of ['weltraum', 'jagd', 'turm']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
     if (einst.thema === 'einmaleins') {
       const z = [2, 3, 4, 5, 6, 7, 8, 9, 10];
       $('karte').className = 'felder gitter';
@@ -212,6 +212,7 @@
     groesse: () => groesse,
     tempo: () => einst.tempo,
     tafel: () => lauf?.tafel,
+    touch,
     ton,
     punkte(n) { lauf.punkte += n; kopfzeile(); },
     antwort(ok, sekunden, grund = '') {
@@ -224,7 +225,7 @@
         tafel(a.frage.replace('?', a.loesung), 'Richtig!', false);
       } else {
         lauf.serie = 0; lauf.fehler.add(a.key);
-        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : `${grund} Merk dir die gelbe Platte.`.trim(), true);
+        tafel(a.erklaerung, lauf.name === 'weltraum' ? `${grund} Jetzt das richtige Alien abschießen.`.trim() : lauf.name === 'jagd' ? grund : `${grund} Merk dir die gelbe Platte.`.trim(), true);
       }
       kopfzeile();
     },
@@ -280,6 +281,7 @@
   const heim = () => { lauf = null; zeige('start'); zeichneStart(); };
   $('los-weltraum').onclick = () => starte('weltraum');
   $('los-turm').onclick = () => starte('turm');
+  $('los-jagd').onclick = () => starte('jagd');
   $('ende').onclick = heim;
   $('heim').onclick = heim;
   $('halt').onclick = () => pausiere(true);

@@ -208,54 +208,18 @@
     }
     schritt(dt, tasten) {
       const { B, H } = this.api.groesse();
-      this.t += dt; this.sperre -= dt; this.unverwundbar -= dt; this.lahm -= dt;
-      if (this.x === null) { this.x = B / 2; this.y = H - 90; }
-      const achse = (plus, minus) => (plus.some((k) => tasten.has(k)) ? 1 : 0) - (minus.some((k) => tasten.has(k)) ? 1 : 0);
-      const rx = achse(['ArrowRight', 'KeyD'], ['ArrowLeft', 'KeyA']), ry = achse(['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW']);
-      const vorher = this.x;
-      if (rx || ry) { this.ziel = null; this.x += rx * 480 * dt; this.y += ry * 480 * dt; }
-      else if (this.ziel) {
-        this.x += klemme(this.ziel.x - this.x, -900 * dt, 900 * dt);
-        this.y += klemme(this.ziel.y - this.y, -900 * dt, 900 * dt);
-      }
-      this.x = klemme(this.x, 30, B - 30); this.y = klemme(this.y, H * 0.3, H - 56);
-      this.kipp += (klemme((this.x - vorher) / dt / 1500, -0.35, 0.35) - this.kipp) * Math.min(1, dt * 10);
-
-      // Feuer nur, solange Finger, Maustaste oder Leertaste gedrückt sind: beim Lesen passiert nichts.
-      if (this.sperre <= 0 && (this.halten || tasten.has('Space'))) {
-        this.sperre = this.lahm > 0 ? 0.6 : 0.27;
-        const rohre = this.waffe === 1 ? [0] : this.waffe === 2 ? [-12, 12] : [-20, 0, 20];
-        // Auf Antwort-Aliens wirkt je Salve höchstens ein Treffer.
-        const salve = {};
-        for (const dx of rohre) this.schuesse.push({ x: this.x + dx, y: this.y - 40, vx: dx * (this.waffe === 3 ? 3 : 0), salve });
-      }
-      for (const s of this.schuesse) { s.y -= 760 * dt; s.x += s.vx * dt; }
+      this.steuern(dt, tasten);
 
       if (this.phase === 'welle') {
         this.rest -= dt;
         if (this.rest > 1 && (this.nachschub -= dt) <= 0) {
           this.nachschub = 0.75;
-          const w = Math.random(), art = w < 0.55 ? 'stein' : w < 0.85 ? 'zickzack' : 'brocken';
-          const x = 30 + Math.random() * (B - 60);
-          this.drohnen.push({ art, x, x0: x, y: -40, t: Math.random() * 6, hp: DROHNEN[art].hp });
+          this.drohneStarten();
         }
         if (this.rest <= 0 && !this.drohnen.some((d) => d.y < H * 0.5)) this.antworten();
       }
 
-      for (const d of this.drohnen) {
-        const typ = DROHNEN[d.art];
-        d.t += dt; d.y += typ.v * dt;
-        if (d.art === 'zickzack') d.x = klemme(d.x0 + Math.sin(d.t * 2.6) * 70, 24, B - 24);
-        for (const s of this.schuesse) {
-          if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 6) continue;
-          s.weg = true;
-          if (--d.hp <= 0) { funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); }
-        }
-        if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 17) {
-          d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer');
-        }
-      }
-      this.drohnen = this.drohnen.filter((d) => d.hp > 0 && d.y < H + 50);
+      this.drohnenZug(dt);
 
       if (this.phase === 'zielen') {
         this.zeit += dt;
@@ -284,13 +248,12 @@
         }
       } else if (this.phase === 'jubel' && (this.rest -= dt) <= 0) { this.phase = 'fertig'; this.api.fertig(); }
       this.schuesse = this.schuesse.filter((s) => !s.weg && s.y > -30);
-      for (const m of this.texte) { m.t -= dt; m.y -= 30 * dt; }
-      this.texte = this.texte.filter((m) => m.t > 0);
+      this.texteZug(dt);
     }
     male(c, dt) {
       const { B, H } = this.api.groesse();
       weltraum(c, B, H, ruhigeAnsicht() ? 0 : this.t);
-      for (const s of this.schuesse) { kasten(c, '#ff7a62', s.x - 3, s.y - 12, 6, 24, 3); kasten(c, '#ffe08a', s.x - 1.5, s.y - 10, 3, 14, 1.5); }
+      this.maleSchuesse(c);
       for (const d of this.drohnen) drohne(c, d);
       if (this.phase !== 'welle' && this.phase !== 'fertig') {
         for (const g of this.gegner) {
@@ -301,6 +264,65 @@
         }
         schild(c, B / 2, this.gy - 66 - SCHILD / 2, B - 20, this.api.tafel(), null);
       } else if (this.runde === 1) schild(c, B / 2, H * 0.22, B - 20, { frage: 'Los!', hinweis: this.api.tafel()?.hinweis }, null);
+      this.vordergrund(c, dt);
+    }
+    steuern(dt, tasten) {
+      const { B, H } = this.api.groesse();
+      this.t += dt; this.sperre -= dt; this.unverwundbar -= dt; this.lahm -= dt;
+      if (this.x === null) { this.x = B / 2; this.y = H - 90; }
+      const achse = (plus, minus) => (plus.some((k) => tasten.has(k)) ? 1 : 0) - (minus.some((k) => tasten.has(k)) ? 1 : 0);
+      const rx = achse(['ArrowRight', 'KeyD'], ['ArrowLeft', 'KeyA']), ry = achse(['ArrowDown', 'KeyS'], ['ArrowUp', 'KeyW']);
+      const vorher = this.x;
+      if (rx || ry) { this.ziel = null; this.x += rx * 480 * dt; this.y += ry * 480 * dt; }
+      else if (this.ziel) {
+        this.x += klemme(this.ziel.x - this.x, -900 * dt, 900 * dt);
+        this.y += klemme(this.ziel.y - this.y, -900 * dt, 900 * dt);
+      }
+      this.x = klemme(this.x, 30, B - 30); this.y = klemme(this.y, H * 0.3, H - 56);
+      this.kipp += (klemme((this.x - vorher) / dt / 1500, -0.35, 0.35) - this.kipp) * Math.min(1, dt * 10);
+
+      // Feuer nur, solange Finger, Maustaste oder Leertaste gedrückt sind: beim Lesen passiert nichts.
+      if (this.sperre <= 0 && (this.halten || tasten.has('Space'))) {
+        this.sperre = this.lahm > 0 ? 0.6 : 0.27;
+        const rohre = this.waffe === 1 ? [0] : this.waffe === 2 ? [-12, 12] : [-20, 0, 20];
+        // Auf Antwort-Aliens wirkt je Salve höchstens ein Treffer.
+        const salve = {};
+        for (const dx of rohre) this.schuesse.push({ x: this.x + dx, y: this.y - 40, vx: dx * (this.waffe === 3 ? 3 : 0), salve });
+      }
+      for (const s of this.schuesse) { s.y -= 760 * dt; s.x += s.vx * dt; }
+    }
+    drohneStarten() {
+      const { B } = this.api.groesse();
+      const w = Math.random(), art = w < 0.55 ? 'stein' : w < 0.85 ? 'zickzack' : 'brocken';
+      const x = 30 + Math.random() * (B - 60);
+      this.drohnen.push({ art, x, x0: x, y: -40, t: Math.random() * 6, hp: DROHNEN[art].hp });
+    }
+    drohnenZug(dt) {
+      const { B, H } = this.api.groesse();
+      for (const d of this.drohnen) {
+        const typ = DROHNEN[d.art];
+        d.t += dt; d.y += typ.v * dt;
+        if (d.art === 'zickzack') d.x = klemme(d.x0 + Math.sin(d.t * 2.6) * 70, 24, B - 24);
+        for (const s of this.schuesse) {
+          if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 6) continue;
+          s.weg = true;
+          if (--d.hp <= 0) { funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); }
+        }
+        if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 17) {
+          d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer');
+        }
+      }
+      this.drohnen = this.drohnen.filter((d) => d.hp > 0 && d.y < H + 50);
+    }
+    texteZug(dt) {
+      for (const m of this.texte) { m.t -= dt; m.y -= 30 * dt; }
+      this.texte = this.texte.filter((m) => m.t > 0);
+    }
+    maleSchuesse(c) {
+      for (const s of this.schuesse) { kasten(c, '#ff7a62', s.x - 3, s.y - 12, 6, 24, 3); kasten(c, '#ffe08a', s.x - 1.5, s.y - 10, 3, 14, 1.5); }
+    }
+    vordergrund(c, dt) {
+      const { B } = this.api.groesse();
       funkenZug(c, this.funken, dt);
       if (this.x !== null) {
         if (this.unverwundbar <= 0 || Math.floor(this.t * 10) % 2) schiff(c, this.x, this.y, this.t, this.kipp);
@@ -308,6 +330,121 @@
       }
       for (const m of this.texte) { c.globalAlpha = Math.min(1, m.t * 2); schrift(c, m.text, klemme(m.x, 90, B - 90), m.y, 220, 22, m.farbe); }
       c.globalAlpha = 1;
+    }
+  }
+
+  // ---------- Weltraum-Jagd (Testvariante) ----------
+  // Statt Antwort-Aliens fliegen kleine Raumschiffe mit fertigen Gleichungen: richtige abschießen, falsche ziehen lassen.
+  const FLUGZEIT = { ruhig: 14, normal: 11, flott: 8 }; // Sekunden von oben nach unten
+
+  function jaeger(c, g, t) {
+    c.save(); c.translate(g.x, g.y);
+    const [hell, dunkel] = ALIENS[g.farbe];
+    form(c, '#ffe08a', () => { c.moveTo(-4, -14); c.quadraticCurveTo(0, -26 - Math.sin(t * 30) * 3, 4, -14); });
+    form(c, dunkel, () => { c.moveTo(0, 20); c.lineTo(-27, -10); c.lineTo(-8, -7); c.lineTo(0, -17); c.lineTo(8, -7); c.lineTo(27, -10); });
+    form(c, hell, () => { c.moveTo(0, 20); c.lineTo(-11, -4); c.lineTo(0, -15); c.lineTo(11, -4); });
+    oval(c, '#041a20', 0, -1, 4, 6);
+    if (g.blitz > 0) oval(c, '#ffffffaa', 0, 0, 22);
+    // Gleichung als Fähnchen unter dem Schiff
+    c.font = `800 19px ${SCHRIFT}`;
+    const w = c.measureText(g.text).width + 18;
+    kasten(c, '#041a20', -w / 2 - 2, 23, w + 4, 30, 9);
+    kasten(c, g.zeigen ? '#ffe08a' : '#eefafa', -w / 2, 25, w, 26, 7);
+    schrift(c, g.text, 0, 38, w - 8, 19, '#041a20');
+    c.restore();
+  }
+
+  class Jagd extends Weltraum {
+    static anleitung(touch) {
+      return `${touch ? 'Finger drauf: fliegen und feuern.' : 'Klick oder Leertaste halten feuert.'} Nur richtige Rechnungen abschießen!`;
+    }
+    constructor(api) { super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0; }
+    optionen() { return 3; }
+    neu(a) {
+      // Je Aufgabe genau eine richtige Gleichung, davor 0 bis 2 falsche.
+      const falsche = a.optionen.filter((o) => !o.ok).sort(() => Math.random() - 0.5).slice(0, Math.floor(Math.random() * 3));
+      this.folge = [...falsche, a.optionen.find((o) => o.ok)].map((o) => ({ ok: o.ok, text: a.frage.replace('?', o.text) }));
+      this.takt = this.runde++ ? 0.6 : 2.5;
+      this.zeit = 0; this.phase = 'jagen';
+    }
+    starten({ ok, text }) {
+      const { B } = this.api.groesse(), feld = Math.min(B, 600);
+      // Spur mit dem meisten Abstand zu den Schiffen, die noch oben sind
+      const oben = this.schiffe.filter((g) => g.y < 200);
+      const spuren = [0.18, 0.5, 0.82].map((s) => (B - feld) / 2 + feld * s).sort(() => Math.random() - 0.5);
+      const frei = (x) => Math.min(999, ...oben.map((g) => Math.abs(g.x0 - x)));
+      const x = spuren.sort((a, b) => frei(b) - frei(a))[0];
+      this.schiffe.push({ ok, text, x, x0: x, y: -55, p: Math.random() * 6, farbe: Math.floor(Math.random() * 4), hp: 2, blitz: 0, weg: false, offen: true });
+    }
+    merke() { this.info = this.api.tafel(); this.infoZeit = this.info.falsch ? 3.5 : 1.3; }
+    urteil(ok, grund) {
+      if (this.phase !== 'jagen') return false;
+      this.api.antwort(ok, this.zeit, grund);
+      this.merke();
+      return true;
+    }
+    abschliessen(pause) {
+      this.phase = 'ende'; this.rest = pause; this.folge = [];
+      this.schiffe.forEach((g) => { g.offen = false; });
+    }
+    schritt(dt, tasten) {
+      const { B, H } = this.api.groesse();
+      this.steuern(dt, tasten);
+      if ((this.nachschub -= dt) <= 0) { this.nachschub = 2.4; this.drohneStarten(); }
+      this.drohnenZug(dt);
+      this.infoZeit -= dt;
+      if (this.phase === 'jagen' && this.folge.length && (this.takt -= dt) <= 0) { this.takt = 2.2; this.starten(this.folge.shift()); }
+
+      for (const g of this.schiffe) {
+        g.y += (H + 40) / FLUGZEIT[this.api.tempo()] * dt;
+        g.x = klemme(g.x0 + Math.sin(this.t * 1.4 + g.p) * 26, 50, B - 50);
+        g.blitz -= dt;
+        if (g.ok && g.offen) this.zeit += dt;
+        for (const s of this.schuesse) {
+          if (s.weg || g.weg || Math.abs(s.x - g.x) > 30 || s.y > g.y + 45 || s.y < g.y - 25) continue;
+          s.weg = true;
+          if (s.salve.getroffen) continue;
+          s.salve.getroffen = true; g.blitz = 0.1;
+          if (--g.hp > 0) continue;
+          g.weg = true;
+          funken(this.funken, g.x, g.y, ALIENS[g.farbe].concat('#eefafa'), g.ok ? 34 : 16);
+          if (!g.offen) { this.api.punkte(10); continue; }
+          if (g.ok) {
+            if (this.urteil(true)) this.belohnen();
+            else this.api.punkte(30); // nach einem Fehler nachgeholt
+            this.abschliessen(1.2);
+          } else {
+            this.bestrafen('Waffe schwächer');
+            this.urteil(false, 'Die war falsch!');
+            this.phase = 'nachholen'; // die richtige kommt noch
+          }
+        }
+        // Richtige Rechnung entwischt
+        if (g.ok && g.offen && !g.weg && g.y > H + 20) {
+          this.urteil(false, 'Entwischt!');
+          this.abschliessen(2.5);
+        }
+      }
+      if (this.phase === 'nachholen') {
+        if (this.folge.length && (this.takt -= dt) <= 0) { this.takt = 2.2; this.starten(this.folge.shift()); }
+        const r = this.schiffe.find((g) => g.ok && g.offen);
+        if (r) r.zeigen = true;
+        if (r && !r.weg && r.y > H + 20) this.abschliessen(0.5);
+      }
+      this.schiffe = this.schiffe.filter((g) => !g.weg && g.y < H + 60);
+      this.schuesse = this.schuesse.filter((s) => !s.weg && s.y > -30);
+      if (this.phase === 'ende' && (this.rest -= dt) <= 0) { this.phase = 'fertig'; this.api.fertig(); }
+      this.texteZug(dt);
+    }
+    male(c, dt) {
+      const { B, H } = this.api.groesse();
+      weltraum(c, B, H, ruhigeAnsicht() ? 0 : this.t);
+      this.maleSchuesse(c);
+      for (const d of this.drohnen) drohne(c, d);
+      for (const g of this.schiffe) jaeger(c, g, this.t);
+      if (this.infoZeit > 0) schild(c, B / 2, SCHILD / 2 + 10, B - 20, this.info, null);
+      else if (this.runde === 1 && this.t < 4) schild(c, B / 2, H * 0.3, B - 20, { frage: 'Los!', hinweis: Jagd.anleitung(this.api.touch) }, null);
+      this.vordergrund(c, dt);
     }
   }
 
@@ -498,6 +635,12 @@
       kasten(c, '#ffe08a', B / 2 - 3, H * 0.62, 6, 24, 3);
       schiff(c, B / 2, H - 38, 0.3);
     },
+    jagd(c, B, H) {
+      weltraum(c, B, H, 0);
+      [['3² = 9', 0.2, 0.22, 2], ['2³ = 6', 0.52, 0.4, 0], ['5² = 10', 0.82, 0.18, 1]].forEach(([text, x, y, farbe]) =>
+        jaeger(c, { text, x: B * x, y: H * y, farbe, blitz: 0 }, 0));
+      schiff(c, B / 2, H - 38, 0.3);
+    },
     turm(c, B, H) {
       eishoehle(c, B, H, 0);
       const b = Math.min(B - 28, 460), x0 = (B - b) / 2;
@@ -508,5 +651,5 @@
     },
   };
 
-  root.Spiele = { weltraum: Weltraum, turm: Turm, bilder };
+  root.Spiele = { weltraum: Weltraum, jagd: Jagd, turm: Turm, bilder };
 })(globalThis);

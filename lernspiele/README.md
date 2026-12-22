@@ -15,6 +15,9 @@ Jeder Spieler hat eigenen Fortschritt, eigenes Thema und Tempo.
 - Zwischen den Aufgaben: neutrale Gegner ohne Aufgabe.
 - Antwort-Aliens brauchen 3 Treffer und tun nichts. Richtig: Power-up (Doppel-, Dreifachschuss, Schild). Falsch: Power-down.
 
+## Weltraum-Jagd (Testvariante)
+Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtige abschießen, falsche ziehen lassen. Entwischt die richtige, zählt das als Fehler.
+
 ## Wiederholung
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.
 - Fehler: kommt nach 3 Aufgaben wieder, danach nochmal.
