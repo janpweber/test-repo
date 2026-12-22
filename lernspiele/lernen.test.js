@@ -1,0 +1,80 @@
+// Start: node --test lernspiele/lernen.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const L = require('./lernen.js');
+
+const zufall = (seed) => () => {
+  seed = (seed * 1664525 + 1013904223) % 4294967296;
+  return seed / 4294967296;
+};
+
+test('jede Aufgabe hat genau eine richtige und lauter verschiedene Antworten', () => {
+  const rnd = zufall(1);
+  for (const liste of Object.values(L.THEMEN)) {
+    assert.equal(new Set(liste).size, liste.length);
+    for (const key of liste) for (const anzahl of [3, 4]) for (let i = 0; i < 40; i++) {
+      const a = L.aufgabe(key, anzahl, rnd);
+      assert.equal(a.optionen.length, anzahl, key);
+      assert.equal(new Set(a.optionen.map((o) => o.text)).size, anzahl, key);
+      assert.equal(a.optionen.filter((o) => o.ok).length, 1, key);
+    }
+  }
+});
+
+test('2 · 2 · 2 · 2 bietet 4² nicht als falsche Antwort an', () => {
+  for (let i = 0; i < 50; i++) assert.ok(!L.aufgabe('s:2:4', 4).optionen.some((o) => o.text === '4²'));
+});
+
+test('typischer Fehler Basis mal Exponent ist immer dabei', () => {
+  assert.ok(L.aufgabe('p:5:3', 3).optionen.some((o) => o.text === '15'));
+});
+
+test('falsch beantwortete Aufgabe kommt nach drei Zügen wieder', () => {
+  const t = new L.Trainer(null, { rnd: zufall(2) });
+  const key = t.naechste('einmaleins');
+  t.antwort(key, false);
+  const folge = [1, 2, 3].map(() => { const k = t.naechste('einmaleins'); t.antwort(k, true); return k; });
+  assert.equal(folge[2], key);
+  assert.ok(!folge.slice(0, 2).includes(key));
+});
+
+test('schwere Reihe kommt deutlich häufiger als der Rest', () => {
+  // Kind kann alles außer der 7er-Reihe (dort 30 % richtig).
+  const rnd = zufall(3);
+  const t = new L.Trainer(null, { rnd });
+  const zaehler = {};
+  for (let i = 0; i < 600; i++) {
+    const k = t.naechste('einmaleins');
+    if (i >= 200) zaehler[k] = (zaehler[k] || 0) + 1;
+    t.antwort(k, L.gruppen(k).includes('r7') ? rnd() < 0.3 : true);
+  }
+  const schnitt = (f) => { const ks = L.THEMEN.einmaleins.filter(f); return ks.reduce((s, k) => s + (zaehler[k] || 0), 0) / ks.length; };
+  const sieben = schnitt((k) => L.gruppen(k).includes('r7'));
+  const rest = schnitt((k) => !L.gruppen(k).includes('r7'));
+  console.log(`je Aufgabe: 7er-Reihe ${sieben.toFixed(1)}-mal, übrige ${rest.toFixed(1)}-mal`);
+  assert.ok(sieben > 3 * rest);
+  const anteil = sieben * L.THEMEN.einmaleins.filter((k) => L.gruppen(k).includes('r7')).length / 400;
+  console.log(`Anteil 7er-Reihe: ${Math.round(anteil * 100)} %`);
+  assert.ok(anteil < 0.75);
+});
+
+test('nie zweimal dieselbe Aufgabe direkt hintereinander', () => {
+  const rnd = zufall(4);
+  for (const thema of Object.keys(L.THEMEN)) {
+    const t = new L.Trainer(null, { rnd });
+    let vorher;
+    for (let i = 0; i < 400; i++) {
+      const k = t.naechste(thema);
+      assert.notEqual(k, vorher);
+      t.antwort(k, rnd() < 0.5);
+      vorher = k;
+    }
+  }
+});
+
+test('Zurücksetzen gewinnt gegen den älteren Stand', () => {
+  const alt = { ...L.leer(1), n: 50 };
+  const neu = L.leer(2);
+  assert.equal(L.neuerer(alt, neu), neu);
+  assert.equal(L.neuerer(neu, alt), neu);
+});

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mathe-Lernspiele</title>
+<meta name="claude:search" content="Zwei Mathe-Lernspiele für die 5. Klasse: ein Weltraum-Shooter und ein Eisturm-Kletterspiel im Stil von Icy Tower. Man übt Potenzen, Quadratzahlen und das 1×1, indem man die richtige Antwort abschießt oder auf ihr landet. Schwierige Aufgaben kommen häufiger wieder, eine Übersicht zeigt, was schon sitzt. Dunkles Petrol mit Koralle und Eisblau.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06262e;--tief:#041a20;--flaeche:#0d3a45;--rand:#2b6472;--ink:#eefafa;--leise:#a9ced3;--koralle:#ff7a62;--eis:#a8ecf0;--gelb:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,'Trebuchet MS',sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800}
+h2{font-size:26px;line-height:1.15;font-weight:800}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--gelb);outline-offset:3px}
+.innen{max-width:1080px;margin:auto;padding:28px max(16px,4vw)}
+.kopf{display:grid;gap:18px}
+.wahl{display:flex;flex-wrap:wrap;gap:12px 28px}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0 0 6px;color:var(--leise)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:var(--flaeche);border-radius:10px;padding:8px 16px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--tief);font-weight:700}
+.spiele{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:22px}
+.karte{display:block;width:100%;padding:0;text-align:left;border-radius:18px;overflow:hidden;background:var(--flaeche);transition:transform .15s}
+.karte:hover{transform:translateY(-3px)}
+.karte canvas{display:block;width:100%;height:250px}
+.karte span{display:block;padding:14px 18px 18px}
+.karte b{display:block;font-size:22px;line-height:1.2;font-weight:800}
+.karte i{font-style:normal;color:var(--leise)}
+#sitzt{background:var(--tief)}
+#sitzt .innen{display:grid;gap:14px}
+.legende{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--leise);font-size:15px}
+.legende span::before{content:'';display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px;border:1px solid var(--rand)}
+.legende .s1::before,.s1{background:var(--koralle);color:#2b0a04}
+.legende .s2::before,.s2{background:var(--gelb);color:#2e2300}
+.legende .s3::before,.s3{background:var(--eis);color:#04282d}
+.legende span{background:none;color:inherit}
+.felder{display:flex;flex-wrap:wrap;gap:6px}
+.felder span{padding:6px 11px;border-radius:8px;border:1px solid var(--rand);font-weight:500}
+.felder .s1,.felder .s2,.felder .s3{border-color:transparent}
+.gitter{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:560px}
+.gitter span{padding:0;aspect-ratio:1.25;display:grid;place-items:center;border-radius:6px;font-size:14px}
+.gitter .rand{border:0;color:var(--leise);font-weight:700}
+.still{background:none;color:var(--leise);text-decoration:underline;text-underline-offset:3px;padding:8px 0;justify-self:start}
+#spiel{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.leiste{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--tief)}
+.leiste button{background:var(--flaeche);border-radius:10px;padding:6px 11px;white-space:nowrap}
+.leiste p{margin-left:auto;font-size:15px;line-height:1.3;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+#tafel{min-height:92px;display:grid;place-content:center;text-align:center;padding:8px 14px;background:var(--ink);color:var(--tief)}
+#frage{font-size:clamp(26px,6vw,40px);line-height:1.1;font-weight:800}
+#hinweis{min-height:24px;font-size:16px;font-weight:500}
+#tafel.falsch{background:var(--koralle)}
+#tafel.falsch #frage{font-size:clamp(20px,4.6vw,30px)}
+#buehne{position:relative;overflow:hidden}
+#buehne canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#pause{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#041a20d9}
+.stark{background:var(--koralle);color:#2b0a04;border-radius:12px;padding:10px 24px;font-weight:700}
+.zweit{background:var(--flaeche);border-radius:12px;padding:10px 24px;font-weight:500}
+#ergebnis .innen{display:grid;gap:22px;max-width:720px}
+.gross{font-size:clamp(56px,14vw,96px);line-height:1;font-weight:800;color:var(--eis)}
+.reihe{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:420px){.gitter span{font-size:13px}.karte canvas{height:190px}}
+@media(prefers-reduced-motion:reduce){.karte{transition:none}.karte:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<main id="start">
+  <div class="innen">
+    <div class="kopf">
+      <h1>Mathe-Lernspiele</h1>
+      <div class="wahl">
+        <fieldset><legend>Was willst du üben?</legend>
+          <div class="seg" id="themen">
+            <button data-thema="potenzen">Potenzen</button>
+            <button data-thema="quadrat">Quadratzahlen</button>
+            <button data-thema="einmaleins">1×1</button>
+          </div>
+        </fieldset>
+        <fieldset><legend>Tempo im Weltraum</legend>
+          <div class="seg" id="tempi">
+            <button data-tempo="ruhig">Ruhig</button>
+            <button data-tempo="normal">Normal</button>
+            <button data-tempo="flott">Flott</button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <div class="spiele">
+      <button class="karte" id="los-weltraum"><canvas id="bild-weltraum" aria-hidden="true"></canvas><span><b>Weltraum-Shooter</b><i>Triff das Alien mit der richtigen Antwort. Die anderen sind Geister.</i></span></button>
+      <button class="karte" id="los-turm"><canvas id="bild-turm" aria-hidden="true"></canvas><span><b>Eisturm</b><i>Spring auf die richtige Antwort. Alle anderen Platten brechen weg.</i></span></button>
+    </div>
+  </div>
+  <section id="sitzt">
+    <div class="innen">
+      <h2>Was schon sitzt</h2>
+      <div class="legende"><span class="s1">wackelt, kommt oft</span><span class="s2">wird besser</span><span class="s3">sitzt, kommt selten</span><span>noch nicht dran</span></div>
+      <div id="karte"></div>
+      <button class="still" id="reset">Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+</main>
+
+<main id="spiel" hidden>
+  <div class="leiste"><button id="ende">Beenden</button><button id="halt">Pause</button><button id="ton" aria-pressed="true">Ton an</button><p id="stand"></p></div>
+  <div id="tafel" aria-live="polite"><p id="frage"></p><p id="hinweis"></p></div>
+  <div id="buehne"><canvas id="feld" tabindex="0" aria-label="Spielfeld"></canvas><div id="pause" hidden><h2>Pause</h2><button class="stark" id="weiter">Weiterspielen</button></div></div>
+</main>
+
+<main id="ergebnis" hidden>
+  <div class="innen">
+    <h1 id="lob"></h1>
+    <div><p class="gross" id="quote"></p><p id="punkte"></p></div>
+    <div id="nochmal-block"><h2>Das üben wir weiter</h2><p>Diese Aufgaben kommen in der nächsten Runde öfter:</p><div class="felder" id="fehler" style="margin-top:12px"></div></div>
+    <div class="reihe"><button class="stark" id="nochmal">Nächste Runde</button><button class="zweit" id="anderes"></button><button class="zweit" id="heim">Zur Übersicht</button></div>
+  </div>
+</main>
+
+<script src="lernen.js"></script>
+<script src="spiele.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
