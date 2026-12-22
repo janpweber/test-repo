@@ -14,7 +14,7 @@
   const alt = lies('lernspiele.stand');
   if (alt?.n && !Object.keys(spieler).length) spieler.erster = { name: 'Spieler 1', stand: alt };
 
-  const einst = { thema: 'potenzen', tempo: 'normal', ton: lies('lernspiele.ton') ?? true };
+  const einst = { thema: 'potenzen', tempo: 'normal', schiff: 's1', ton: lies('lernspiele.ton') ?? true };
   const aktive = () => Object.entries(spieler).filter(([, p]) => !p.geloescht);
   let wer = null, stand = Lernen.leer(), trainer = new Lernen.Trainer(stand);
   function waehle(id) {
@@ -22,7 +22,7 @@
     const p = wer && spieler[wer];
     stand = p ? p.stand : Lernen.leer();
     trainer = new Lernen.Trainer(stand);
-    if (p) { einst.thema = p.thema || 'potenzen'; einst.tempo = p.tempo || 'normal'; }
+    if (p) { einst.thema = p.thema || 'potenzen'; einst.tempo = p.tempo || 'normal'; einst.schiff = p.schiff || 's1'; }
     merke('lernspiele.aktiv', wer);
   }
   waehle(lies('lernspiele.aktiv') ?? aktive()[0]?.[0]);
@@ -125,6 +125,11 @@
 
   function zeichneStart() {
     zeichneSpieler();
+    for (const b of $('schiffe').children) {
+      b.setAttribute('aria-pressed', b.dataset.schiff === einst.schiff);
+      const { c, b: w, h } = leinwand(b.firstElementChild);
+      if (w) Spiele.maleSchiff(c, w, h, b.dataset.schiff);
+    }
     $('sitzt-titel').textContent = wer ? `Was bei ${spieler[wer].name} schon sitzt` : 'Was schon sitzt';
     for (const b of $('themen').children) b.setAttribute('aria-pressed', b.dataset.thema === einst.thema);
     for (const b of $('tempi').children) b.setAttribute('aria-pressed', b.dataset.tempo === einst.tempo);
@@ -174,6 +179,7 @@
     $('name').value = ''; neuOffen = false;
     waehle(id); speichern(); zeichneStart();
   };
+  $('schiffe').onclick = (e) => { const k = e.target.closest('button'); if (k) stelle('schiff', k.dataset.schiff); };
   const stelle = (feld, wert) => { einst[feld] = wert; if (wer) { spieler[wer][feld] = wert; speichern(); } zeichneStart(); };
   $('themen').onclick = (e) => { const t = e.target.dataset.thema; if (t) stelle('thema', t); };
   $('tempi').onclick = (e) => { const t = e.target.dataset.tempo; if (t) stelle('tempo', t); };
@@ -211,6 +217,7 @@
   const api = {
     groesse: () => groesse,
     tempo: () => einst.tempo,
+    schiff: () => einst.schiff,
     tafel: () => lauf?.tafel,
     touch,
     ton,

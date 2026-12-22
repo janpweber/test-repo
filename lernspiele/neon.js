@@ -7,7 +7,6 @@
   const Jagd = root.Spiele.jagd;
 
   const CYAN = '#3df6ff', PINK = '#ff3df2', GELB = '#fff23d', GRUEN = '#4dff9a', ORANGE = '#ff9a3d', LILA = '#a97bff', ROT = '#ff4d6d';
-  const FARBEN = [PINK, GELB, ORANGE, LILA]; // zufällig, sagt nichts über richtig oder falsch
 
   const vorrat = new Map();
   function bild(name, w, h, zeichne) {
@@ -38,16 +37,61 @@
   }
   const zug = (c, punkte) => () => { punkte.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); };
 
-  const spieler = () => bild('schiff', 110, 120, (c) => {
-    leucht(c, PINK, zug(c, [[-10, 6], [-36, 30], [-10, 22]]), '#3a0b45');
-    leucht(c, PINK, zug(c, [[10, 6], [36, 30], [10, 22]]), '#3a0b45');
-    leucht(c, CYAN, zug(c, [[0, -40], [14, -4], [12, 24], [0, 16], [-12, 24], [-14, -4]]), '#072b3f', 3);
-    leucht(c, CYAN, () => c.ellipse(0, -10, 4, 9, 0, 0, 7), '#bffcff', 1.5);
-  });
-  const feind = (farbe) => bild('feind' + farbe, 100, 90, (c) => {
-    leucht(c, farbe, zug(c, [[0, 22], [-9, 6], [-30, -12], [-9, -8], [0, -20], [9, -8], [30, -12], [9, 6]]), '#14072e', 3);
-    leucht(c, farbe, () => c.arc(0, -1, 5, 0, 7), farbe, 2);
-  });
+  // Comic-Schiffe: dicke Kontur, dazu ein heller Schein rundherum, damit man sie vor dem Nebel gut sieht.
+  const K = '#120a1f';
+  function form2(c, punkte, fuell, dick = 4) {
+    c.beginPath(); zug(c, punkte)();
+    c.fillStyle = fuell; c.fill(); c.lineWidth = dick; c.lineJoin = 'round'; c.strokeStyle = K; c.stroke();
+  }
+  function rund(c, x, y, rx, ry, fuell, dick = 3) {
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fillStyle = fuell; c.fill();
+    if (dick) { c.lineWidth = dick; c.strokeStyle = K; c.stroke(); }
+  }
+  const paar = (c, punkte, fuell) => { form2(c, punkte, fuell); form2(c, punkte.map(([x, y]) => [-x, y]), fuell); };
+  const mitSchein = (name, w, h, mass, zeichne) => {
+    const roh = bild(name + 'roh', w, h, (c) => { c.scale(mass, mass); zeichne(c); });
+    return bild(name, w, h, (c) => {
+      c.shadowColor = '#dcefff'; c.shadowBlur = 14;
+      c.drawImage(roh, -w / 2, -h / 2, w, h); c.drawImage(roh, -w / 2, -h / 2, w, h);
+    });
+  };
+
+  const SCHIFFE = {
+    s1: (c) => {
+      paar(c, [[8, -4], [44, 16], [44, 30], [10, 24]], '#4f8fd8');
+      paar(c, [[36, 2], [44, 2], [44, 22], [36, 20]], '#e5566d');
+      paar(c, [[5, 18], [18, 18], [18, 30], [5, 30]], '#6b7590');
+      form2(c, [[0, -44], [12, -20], [14, 24], [0, 30], [-14, 24], [-12, -20]], '#eef2fb');
+      rund(c, 0, -12, 6, 13, '#52d6ff');
+    },
+    s2: (c) => {
+      paar(c, [[14, -6], [30, -22], [34, 28], [14, 28]], '#eef2fb');
+      paar(c, [[30, 4], [46, 22], [46, 30], [30, 26]], '#ff9a3d');
+      form2(c, [[-16, -20], [0, -40], [16, -20], [16, 24], [-16, 24]], '#cfd8ec');
+      rund(c, 0, -14, 9, 12, '#52d6ff');
+      form2(c, [[-16, 8], [16, 8], [16, 14], [-16, 14]], '#ff9a3d', 2);
+    },
+  };
+  const GEGNER = [
+    { rand: '#9fb2d6', male: (c) => { paar(c, [[6, -10], [36, -24], [30, 6], [8, 8]], '#6f7f9c'); form2(c, [[0, 32], [-13, 6], [-10, -22], [10, -22], [13, 6]], '#8b9ab8'); rund(c, 0, 0, 6, 9, '#c96b6b'); } },
+    { rand: '#b4a6d0', male: (c) => { rund(c, 0, 4, 38, 15, '#7b6f94', 4); rund(c, 0, -6, 18, 15, '#a9b8c9'); for (const x of [-22, 0, 22]) rund(c, x, 9, 4, 4, '#d9c48a', 2); } },
+    { rand: '#cfa3ae', male: (c) => {
+      paar(c, [[14, -16], [34, -28], [30, -6]], '#8a6470'); paar(c, [[18, 6], [38, 16], [24, 22]], '#8a6470');
+      rund(c, 0, 0, 24, 26, '#9c7682', 4); form2(c, [[-20, -6], [20, -6], [14, 6], [-14, 6]], '#3b2c40', 3);
+      rund(c, -7, 0, 3, 3, '#ffd98a', 0); rund(c, 7, 0, 3, 3, '#ffd98a', 0);
+    } },
+    { rand: '#9cc4c0', male: (c) => { paar(c, [[10, -4], [30, -4], [30, -26], [40, -26], [40, 26], [30, 26], [30, 8], [10, 8]], '#5f8583'); rund(c, 0, 2, 17, 17, '#86a7a3', 4); rund(c, 0, 6, 7, 7, '#2a3a44'); rund(c, 0, 6, 3, 3, '#ff8a65', 0); } },
+  ];
+  const spieler = (art) => mitSchein('schiff' + art, 120, 120, 1, SCHIFFE[art] || SCHIFFE.s1);
+  const feind = (typ) => mitSchein('feind' + typ, 100, 90, 0.9, GEGNER[typ].male);
+
+  // Jede Runde hat eine andere Mischung: ein Gegnertyp ist häufig, einer selten.
+  const neueMischung = () => [4, 3, 2, 1].sort(() => Math.random() - 0.5);
+  function ziehTyp(mischung) {
+    let r = Math.random() * 10;
+    return mischung.findIndex((g) => (r -= g) < 0);
+  }
+
   // Comic-Asteroiden: warmes Braun, dicke Kontur, Krater. Klar anders als die Schiffe.
   const neutral = (art) => bild('neutral' + art, 90, 90, (c) => {
     const r = art === 'brocken' ? 33 : art === 'stein' ? 23 : 20;
@@ -87,8 +131,11 @@
   }
 
   function jaeger(c, g, t) {
-    const farbe = FARBEN[g.farbe];
-    setze(c, feind(farbe), g.x, g.y);
+    const farbe = GEGNER[g.typ].rand;
+    const f = 9 + Math.sin(t * 34 + g.x) * 3;
+    c.fillStyle = '#ffd23f';
+    c.beginPath(); c.moveTo(g.x - 5, g.y - 20); c.lineTo(g.x, g.y - 20 - f); c.lineTo(g.x + 5, g.y - 20); c.fill();
+    setze(c, feind(g.typ), g.x, g.y);
     if (g.blitz > 0) { c.globalAlpha = 0.7; oval(c, '#ffffff', g.x, g.y, 20); c.globalAlpha = 1; }
     c.font = "800 19px Rubik,'Trebuchet MS',sans-serif";
     const w = c.measureText(g.text).width + 18;
@@ -116,7 +163,7 @@
     c.globalAlpha = 1;
   }
 
-  function schiffMitSchub(c, x, y, t, neigung) {
+  function schiffMitSchub(c, x, y, t, neigung, art) {
     c.save(); c.translate(x, y); c.rotate(neigung);
     c.globalCompositeOperation = 'lighter';
     const f = 1 + Math.sin(t * 40) * 0.2;
@@ -124,15 +171,19 @@
       c.fillStyle = farbe; c.beginPath(); c.moveTo(-b, 20); c.quadraticCurveTo(0, 20 + l * f, b, 20); c.fill();
     }
     c.restore();
-    setze(c, spieler(), x, y, neigung);
+    setze(c, spieler(art), x, y, neigung);
   }
+
+  // Vorschau für die Schiffswahl auf der Startseite
+  root.Spiele.maleSchiff = (c, B, H, art) => { c.clearRect(0, 0, B, H); const s = spieler(art), m = H / 100; c.drawImage(s, B / 2 - 60 * m, H / 2 - 58 * m, 120 * m, 120 * m); };
 
   Jagd.prototype.male = function (c, dt) {
     const { B, H } = this.api.groesse(), ruhig = ruhigeAnsicht();
     himmel(c, B, H, ruhig ? 0 : this.t, ruhig ? 0 : this.x || 0);
     for (const s of this.schuesse) setze(c, geschoss(), s.x, s.y);
     for (const d of this.drohnen) setze(c, neutral(d.art), d.x, d.y, d.t * (d.art === 'brocken' ? 0.6 : 1.6));
-    for (const g of this.schiffe) jaeger(c, g, this.t);
+    this.mischung ??= neueMischung();
+    for (const g of this.schiffe) { g.typ ??= ziehTyp(this.mischung); jaeger(c, g, this.t); }
     this.maleBoss?.(c);
 
     c.globalCompositeOperation = 'lighter';
@@ -141,7 +192,7 @@
 
     const lebt = this.phase !== 'aus' && this.phase !== 'vorbei';
     if (lebt && this.x !== null) {
-      if (this.unverwundbar <= 0 || Math.floor(this.t * 10) % 2) schiffMitSchub(c, this.x, this.y, this.t, this.kipp);
+      if (this.unverwundbar <= 0 || Math.floor(this.t * 10) % 2) schiffMitSchub(c, this.x, this.y, this.t, this.kipp, this.api.schiff());
       for (let i = 0; i < this.schutz; i++) setze(c, bild('schild' + i, 150, 150, (k) => leucht(k, i ? LILA : CYAN, () => k.arc(0, 0, 46 + i * 9, 0, 7), null, 2)), this.x, this.y - 4);
     }
     this.maleTexte(c);
@@ -173,8 +224,8 @@
 
   root.Spiele.bilder.jagd = (c, B, H) => {
     himmel(c, B, H, 0);
-    [['3² = 9', 0.2, 0.22, 0], ['2³ = 6', 0.52, 0.42, 1], ['5² = 10', 0.82, 0.2, 2]].forEach(([text, x, y, farbe]) =>
-      jaeger(c, { text, x: klemme(B * x, 45, B - 45), y: H * y, farbe, blitz: 0 }, 0));
-    schiffMitSchub(c, B / 2, H - 44, 0.3, 0);
+    [['3² = 9', 0.2, 0.22, 0], ['2³ = 6', 0.52, 0.42, 1], ['5² = 10', 0.82, 0.2, 2]].forEach(([text, x, y, typ]) =>
+      jaeger(c, { text, x: klemme(B * x, 45, B - 45), y: H * y, typ, blitz: 0 }, 0));
+    schiffMitSchub(c, B / 2, H - 44, 0.3, 0, 's1');
   };
 })(globalThis);
