@@ -407,7 +407,7 @@
       this.phase = 'aus'; this.rest = 1.3; this.halten = false;
       funken(this.funken, this.x, this.y, ['#ff7a62', '#ffe08a', '#eefafa'], 60);
     }
-    optionen() { return 3; }
+    optionen() { return 5; }
     neu(a) {
       // Je Aufgabe genau eine richtige Gleichung, davor 1 bis 4 falsche.
       const alle = a.optionen.filter((o) => !o.ok);

@@ -16,7 +16,7 @@ Jeder Spieler hat eigenen Fortschritt, eigenes Thema und Tempo.
 - Antwort-Aliens brauchen 3 Treffer und tun nichts. Richtig: Power-up (Doppel-, Dreifachschuss, Schild). Falsch: Power-down.
 
 ## Weltraum-Jagd (Testvariante)
-Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtige abschießen, falsche ziehen lassen. Entwischt die richtige, zählt das als Fehler.
+Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtige abschießen, falsche ziehen lassen. Entwischt die richtige, zählt das als Fehler. Neon-Look in `neon.js` (selbst gezeichnet).
 - Start mit Doppelschild. Treffer oder entwischte richtige Rechnung kostet eine Stufe; ohne Schild ist die Runde verloren.
 - Skill-Balken oben links: füllt sich durch richtige (viel) und neutrale Abschüsse (wenig), sinkt bei falschen. Voll = Extra.
 
