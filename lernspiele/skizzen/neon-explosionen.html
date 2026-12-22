@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Neon-Explosionen</title>
+<style>
+html,body{margin:0;height:100%;background:#080419;color:#fff;font:15px/1.4 Rubik,'Trebuchet MS',sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+canvas{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+nav{display:flex;gap:6px;padding:8px 8px 4px}
+button{flex:1;padding:12px 4px;border:2px solid #ffffff40;border-radius:12px;background:#140c2c;color:#fff;font:inherit;font-weight:700}
+button[aria-pressed=true]{border-color:#3df6ff;box-shadow:0 0 14px #3df6ff99}
+p{margin:0;padding:2px 10px 10px;text-align:center;color:#b9c4e8}
+</style></head><body>
+<nav><button data-a="A" aria-pressed="true">A · Funken</button><button data-a="B">B · Splitter</button><button data-a="C">C · Plasma</button></nav>
+<canvas aria-label="Antippen, um etwas zu sprengen"></canvas>
+<p>Tipp auf ein Ziel oder irgendwohin. Welche Variante soll ins Spiel?</p>
+<script>
+const cv=document.querySelector('canvas'),c=cv.getContext('2d');
+let art='A',B=0,H=0,teile=[],ringe=[],ziele=[],letzte=performance.now(),ruhe=0,wackel=0;
+const FARBEN=[['#3df6ff','#4d8dff'],['#ff3df2','#a97bff'],['#fff23d','#ff9a3d'],['#4dff9a','#3df6ff']];
+const zufall=(a,b)=>a+Math.random()*(b-a);
+function glanz(farbe){const s=document.createElement('canvas');s.width=s.height=48;const z=s.getContext('2d'),g=z.createRadialGradient(24,24,0,24,24,24);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.18,farbe);g.addColorStop(.45,farbe+'55');g.addColorStop(1,farbe+'00');z.fillStyle=g;z.fillRect(0,0,48,48);return s}
+const GLANZ={};FARBEN.flat().forEach(f=>GLANZ[f]??=glanz(f));
+function messen(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);B=r.width;H=r.height;cv.width=B*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',messen);
+function neuesZiel(){return{x:zufall(50,B-50),y:zufall(50,H-70),f:FARBEN[Math.random()*FARBEN.length|0],t:zufall(0,6)}}
+function teil(x,y,v,farbe,o){const w=zufall(0,6.283),s=v*zufall(.25,1);teile.push({x,y,vx:Math.cos(w)*s,vy:Math.sin(w)*s,farbe,t:0,dreh:zufall(0,6.283),vd:zufall(-14,14),...o})}
+function bumm(x,y,[f1,f2]){
+ const f=()=>Math.random()<.6?f1:f2;
+ if(art==='A'){ // viele winzige Funken als Leuchtstriche, schnell raus, dann abbremsen
+  for(let i=0;i<130;i++)teil(x,y,900,f(),{art:'strich',leben:zufall(.35,.9),brems:3.6,dick:zufall(1,2.6)});
+  ringe.push({x,y,t:0,leben:.3,r:90,farbe:f1,dick:5});
+ }else if(art==='B'){ // Neon-Linienstücke, die trudelnd davonfliegen
+  for(let i=0;i<26;i++)teil(x,y,520,f(),{art:'linie',leben:zufall(.6,1.2),brems:1.8,lang:zufall(8,22),dick:2.4});
+  for(let i=0;i<60;i++)teil(x,y,700,f(),{art:'strich',leben:zufall(.25,.6),brems:4,dick:1.4});
+ }else{ // Plasma: glühende Kugeln, doppelte Druckwelle
+  for(let i=0;i<46;i++)teil(x,y,430,f(),{art:'punkt',leben:zufall(.5,1.1),brems:2.8,r:zufall(5,15),nach:zufall(20,120)});
+  for(let i=0;i<50;i++)teil(x,y,800,'#3df6ff',{art:'strich',leben:zufall(.2,.45),brems:4,dick:1});
+  ringe.push({x,y,t:0,leben:.45,r:120,farbe:f1,dick:9},{x,y,t:-.08,leben:.5,r:80,farbe:f2,dick:5});
+ }
+ ringe.push({x,y,t:0,leben:.16,blitz:true,farbe:f1});
+ wackel=.14;
+ if(teile.length>900)teile.splice(0,teile.length-900);
+}
+function tipp(x,y){const i=ziele.findIndex(z=>Math.hypot(z.x-x,z.y-y)<44);
+ if(i>=0){const z=ziele[i];bumm(z.x,z.y,z.f);ziele.splice(i,1);setTimeout(()=>ziele.push(neuesZiel()),700)}
+ else bumm(x,y,FARBEN[Math.random()*FARBEN.length|0]);ruhe=0}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();tipp(e.clientX-r.left,e.clientY-r.top)});
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{art=b.dataset.a;document.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));bumm(B/2,H/2,FARBEN[0]);ruhe=0});
+function takt(jetzt){
+ const dt=Math.min(.033,(jetzt-letzte)/1000);letzte=jetzt;ruhe+=dt;wackel=Math.max(0,wackel-dt);
+ if(ruhe>2.2&&ziele.length){ruhe=1;const z=ziele.shift();bumm(z.x,z.y,z.f);ziele.push(neuesZiel())}
+ c.globalCompositeOperation='source-over';c.globalAlpha=1;c.fillStyle='#080419';c.fillRect(0,0,B,H);
+ c.save();if(wackel>0)c.translate(zufall(-1,1)*wackel*28,zufall(-1,1)*wackel*28);
+ for(const z of ziele){z.t+=dt;const y=z.y+Math.sin(z.t*2)*4;
+  c.lineWidth=3;c.strokeStyle=z.f[0];c.fillStyle=z.f[1]+'33';c.beginPath();for(let i=0;i<6;i++){const w=i*1.047+z.t*.6;c[i?'lineTo':'moveTo'](z.x+Math.cos(w)*26,y+Math.sin(w)*26)}c.closePath();c.fill();c.stroke()}
+ c.globalCompositeOperation='lighter';c.lineCap='round';
+ for(const p of teile){
+  p.t+=dt;const rest=1-p.t/p.leben;if(rest<=0)continue;
+  const b=Math.exp(-p.brems*dt);p.vx*=b;p.vy=p.vy*b+(p.nach||40)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.dreh+=p.vd*dt;
+  c.globalAlpha=Math.min(1,rest*1.6);
+  if(p.art==='punkt'){const r=p.r*(.4+rest);c.drawImage(GLANZ[p.farbe],p.x-r,p.y-r,r*2,r*2);continue}
+  const dx=p.art==='linie'?Math.cos(p.dreh)*p.lang/2:p.vx*.035,dy=p.art==='linie'?Math.sin(p.dreh)*p.lang/2:p.vy*.035;
+  const x0=p.x-dx,y0=p.y-dy,x1=p.x+(p.art==='linie'?dx:0),y1=p.y+(p.art==='linie'?dy:0);
+  c.strokeStyle=p.farbe;c.lineWidth=p.dick*3.2;c.globalAlpha*=.28;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  c.globalAlpha=Math.min(1,rest*1.6);c.lineWidth=p.dick;c.stroke();
+ }
+ teile=teile.filter(p=>p.t<p.leben);
+ for(const q of ringe){q.t+=dt;if(q.t<0||q.t>q.leben)continue;const u=q.t/q.leben;c.globalAlpha=1-u;
+  if(q.blitz){c.drawImage(GLANZ[q.farbe],q.x-80,q.y-80,160,160);continue}
+  c.strokeStyle=q.farbe;c.lineWidth=q.dick*(1-u)+.5;c.beginPath();c.arc(q.x,q.y,q.r*(1-(1-u)**3),0,7);c.stroke()}
+ ringe=ringe.filter(q=>q.t<q.leben);
+ c.restore();requestAnimationFrame(takt)}
+messen();ziele=Array.from({length:5},neuesZiel);requestAnimationFrame(takt);
+window.labor={tipp,setze:a=>art=a};
+</script></body></html>
