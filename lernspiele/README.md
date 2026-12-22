@@ -18,14 +18,15 @@ Jeder Spieler hat eigenen Fortschritt, eigenes Thema und Tempo.
 ## Weltraum-Jagd (Testvariante)
 Kleine Raumschiffe mit fertigen Gleichungen, dazwischen neutrale Gegner. Richtige abschießen, falsche ziehen lassen. Entwischt die richtige, zählt das als Fehler. Comic-Look in `neon.js` (selbst gezeichnet): Schiff S1/S2 wählbar je Spieler, vier Gegnertypen, Mischung je Runde anders.
 - Start mit Doppelschild. Treffer oder entwischte richtige Rechnung kostet eine Stufe; ohne Schild ist die Runde verloren.
-- Skill-Balken oben links: füllt sich durch richtige (viel) und neutrale Abschüsse (wenig), sinkt bei falschen. Voll = Extra.
+- Skill-Balken oben links: füllt sich durch richtige (viel) und neutrale Abschüsse (wenig), sinkt bei falschen. Voll = Level hoch: 4 s Zeit, eines von drei Extras zu wählen (`extras.js`).
+- Richtige abgeschossen: die falschen dazu lösen sich auf.
 
 ## Eisturm Turbo (Testvariante, `turbo.js`)
 Nach dem Vorbild von Icy Tower: Anlauf gibt Sprunghöhe, Wände werfen zurück, das Wasser steigt immer schneller. Beim Klettern springt der Pinguin selbst.
 Alle 5 Platten eine Aufgabe: Frage direkt über drei Antwortplatten. Richtig = Katapult, falsch = Platte bricht. Rettungsringe (max. 3) katapultieren nach einem Absturz wieder hoch; Sterne und Federschuhe zum Einsammeln.
 
 ## Endgegner (`boss.js`)
-Vor jeder 5. Aufgabe der Jagd: 3 s Ruhe, dann Krake (Aufgabe → Ergebnis) oder Meteor-Koloss (Ergebnis → Rechnung) im Wechsel. Gefragt werden die wackligsten Aufgaben. 3 richtige Treffer: Pokal (bleibt beim Spieler), Schilde voll.
+Vor jeder 5. Aufgabe der Jagd: 3 s Ruhe, dann Krake (Aufgabe → Ergebnis) oder Meteor-Koloss (Ergebnis → Rechnung) im Wechsel. Gefragt werden die wackligsten Aufgaben. Richtige Blase öffnet ein Angriffsfenster (2,5 s); nur dann sinkt der Energiebalken (ca. 10 Treffer). Besiegt: Pokal (bleibt beim Spieler), Schilde voll.
 
 ## Wiederholung
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.

@@ -2,20 +2,20 @@
 // Er fragt die Aufgaben, die gerade am schlechtesten sitzen. Drei richtige Treffer besiegen ihn.
 //   Krake:          Aufgabe auf dem Körper, Ergebnisse in Blasen.
 //   Meteor-Koloss:  Ergebnis auf dem Körper, Rechnungen auf den Brocken (umgedreht).
+// Die richtige Blase öffnet kurz ein Fenster: nur dann verliert der Boss Energie.
 (function (root) {
   'use strict';
   const { klemme, form, oval, kasten, schrift, funken } = root.Spiele.kit;
   const Jagd = root.Spiele.jagd;
   const neu = Jagd.prototype.neu, schritt = Jagd.prototype.schritt;
 
-  const RUHE = 3, EINFLUG = 2.5, LEBEN = 3, BOSS_Y = 215;
-  const NAMEN = { krake: 'Die Krake', koloss: 'Der Meteor-Koloss' };
-
+  const RUHE = 0.8, EINFLUG = 1.4, ENERGIE = 10, BOSS_Y = 215;
+  const TREFFERPAUSE = 0.4; // so oft zählt ein Treffer im offenen Fenster höchstens
   Jagd.prototype.neu = function (a) {
     neu.call(this, a);
     if (this.runde % 5) return;
     this.bossNr = (this.bossNr || 0) + 1;
-    this.boss = { art: this.bossNr % 2 ? 'krake' : 'koloss', t: 0, y: -110, leben: LEBEN, frage: null, blasen: [], kugeln: [], gefragt: [], salve: 3, pause: 0, blitz: 0 };
+    this.boss = { art: this.bossNr % 2 ? 'krake' : 'koloss', t: 0, y: -110, energie: ENERGIE, offen: 0, sperre: 0, frage: null, blasen: [], kugeln: [], gefragt: [], salve: 3, pause: 0, blitz: 0 };
     this.drohnen.forEach((d) => funken(this.funken, d.x, d.y, ['#d9b38c'], 5));
     this.drohnen = []; this.schiffe = []; this.infoZeit = 0;
   };
@@ -39,12 +39,13 @@
     if (!b || this.phase === 'aus' || this.phase === 'vorbei') return schritt.call(this, dt, tasten);
     const { B, H } = this.api.groesse();
     this.steuern(dt, tasten);
-    if (this.schnell && this.sperre > 0.17) this.sperre = 0.17;
     this.texteZug(dt);
     this.infoZeit -= dt; b.t += dt; b.blitz -= dt;
 
     if (b.t > RUHE) b.y += (Math.min(BOSS_Y, H * 0.34) - b.y) * Math.min(1, dt * 1.6);
-    if (!b.frage && !b.besiegt && b.t > RUHE + EINFLUG) this.bossFrage();
+    if (!b.frage && !b.besiegt && b.offen <= 0 && b.t > RUHE + EINFLUG) this.bossFrage();
+    b.sperre -= dt;
+    if (b.offen > 0 && (b.offen -= dt) <= 0) b.t = RUHE + EINFLUG - 0.4; // Fenster zu, gleich die nächste Frage
 
     // Blasen kreisen unter dem Boss
     const n = b.blasen.length, breite = Math.min(B, 420);
@@ -58,7 +59,14 @@
     for (const s of this.schuesse) {
       const q = n && b.blasen.find((k) => k.hp > 0 && Math.hypot(s.x - k.x, s.y - k.y) < 38);
       if (!q) {
-        if (Math.hypot(s.x - B / 2, s.y - b.y) < 62) s.weg = true; // am Körper prallt alles ab
+        if (Math.hypot(s.x - B / 2, s.y - b.y) > 66) continue;
+        s.weg = true; // bei geschlossenem Fenster prallt alles ab
+        if (b.offen > 0 && b.sperre <= 0) {
+          b.sperre = TREFFERPAUSE; b.blitz = 0.15; b.energie -= this.kraft;
+          this.api.punkte(50);
+          funken(this.funken, s.x, s.y, ['#ffd23f', '#ff8a65'], 10);
+          if (b.energie <= 0.01) { b.energie = 0; b.offen = 0; this.bossBesiegt(); }
+        }
         continue;
       }
       s.weg = true;
@@ -69,10 +77,9 @@
       const f = b.frage;
       if (q.ok) {
         if (f.offen) this.api.bossAntwort(f.key, true); else this.api.punkte(30);
-        b.blasen = []; b.frage = null; b.leben--; b.blitz = 0.4;
-        this.info = { frage: f.loesung, hinweis: 'Volltreffer!' }; this.infoZeit = 1.6;
+        b.blasen = []; b.frage = null; b.offen = this.fenster; b.sperre = 0; b.kugeln = [];
+        this.info = { frage: f.loesung, hinweis: 'Jetzt den Boss treffen!' }; this.infoZeit = 1.6;
         this.api.ton('richtig');
-        if (b.leben) b.t = RUHE + EINFLUG - 1.2; else this.bossBesiegt();
       } else {
         if (f.offen) { f.offen = false; this.api.bossAntwort(f.key, false); }
         this.api.ton('falsch');
@@ -133,12 +140,7 @@
     const b = this.boss;
     if (!b) return;
     const { B, H } = this.api.groesse(), x = B / 2;
-    if (b.t < RUHE) {
-      c.globalAlpha = 0.6 + Math.sin(b.t * 8) * 0.4;
-      schrift(c, `Achtung: ${NAMEN[b.art]} kommt!`, x, H * 0.34, B - 30, 24, '#ffd23f');
-      c.globalAlpha = 1;
-      return;
-    }
+    if (b.t < RUHE) return;
     if (!b.besiegt) {
       c.save(); c.translate(x, b.y + Math.sin(b.t * 1.4) * 5);
       (b.art === 'krake' ? krake : koloss)(c, b.t);
@@ -151,8 +153,14 @@
       }
       if (b.blitz > 0) { c.globalAlpha = 0.5; oval(c, '#fff', 0, 0, 66); c.globalAlpha = 1; }
       c.restore();
-      // Lebensbalken
-      for (let i = 0; i < LEBEN; i++) kasten(c, i < b.leben ? '#e5566d' : '#ffffff30', x - 84 + i * 58, b.y - 84, 52, 9, 4);
+      // Energiebalken
+      kasten(c, RAND, x - 90, b.y - 88, 180, 15, 6);
+      if (b.energie > 0) kasten(c, '#e5566d', x - 87, b.y - 85, 174 * b.energie / ENERGIE, 9, 4);
+      if (b.offen > 0) { // Angriffsfenster: pulsierender Ring mit ablaufender Zeit
+        c.strokeStyle = '#ffd23f'; c.lineWidth = 6;
+        c.beginPath(); c.arc(x, b.y, 76 + Math.sin(b.t * 14) * 3, -1.571, -1.571 + 6.283 * b.offen / this.fenster); c.stroke();
+        schrift(c, 'Feuer!', x, b.y + 108, 160, 28, '#ffd23f');
+      }
     }
     for (const q of b.blasen) {
       if (b.art === 'krake') { oval(c, RAND, q.x, q.y, 37); oval(c, '#bfe4ee', q.x, q.y, 33); oval(c, '#ffffffcc', q.x - 13, q.y - 16, 8, 5, -0.6); }

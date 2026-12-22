@@ -212,7 +212,7 @@
     taste() {}
     meldung(text, farbe = '#ffe08a') { this.texte.push({ text, farbe, t: 1.4, x: this.x, y: this.y - 60 }); }
     belohnen() {
-      if (this.waffe < 3) { this.waffe++; this.meldung(this.waffe === 2 ? 'Doppelschuss!' : 'Dreifachschuss!'); }
+      if (this.waffe < 2) { this.waffe++; this.meldung('Doppelschuss!'); }
       else { this.meldung('Schild!'); this.schutz = 1; }
     }
     bestrafen(text) {
@@ -303,11 +303,11 @@
 
       // Feuer nur, solange Finger, Maustaste oder Leertaste gedrückt sind: beim Lesen passiert nichts.
       if (this.sperre <= 0 && (this.halten || tasten.has('Space'))) {
-        this.sperre = this.lahm > 0 ? 0.6 : 0.27;
-        const rohre = this.waffe === 1 ? [0] : this.waffe === 2 ? [-12, 12] : [-20, 0, 20];
+        this.sperre = this.lahm > 0 ? 0.6 : 0.27 / (this.rate || 1);
+        const rohre = this.waffe === 1 ? [0] : [-12, 12];
         // Auf Antwort-Aliens wirkt je Salve höchstens ein Treffer.
         const salve = {};
-        for (const dx of rohre) this.schuesse.push({ x: this.x + dx, y: this.y - 40, vx: dx * (this.waffe === 3 ? 3 : 0), salve });
+        for (const dx of rohre) this.schuesse.push({ x: this.x + dx, y: this.y - 40, vx: 0, salve });
       }
       for (const s of this.schuesse) { s.y -= 760 * dt; s.x += s.vx * dt; }
     }
@@ -325,8 +325,9 @@
         if (d.art === 'zickzack') d.x = klemme(d.x0 + Math.sin(d.t * 2.6) * 70, 24, B - 24);
         for (const s of this.schuesse) {
           if (s.weg || d.hp <= 0 || Math.hypot(s.x - d.x, s.y - d.y) > typ.r + 6) continue;
-          s.weg = true;
-          if (--d.hp <= 0) { funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.05); }
+          const tot = (d.hp -= this.kraft || 1) <= 0.01;
+          s.weg = !(tot && this.durchschlag);
+          if (tot) { d.hp = 0; funken(this.funken, d.x, d.y, ['#8fa9b1', '#ffe08a'], 12); this.api.punkte(typ.punkte); this.laden?.(0.05); }
         }
         if (d.hp > 0 && this.unverwundbar <= 0 && Math.hypot(this.x - d.x, this.y - d.y) < typ.r + 10) {
           d.hp = 0; funken(this.funken, d.x, d.y, ['#ff7a62']); this.api.ton('falsch'); this.bestrafen('Treffer! Waffe schwächer');
@@ -385,19 +386,7 @@
     }
     constructor(api) {
       super(api); this.schiffe = []; this.info = null; this.infoZeit = 0; this.takt = 0;
-      this.schutz = 2; this.balken = 0; this.schnell = false;
-    }
-    // Skill-Balken: füllt sich durch Treffer; jedes Mal, wenn er voll ist, gibt es ein Extra.
-    laden(menge) {
-      this.balken += menge;
-      if (this.balken < 0.999) { this.balken = Math.max(0, this.balken); return; }
-      this.balken = 0;
-      if (!this.schutz) { this.schutz = 1; this.meldung('Schild aufgeladen!'); }
-      else if (this.waffe === 1) { this.waffe = 2; this.meldung('Doppelschuss!'); }
-      else if (this.schutz < 2) { this.schutz++; this.meldung('Schild aufgeladen!'); }
-      else if (this.waffe === 2) { this.waffe = 3; this.meldung('Dreifachschuss!'); }
-      else if (!this.schnell) { this.schnell = true; this.meldung('Schnellfeuer!'); }
-      else { this.api.punkte(200); this.meldung('+200 Punkte'); }
+      this.schutz = 2; this.balken = 0; this.rate = 1; this.kraft = 1; this.bremse = 1; this.fenster = 2.5;
     }
     // Ein Treffer (oder eine entwischte richtige Rechnung) kostet eine Schildstufe; ohne Schild ist Schluss.
     bestrafen() {
@@ -447,25 +436,24 @@
       }
       if (this.phase === 'vorbei') return;
       this.steuern(dt, tasten);
-      if (this.schnell && this.sperre > 0.17) this.sperre = 0.17;
       if ((this.nachschub -= dt) <= 0) { this.nachschub = 1.2; this.drohneStarten(); }
       // Die neutralen Gegner fliegen hier so viel schneller wie das gewählte Tempo.
-      this.drohnenZug(dt, 10 / FLUGZEIT[this.api.tempo()] * 1.2);
+      this.drohnenZug(dt, 10 / FLUGZEIT[this.api.tempo()] * 1.2 * this.bremse);
       if (this.phase === 'aus') return;
       this.infoZeit -= dt;
       if (this.phase === 'jagen' && this.folge.length && (this.takt -= dt) <= 0) { this.takt = 1.1; this.starten(this.folge.shift()); }
 
       for (const g of this.schiffe) {
-        g.y += (H + 40) / FLUGZEIT[this.api.tempo()] * dt;
+        g.y += (H + 40) / FLUGZEIT[this.api.tempo()] * this.bremse * dt;
         g.x = klemme(g.x0 + Math.sin(this.t * 1.4 + g.p) * 26, 50, B - 50);
         g.blitz -= dt;
         if (g.ok && g.offen) this.zeit += dt;
         for (const s of this.schuesse) {
-          if (s.weg || g.weg || Math.abs(s.x - g.x) > 30 || s.y > g.y + 45 || s.y < g.y - 25) continue;
+          if (s.weg || g.weg || Math.abs(s.x - g.x) > 27 || s.y > g.y + 45 || s.y < g.y - 25) continue;
           s.weg = true;
           if (s.salve.getroffen) continue;
           s.salve.getroffen = true; g.blitz = 0.1;
-          if (--g.hp > 0) continue;
+          if ((g.hp -= this.kraft) > 0.01) continue;
           g.weg = true;
           funken(this.funken, g.x, g.y, ALIENS[g.farbe].concat('#eefafa'), g.ok ? 34 : 16);
           if (!g.offen) { this.api.punkte(10); continue; }
@@ -475,6 +463,8 @@
               this.api.punkte(30);
               this.info = { frage: this.loesung, hinweis: 'Jetzt hast du sie!' }; this.infoZeit = 2;
             }
+            // Richtige gefunden: die falschen dazu lösen sich auf
+            for (const q of this.schiffe) if (q !== g) { q.weg = true; funken(this.funken, q.x, q.y, ['#cfd8ec', '#8b9ab8'], 10); }
             this.abschliessen(0.5);
           } else {
             this.laden(-0.25); this.meldung('Balken sinkt', '#ff7a62');

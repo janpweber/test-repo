@@ -83,7 +83,7 @@
     { rand: '#9cc4c0', male: (c) => { paar(c, [[10, -4], [30, -4], [30, -26], [40, -26], [40, 26], [30, 26], [30, 8], [10, 8]], '#5f8583'); rund(c, 0, 2, 17, 17, '#86a7a3', 4); rund(c, 0, 6, 7, 7, '#2a3a44'); rund(c, 0, 6, 3, 3, '#ff8a65', 0); } },
   ];
   const spieler = (art) => mitSchein('schiff' + art, 120, 120, 1, SCHIFFE[art] || SCHIFFE.s1);
-  const feind = (typ) => mitSchein('feind' + typ, 100, 90, 0.9, GEGNER[typ].male);
+  const feind = (typ) => mitSchein('feind' + typ, 100, 90, 0.74, GEGNER[typ].male);
 
   // Jede Runde hat eine andere Mischung: ein Gegnertyp ist häufig, einer selten.
   const neueMischung = () => [4, 3, 2, 1].sort(() => Math.random() - 0.5);
@@ -134,7 +134,7 @@
     const farbe = GEGNER[g.typ].rand;
     const f = 9 + Math.sin(t * 34 + g.x) * 3;
     c.fillStyle = '#ffd23f';
-    c.beginPath(); c.moveTo(g.x - 5, g.y - 20); c.lineTo(g.x, g.y - 20 - f); c.lineTo(g.x + 5, g.y - 20); c.fill();
+    c.beginPath(); c.moveTo(g.x - 4, g.y - 16); c.lineTo(g.x, g.y - 16 - f); c.lineTo(g.x + 4, g.y - 16); c.fill();
     setze(c, feind(g.typ), g.x, g.y);
     if (g.blitz > 0) { c.globalAlpha = 0.7; oval(c, '#ffffff', g.x, g.y, 20); c.globalAlpha = 1; }
     c.font = "800 19px Rubik,'Trebuchet MS',sans-serif";
