@@ -171,7 +171,9 @@
     this.maleStick(c);
     const k = this.knopf();
     setze(c, bild('knopf' + this.halten, 130, 130, (z) => leucht(z, PINK, () => z.arc(0, 0, k.r - 3, 0, 7), this.halten ? '#ff3df280' : '#ff3df230', 4)), k.x, k.y);
-    schrift(c, 'Feuer', k.x, k.y, k.r * 1.5, 18, '#ffffff');
+    // Nach neuen Boss-Ergebnissen einmal loslassen und neu drücken
+    if (this.feuerSperre && this.halten) { oval(c, '#080419b0', k.x, k.y, k.r - 4); schrift(c, 'Neu drücken', k.x, k.y, k.r * 1.6, 13, '#ffffff'); }
+    else schrift(c, 'Feuer', k.x, k.y, k.r * 1.5, 18, '#ffffff');
   };
 
   root.Spiele.bilder.jagd = (c, B, H) => {

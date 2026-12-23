@@ -208,7 +208,8 @@
   function naechsteAufgabe() {
     if (lauf.nr >= RUNDE) return abschluss();
     lauf.nr++;
-    lauf.aufgabe = Lernen.aufgabe(trainer.naechste(einst.thema), lauf.spiel.optionen());
+    const key = trainer.naechste(einst.thema);
+    lauf.aufgabe = Lernen.aufgabe(key, lauf.spiel.optionen(), Math.random, trainer.inReihe);
     tafel(lauf.aufgabe.frage, lauf.nr === 1 ? Spiele[lauf.name].anleitung(touch) : lauf.serie >= 3 ? `${lauf.serie} richtig in Folge` : '', false);
     lauf.spiel.neu(lauf.aufgabe);
     kopfzeile();
@@ -260,6 +261,7 @@
     if (!wer) { zeige('start'); neuOffen = true; zeichneSpieler(); $('name').focus(); return; }
     zeige('spiel'); messen(); tasten.clear();
     lauf = { name, nr: 0, beantwortet: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), protokoll: [], pause: false };
+    trainer.neueRunde();
     lauf.spiel = new Spiele[name](api);
     messen();
     pausiere(false);

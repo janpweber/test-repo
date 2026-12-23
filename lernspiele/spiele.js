@@ -169,11 +169,15 @@
         this.x += klemme(this.ziel.x - this.x, -900 * dt, 900 * dt);
         this.y += klemme(this.ziel.y - this.y, -900 * dt, 900 * dt);
       }
-      this.x = klemme(this.x, 30, B - 30); this.y = klemme(this.y, H * 0.3, H - 56);
+      // Beim Endgegner bleibt Abstand nach oben, sonst hängt man direkt in der Schusslinie
+      const oben = this.boss ? Math.min(this.boss.y + 190, H - 130) : H * 0.3;
+      this.x = klemme(this.x, 30, B - 30); this.y = klemme(this.y, Math.max(H * 0.3, oben), H - 56);
       this.kipp += (klemme((this.x - vorher) / dt / 1500, -0.35, 0.35) - this.kipp) * Math.min(1, dt * 10);
 
       // Feuer nur, solange Finger, Maustaste oder Leertaste gedrückt sind: beim Lesen passiert nichts.
-      if (this.sperre <= 0 && (this.halten || tasten.has('Space'))) {
+      const drueckt = this.halten || tasten.has('Space');
+      if (!drueckt) this.feuerSperre = false;
+      if (this.sperre <= 0 && drueckt && !this.feuerSperre) {
         this.sperre = 0.27 / (this.rate || 1);
         const rohre = this.waffe === 1 ? [0] : [-12, 12];
         // Auf Antwort-Aliens wirkt je Salve höchstens ein Treffer.
@@ -271,13 +275,13 @@
       this.schiffe.push({ ok, text, x, x0: x, y: -55, p: Math.random() * 6, typ: (this.gegnerNr = ((this.gegnerNr ?? -1) + 1) % 3), wert, hp: 2, blitz: 0, weg: false, offen: true });
     }
     // Kleine Splitter: nicht abschießbar, nur ausweichen. Jeder kratzt ein wenig am Leben.
-    splitterZug(dt) {
+    splitterZug(dt, boss) {
       const { B, H } = this.api.groesse();
       this.weh -= dt;
       if ((this.splitterZeit -= dt) <= 0) {
-        this.splitterZeit = { ruhig: 0.55, normal: 0.4, flott: 0.3 }[this.api.tempo()];
+        this.splitterZeit = { ruhig: 0.55, normal: 0.4, flott: 0.3 }[this.api.tempo()] * (boss ? 2.2 : 1);
         // Jeder dritte zielt ungefähr aufs Schiff, damit Stehenbleiben nicht sicher ist
-        const gezielt = Math.random() < 0.34, x = gezielt ? klemme(this.x + Math.random() * 60 - 30, 8, B - 8) : 8 + Math.random() * (B - 16);
+        const gezielt = !boss && Math.random() < 0.34, x = gezielt ? klemme(this.x + Math.random() * 60 - 30, 8, B - 8) : 8 + Math.random() * (B - 16);
         this.splitter.push({ x, y: -12, vx: gezielt ? 0 : Math.random() * 60 - 30, v: 130 + Math.random() * 110, t: Math.random() * 6 });
       }
       for (const k of this.splitter) {

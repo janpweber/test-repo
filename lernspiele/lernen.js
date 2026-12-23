@@ -53,12 +53,13 @@
     return a + hoch(b);
   };
 
-  function aufgabe(key, anzahl, rnd = Math.random) {
+  // reihe: beim Reihentraining steht die Reihenzahl immer hinten (3 · 7, 4 · 7, …)
+  function aufgabe(key, anzahl, rnd = Math.random, reihe = null) {
     const { art, a, b } = teile(key);
     let frage, richtig, wichtig = [], rest = [], erklaerung;
 
     if (art === 'm') {
-      const [x, y] = rnd() < 0.5 ? [a, b] : [b, a];
+      const [x, y] = reihe === b ? [a, b] : reihe === a ? [b, a] : rnd() < 0.5 ? [a, b] : [b, a];
       const w = x * y;
       frage = `${x} · ${y} = ?`;
       richtig = w;
@@ -123,6 +124,11 @@
   const GEWICHT = [10, 6, 3, 1.2, 0.5]; // je unsicherer (Stufe 0), desto häufiger
   const GLEICHZEITIG = 6; // so viele wacklige Aufgaben, bevor neue dazukommen
 
+  // 1×1: zwischen einzelnen Aufgaben kommt immer wieder eine ganze Reihe am Stück, der Reihe nach.
+  const REIHEN = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const REIHEN_LOS = { 7: 3, 8: 3, 6: 1.5, 9: 1.5 }; // 7er und 8er sitzen oft schlecht (übrige: 0,4)
+  const EINZELN = 3; // so viele gemischte Aufgaben vor der nächsten Reihe
+
   const leer = (jetzt = Date.now()) => ({ v: 1, start: jetzt, n: 0, items: {}, gruppen: {} });
 
   class Trainer {
@@ -133,6 +139,16 @@
       this.zug = 0;
       this.wieder = []; // { key, ab }: feste Wiederholungen in den nächsten Zügen
       this.zuletzt = [];
+      this.neueRunde();
+    }
+
+    neueRunde() { this.reihe = null; this.folge = []; this.einzeln = 0; }
+
+    // Welche Reihe als nächste drankommt: 7er und 8er bevorzugt, eigene Fehler noch stärker.
+    waehleReihe() {
+      const lose = REIHEN.map((r) => [r, r === this.letzteReihe ? 0 : (REIHEN_LOS[r] || 0.4) * (1 + 8 * (this.stand.gruppen[`r${r}`] || 0))]);
+      let z = this.rnd() * lose.reduce((s, [, n]) => s + n, 0);
+      return (lose.find(([, n]) => (z -= n) < 0) || lose[lose.length - 1])[0];
     }
 
     schwaeche(key) {
@@ -166,6 +182,24 @@
     naechste(thema) {
       const liste = THEMEN[thema];
       this.zug++;
+      this.inReihe = null;
+      if (thema === 'einmaleins') {
+        // Eine fällige Fehleraufgabe geht vor, erst dann beginnt die nächste Reihe
+        const offen = this.wieder.some((w) => w.ab <= this.zug && liste.includes(w.key) && w.key !== this.zuletzt[0]);
+        if (!this.folge.length && this.einzeln >= EINZELN && !offen) {
+          this.reihe = this.letzteReihe = this.waehleReihe();
+          this.folge = REIHEN.map((n) => `m:${Math.min(n, this.reihe)}:${Math.max(n, this.reihe)}`);
+          this.einzeln = 0;
+        }
+        if (this.folge.length) {
+          const k = this.folge.shift();
+          this.inReihe = this.reihe;
+          this.wieder = this.wieder.filter((w) => w.key !== k);
+          this.zuletzt = [k, ...this.zuletzt].slice(0, 2);
+          return k;
+        }
+        this.einzeln++;
+      }
       const faellig = this.wieder.filter((w) => w.ab <= this.zug && liste.includes(w.key) && w.key !== this.zuletzt[0])
         .sort((a, b) => a.ab - b.ab)[0];
       const bekannt = liste.filter((k) => this.stand.items[k]);

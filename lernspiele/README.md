@@ -26,6 +26,7 @@ Alle 12 Platten eine Aufgabe: erst die Frage, kurz danach darüber drei Antwortp
 Ist der Skill-Balken voll, kommt vor der nächsten Aufgabe ein Boss: Krake (Aufgabe → Ergebnis) oder Meteor-Koloss (Ergebnis → Rechnung) im Wechsel. Gefragt werden die wackligsten Aufgaben. Richtige Blase öffnet ein Angriffsfenster (2 s, Boss schießt dann nicht); nur dann sinkt der Energiebalken (ca. 10 Treffer). Besiegt: Pokal (bleibt beim Spieler), Leben voll.
 
 ## Wiederholung
+- 1×1: Nach je 3 gemischten Aufgaben kommt eine ganze Reihe am Stück (2·n bis 10·n). 7er und 8er bevorzugt, Reihen mit Fehlern noch stärker.
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.
 - Fehler: kommt nach 3 Aufgaben wieder, danach nochmal.
 - Schwäche überträgt sich auf die Gruppe (1×1-Reihe, Exponent, Basis).

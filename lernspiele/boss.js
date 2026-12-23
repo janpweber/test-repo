@@ -11,6 +11,7 @@
 
   const RUHE = 0.8, EINFLUG = 1.4, ENERGIE = 10, BOSS_Y = 235;
   const TREFFERPAUSE = 0.4; // so oft zählt ein Treffer im offenen Fenster höchstens
+  const REIF = 1;           // Sekunden, in denen neue Ergebnisse noch nicht getroffen werden können
   Jagd.prototype.neu = function (a) {
     neu.call(this, a);
     if (!this.bossFaellig) return;
@@ -25,13 +26,15 @@
     const b = this.boss, a = this.api.bossAufgabe(b.art === 'koloss', b.gefragt);
     b.gefragt.push(a.key);
     b.frage = { ...a, offen: true };
-    b.blasen = a.optionen.map((o, i) => ({ ...o, i, hp: 2, blitz: 0, x: 0, y: b.y + 60 }));
+    b.blasen = a.optionen.map((o, i) => ({ ...o, i, hp: 2, blitz: 0, x: 0, y: b.y + 60, reif: REIF }));
+    // Kein Fehlschuss aus Versehen: fliegende Schüsse verschwinden, Dauerfeuer endet, erst neu drücken
+    this.schuesse = []; this.feuerSperre = true;
   };
 
   // Schüsse des Bosses: gezielt auf das Schiff, langsam genug zum Ausweichen.
   Jagd.prototype.bossSchuss = function (winkel) {
     const b = this.boss;
-    const w = Math.atan2(this.y - b.y, this.x - b.x) + winkel, v = { ruhig: 190, normal: 235, flott: 280 }[this.api.tempo()] * this.bremse;
+    const w = Math.atan2(this.y - b.y, this.x - b.x) + winkel, v = { ruhig: 165, normal: 195, flott: 235 }[this.api.tempo()] * this.bremse;
     b.kugeln.push({ x: b.x, y: b.y + 30, vx: Math.cos(w) * v, vy: Math.sin(w) * v });
   };
 
@@ -43,7 +46,7 @@
     this.texteZug(dt);
     this.infoZeit -= dt; b.t += dt; b.blitz -= dt;
 
-    this.splitterZug(dt);
+    this.splitterZug(dt, true);
     b.x = B / 2 + Math.sin(b.t * 1.1) * Math.min(100, B * 0.22);
     if (b.t > RUHE) b.y += (Math.min(BOSS_Y, H * 0.34) - b.y) * Math.min(1, dt * 1.6);
     if (!b.frage && !b.besiegt && b.offen <= 0 && (b.warte -= dt) <= 0 && b.t > RUHE + EINFLUG) this.bossFrage();
@@ -53,14 +56,14 @@
     // Blasen kreisen unter dem Boss
     const n = b.blasen.length, breite = Math.min(B, 420);
     for (const q of b.blasen) {
-      q.blitz -= dt;
+      q.blitz -= dt; q.reif -= dt;
       const zx = (B - breite) / 2 + breite * (q.i + 0.5) / 3 + Math.sin(b.t * 0.9 + q.i * 2) * 16;
       const zy = Math.min(H * 0.6, b.y + 145) + Math.sin(b.t * 1.6 + q.i * 2.4) * 14;
       q.x = zx;
       q.y += (zy - q.y) * Math.min(1, dt * 4);
     }
     for (const s of this.schuesse) {
-      const q = n && b.blasen.find((k) => k.hp > 0 && Math.hypot(s.x - k.x, s.y - k.y) < 38);
+      const q = n && b.blasen.find((k) => k.hp > 0 && k.reif <= 0 && Math.hypot(s.x - k.x, s.y - k.y) < 38);
       if (!q) {
         if (Math.hypot(s.x - b.x, s.y - b.y) > 66) continue;
         s.weg = true; // bei geschlossenem Fenster prallt alles ab
@@ -87,7 +90,8 @@
         if (f.offen) { f.offen = false; this.api.bossAntwort(false, f, b.art === 'koloss', q.text); }
         this.api.ton('falsch');
         this.info = { frage: f.kopf, hinweis: 'Falsch. Weich aus!', falsch: true }; this.infoZeit = 2;
-        for (const w of [-0.4, -0.2, 0, 0.2, 0.4]) this.bossSchuss(w);
+        for (const w of [-0.45, 0, 0.45]) this.bossSchuss(w);
+        b.salve = 1.6; // nicht gleich die nächste Salve hinterher
       }
       break;
     }
@@ -98,9 +102,10 @@
     // Im Feuerfenster schweigt der Boss und holt danach kurz Luft.
     if (b.offen > 0) b.salve = 0.7;
     else if (b.t > RUHE + EINFLUG && !b.besiegt && (b.salve -= dt) <= 0) {
-      b.salve = { ruhig: 1.3, normal: 0.95, flott: 0.75 }[this.api.tempo()];
+      b.salve = { ruhig: 1.9, normal: 1.5, flott: 1.15 }[this.api.tempo()];
       b.salven = (b.salven || 0) + 1;
-      for (const w of b.salven % 3 ? [-0.13, 0, 0.13] : [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75]) this.bossSchuss(w);
+      // Lücken immer breiter als das Schiff
+      for (const w of b.salven % 3 ? [-0.13, 0, 0.13] : [-0.84, -0.42, 0, 0.42, 0.84]) this.bossSchuss(w);
     }
     for (const k of b.kugeln) {
       k.x += k.vx * dt; k.y += k.vy * dt;
@@ -166,11 +171,13 @@
       if (b.energie > 0) kasten(c, '#e5566d', x - 87, b.y - 85, 174 * b.energie / ENERGIE, 9, 4);
     }
     for (const q of b.blasen) {
+      c.globalAlpha = q.reif > 0 ? 0.45 : 1; // blass = noch nicht treffbar
       if (b.art === 'krake') stempel(c, 'blase', 42, G.blase, q.x, q.y);
       else stempel(c, 'brockenblase', 44, G.brockenBlase, q.x, q.y, Math.sin(b.t + q.i * 2) * 0.25);
       if (q.blitz > 0) oval(c, '#ffffffaa', q.x, q.y, 33);
       kasten(c, '#fff', q.x - 29, q.y - 14, 58, 28, 8);
       schrift(c, q.text, q.x, q.y, 52, 21, '#120a1f');
+      c.globalAlpha = 1;
     }
     const [farbe, rand] = b.art === 'krake' ? ['#c9a8ff', '#8a4dff'] : ['#ffb05c', '#ff4a1a'];
     for (const k of b.kugeln) stempel(c, 'kugel' + b.art, 18, G.kugel(farbe, rand), k.x, k.y);

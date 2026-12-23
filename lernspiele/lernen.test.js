@@ -79,6 +79,20 @@ test('nie zweimal dieselbe Aufgabe direkt hintereinander', () => {
   }
 });
 
+test('1×1: nach drei gemischten Aufgaben kommt eine ganze Reihe am Stück, meist 7er oder 8er', () => {
+  const zaehler = {};
+  for (let seed = 1; seed <= 300; seed++) {
+    const t = new L.Trainer(null, { rnd: zufall(seed * 7919) });
+    const runde = Array.from({ length: 15 }, () => { const k = t.naechste('einmaleins'); t.antwort(k, true); return { k, r: t.inReihe }; });
+    const reihe = runde.slice(3, 12);
+    const r = reihe[0].r;
+    assert.ok(r && reihe.every((x) => x.r === r));
+    assert.deepEqual(reihe.map((x) => L.aufgabe(x.k, 3, Math.random, r).frage), [2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `${n} · ${r} = ?`));
+    zaehler[r] = (zaehler[r] || 0) + 1;
+  }
+  assert.ok(zaehler[7] + zaehler[8] > 120, JSON.stringify(zaehler));
+});
+
 test('Zurücksetzen gewinnt gegen den älteren Stand', () => {
   const alt = { ...L.leer(1), n: 50 };
   const neu = L.leer(2);
