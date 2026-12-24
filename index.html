@@ -262,7 +262,7 @@ const EX = [
   { id:"kniehand", name:"Knie-Hand-Druck", group:"extra",
     goal:"Rumpfspannung durch Gegendruck, in Rückenlage",
     steps:["Variante 1: Ein Bein hoch (Hüfte und Knie je 90°), gegenüberliegende Hand aufs Knie, gegeneinander drücken, dann Seite wechseln","Variante 2: Beide Beine hoch, trotzdem nur eine Hand drückt","Variante 3: Wie 1, dazu Arm und Bein der Gegenseite ausstrecken, im Wechsel"],
-    cues:["Rücken flach, Bauchnabel zum Boden","Gegendruck, keine Bewegung","Zehen und Füße entspannt"],
+    cues:["Rücken flach, Bauchnabel zum Boden","Diagonal drücken: Hand gegen das Knie der Gegenseite","Gegendruck, keine Bewegung","Bei Variante 3: Arm und Bein nahe horizontal ausstrecken","Zehen und Füße entspannt"],
     params:[{k:"reps",l:"Wdh. je Seite",d:3,min:1,max:20,guess:true},{k:"hold",l:"Drücken (s)",d:10,min:3,max:60,guess:true},{k:"rest",l:"Pause (s)",d:5,min:0,max:60,guess:true}],
     phases(p){const a=[];for(const s of["links","rechts"])for(let i=1;i<=p.reps;i++){const inf=`Bein ${s}, Wdh. ${i} von ${p.reps}`;
       a.push({label:`Knie ${s} und Hand gegeneinander drücken`,sec:p.hold,kind:"hold",info:inf});
