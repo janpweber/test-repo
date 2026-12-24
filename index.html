@@ -126,7 +126,7 @@ details li{margin:3px 0}
 
   <section>
     <h2>Zusätzlich</h2>
-    <p class="muted small" style="margin:0">Dehnen und Ausfallschritt: Häufigkeit und Zählung in den 20 Minuten noch offen.</p>
+    <p class="muted small" style="margin:0">Dehnen, Ausfallschritt, Planks, Band und Stock: Häufigkeit und Zählung in den 20 Minuten noch offen.</p>
     <div id="listExtra"></div>
   </section>
 
@@ -179,7 +179,7 @@ const EX = [
   { id:"bruecke", name:"Brücke", group:"core",
     goal:"Gesäß und Rumpf, Lendenbereich aktiv",
     steps:["Rückenlage, Füße und Knie hüftbreit","Bauchnabel zum Boden, Rücken flach","Becken langsam anheben bis Bauch und Oberschenkel eine Gerade bilden","15 Sekunden halten","Langsam und kontrolliert absenken"],
-    cues:["Bauch bleibt eingezogen","Po-Muskeln aktiv","Füße drücken vollflächig in den Boden, alle 3 Punkte, rechter großer Zeh bleibt unten","Gewicht mittig, nicht nach rechts verlagern (Spiegel oder Hand am Becken)","Hoch und runter langsam"],
+    cues:["Becken kippen, bevor du hochgehst (sehr wichtig)","Variante: Beine weiter ausstrecken, Füße weiter weg, anstrengender für die Beine","Bauch bleibt eingezogen","Po-Muskeln aktiv","Füße drücken vollflächig in den Boden, alle 3 Punkte, rechter großer Zeh bleibt unten","Gewicht mittig, nicht nach rechts verlagern (Spiegel oder Hand am Becken)","Hoch und runter langsam"],
     params:[{k:"reps",l:"Wiederholungen",d:5,min:1,max:30,guess:true},{k:"hold",l:"Halten (s)",d:15,min:3,max:60},{k:"ramp",l:"Hoch/runter (s)",d:4,min:2,max:10,guess:true},{k:"rest",l:"Pause (s)",d:5,min:0,max:60,guess:true}],
     phases(p){const a=[];for(let i=1;i<=p.reps;i++){const inf=`Wiederholung ${i} von ${p.reps}`;
       a.push({label:"Becken langsam anheben",sec:p.ramp,kind:"move",info:inf},{label:"Halten, Gewicht mittig",sec:p.hold,kind:"hold",info:inf},{label:"Langsam absenken",sec:p.ramp,kind:"move",info:inf});
@@ -219,6 +219,46 @@ const EX = [
       if(p.hold)a.push({label:"Unten halten, Knie über Fuß",sec:p.hold,kind:"hold",info:inf});
       a.push({label:"Langsam hoch",sec:p.ramp,kind:"move",info:inf});
       if(p.rest&&!(s==="rechts"&&i===p.reps))a.push({label:i===p.reps?"Seite wechseln":"Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"plank", name:"Plank, klassisch", group:"extra",
+    goal:"Rumpfstabilität",
+    steps:["Unterarmstütz, Körper in einer Linie","Position halten"],
+    cues:["Körper gerade, kein Hohlkreuz","Bauch fest","Haltung genau vom Termin bestätigen lassen"],
+    params:[{k:"reps",l:"Wiederholungen",d:3,min:1,max:10,guess:true},{k:"hold",l:"Halten (s)",d:20,min:5,max:120,guess:true},{k:"rest",l:"Pause (s)",d:20,min:0,max:120,guess:true}],
+    phases(p){const a=[];for(let i=1;i<=p.reps;i++){const inf=`Wiederholung ${i} von ${p.reps}`;
+      a.push({label:"Plank halten",sec:p.hold,kind:"hold",info:inf});
+      if(i<p.reps&&p.rest)a.push({label:"Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"plankleicht", name:"Plank, leichtere Variante", group:"extra",
+    goal:"Rumpfstabilität, leichter (Liegestütz-Grundposition)",
+    steps:["Arme vorne durchgestreckt, Hände breit","Liegestütz-Grundposition, Körper in einer Linie","Position halten"],
+    cues:["Arme bleiben gestreckt","Körper gerade","Bauch fest"],
+    params:[{k:"reps",l:"Wiederholungen",d:3,min:1,max:10,guess:true},{k:"hold",l:"Halten (s)",d:20,min:5,max:120,guess:true},{k:"rest",l:"Pause (s)",d:20,min:0,max:120,guess:true}],
+    phases(p){const a=[];for(let i=1;i<=p.reps;i++){const inf=`Wiederholung ${i} von ${p.reps}`;
+      a.push({label:"Position halten",sec:p.hold,kind:"hold",info:inf});
+      if(i<p.reps&&p.rest)a.push({label:"Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"seitplank", name:"Seitlicher Plank", group:"extra",
+    goal:"Seitliche Rumpfmuskulatur",
+    steps:["Seitlich aufstützen, Körper in einer Linie","Position halten, dann Seite wechseln"],
+    cues:["Becken oben halten, nicht einsinken","Körper in einer Linie"],
+    params:[{k:"reps",l:"Wdh. je Seite",d:2,min:1,max:10,guess:true},{k:"hold",l:"Halten (s)",d:15,min:5,max:120,guess:true},{k:"rest",l:"Pause (s)",d:15,min:0,max:120,guess:true}],
+    phases(p){const a=[];for(const s of["links","rechts"])for(let i=1;i<=p.reps;i++){const inf=`Seite ${s}, Wdh. ${i} von ${p.reps}`;
+      a.push({label:`Seitstütz ${s} halten`,sec:p.hold,kind:"hold",info:inf});
+      if(p.rest&&!(s==="rechts"&&i===p.reps))a.push({label:"Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
+  { id:"band", name:"Elastikband, Zug nach unten", group:"extra",
+    goal:"Rumpf und Schulter kräftigen",
+    steps:["Band horizontal auf Schulterhöhe befestigen","Seitlich zum Befestigungspunkt stehen","Band langsam auf Hüfthöhe nach unten ziehen","Langsam zurück, dann andere Seite"],
+    cues:["Hüfte und Rumpf bleiben stabil","Langsam ziehen, langsam zurück","Knie nicht durchdrücken"],
+    params:[{k:"reps",l:"Wdh. je Seite",d:10,min:1,max:40,guess:true},{k:"ramp",l:"Ziehen/zurück (s)",d:3,min:1,max:10,guess:true},{k:"rest",l:"Seitenwechsel (s)",d:10,min:0,max:60,guess:true}],
+    phases(p){const a=[];for(const s of["links","rechts"]){for(let i=1;i<=p.reps;i++){const inf=`Seite ${s}, Wdh. ${i} von ${p.reps}`;
+      a.push({label:"Band nach unten ziehen",sec:p.ramp,kind:"move",info:inf},{label:"Langsam zurück",sec:p.ramp,kind:"move",info:inf});}
+      if(s==="links"&&p.rest)a.push({label:"Seite wechseln",sec:p.rest,kind:"rest",info:"Gleich Seite rechts"});}return a;} },
+  { id:"stock", name:"Mobilität mit Stock", group:"extra",
+    goal:"Rumpf lockern, dann Core-Stabilität",
+    steps:["Stehen, Stock hinter dem Rücken (wenn möglich)","Hüfte bleibt stabil","Lockerung: langsam nach links und rechts rotieren","Core: kurze Bewegungen, dann schneller"],
+    cues:["Hüfte dreht nicht mit","Knie nicht durchdrücken","Erst langsam, dann kurz und schneller"],
+    params:[{k:"slow",l:"Langsam: Drehungen",d:8,min:1,max:40,guess:true},{k:"sSec",l:"Dauer je Drehung (s)",d:3,min:1,max:10,guess:true},{k:"fast",l:"Schnell (s)",d:20,min:5,max:120,guess:true}],
+    phases(p){const a=[];for(let i=1;i<=p.slow;i++){const inf=`Lockerung ${i} von ${p.slow}`;
+      a.push({label:i%2?"Langsam nach links drehen":"Langsam nach rechts drehen",sec:p.sSec,kind:"move",info:inf});}
+      a.push({label:"Kurze, schnelle Drehungen, Hüfte stabil",sec:p.fast,kind:"hold",info:"Core-Stabilität"});return a;} },
   { id:"waerme", name:"Wärme-Entspannung", group:"other",
     goal:"Tiefe Muskelentspannung im unteren Rücken",
     steps:["Kirschkernkissen oder Wärmflasche in den Lendenbereich","Auf den Rücken legen, Beine hochlagern","Liegen bleiben, solange die Wärme durchstrahlt"],

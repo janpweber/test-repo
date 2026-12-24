@@ -40,6 +40,8 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 - **Dauer/Wdh.:** Halten 15 s; ❓ Anzahl Wiederholungen/Sätze
 - **Achten auf:** Bauch bleibt eingezogen; Po-Muskeln aktiv; Füße drücken vollflächig in den Boden; Hoch und Runter langsam; **Gewicht mittig**, Becken bleibt gerade (nicht zur rechten Seite verlagern)
 - **Fehler:** Hohlkreuz, Knie fallen nach innen/außen, Schwung; **Kontrolle:** Spiegel oder Hand am Becken (beides geht); alle 3 Fußpunkte beider Füße am Boden, **rechter großer Zeh hebt oft ab** → bewusst runterdrücken. **Tendenz rechts:** rechte Seite arbeitet mehr, links schwächer → links bewusst aktivieren, kann sich anstrengender anfühlen
+- **Variante A – Becken kippen (sehr wichtig):** Becken aktiv ankippen (Rücken flach, Bauchnabel zum Boden), bevor und während man hochgeht. ❓ Ist das die Standard-Anleitung für alle Brücken?
+- **Variante B – Beine weiter ausstrecken:** Füße weiter vom Gesäß weg aufstellen → anstrengender für die Beine. ❓ "auf der halb sein": gemeint ggf. auf der Ferse/Fußballen? Bitte klären.
 - **Offen:** ❓ Pause zwischen Wdh.? ❓ Atmung (weiteratmen?)
 
 ## 4. Beinheben in Rückenlage (Bein im 90°-Winkel)
@@ -102,6 +104,45 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 - **Fehler:** Knie nach innen (X), Knie über Zehen, zu kurzer Schritt, hinteres Knie setzt auf, Schwung
 - **Offen:** ❓ Zählt zu den täglichen 20 Min? ❓ Tiefe (Winkel vorne)? ❓ Oberkörper aufrecht? ❓ Hände (Hüfte/Seite)? ❓ Atmung?
 
+## 8. Plank, klassisch
+
+- **Ziel:** Rumpf-/Core-Stabilität
+- **Start:** Unterarmstütz (❓ Unterarme am Boden, Ellbogen unter den Schultern?), Körper in einer Linie
+- **Dauer/Wdh.:** ❓ Haltezeit, Wdh., Sätze
+- **Achten auf:** ❓ Körper gerade (kein Hohlkreuz, Po nicht hoch), Bauch fest, Nacken neutral
+
+## 9. Plank, leichtere Variante (Liegestütz-Grundposition)
+
+- **Ziel:** wie 8, leichter
+- **Start:** Arme vorne **durchgestreckt**, Hände **breit**, Liegestütz-Grundposition (hoher Stütz)
+- **Dauer/Wdh.:** ❓ Haltezeit, Wdh., Sätze
+- **Achten auf:** ❓ Körper in einer Linie, Bauch fest, Schultern nicht hochziehen
+
+## 10. Seitlicher Plank (Seitstütz)
+
+- **Ziel:** seitliche Rumpfmuskulatur
+- **Start:** Seitenlage, auf Unterarm/Hand gestützt, Körper in einer Linie ❓
+- **Dauer/Wdh.:** ❓ Haltezeit, beide Seiten, Sätze
+- **Achten auf:** ❓ Becken oben halten, nicht einsinken
+
+## 11. Elastikband, seitlicher Zug nach unten
+
+- **Ziel:** Rumpf/Schulter, ❓ Zielmuskulatur
+- **Start:** Elastikband horizontal auf **Schulterhöhe** befestigt; ❓ seitlich zum Befestigungspunkt stehen (bestätigen)
+- **Ablauf:** Band von Schulterhöhe diagonal/seitlich nach unten auf **Hüfthöhe** ziehen; **links und rechts**
+- **Dauer/Wdh.:** ❓ Wdh., Sätze, Bandstärke
+- **Achten auf:** ❓ Hüfte/Rumpf stabil, langsam zurück
+
+## 12. Mobilität mit Stock (Rumpfrotation)
+
+- **Ziel:** Lockerung, bei Variante B Core-Stabilität
+- **Start:** Stehen; Stock hinter dem Rücken (wenn möglich); **Hüfte bleibt stabil**
+- **Ablauf:**
+  - **A Lockerung:** langsam nach links und rechts rotieren
+  - **B Core-Stabilität:** **kurze** Bewegungen, dann **schneller**
+- **Dauer/Wdh.:** ❓ Wdh., Dauer
+- **Achten auf:** Hüfte rotiert nicht mit; ❓ Knie nicht durchdrücken (aktiv stehen)
+
 ## Trainingsplan (Stand 2026-12-17)
 
 - **Täglich ca. 20 Minuten** Übungen: Brücke (3), Beinheben (4), Fußkontakt (5)
@@ -129,7 +170,11 @@ Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ank
 7. Aktiv stehen: genaue Haltung (Füße, Knie, Becken, Bauch, Gewicht)?
 8. Dehnung (Übung 6): Dehngrenze, Knie, Zählung in 20 Min, Häufigkeit?
 9. Ausfallschritt (Übung 7): Haltezeit, Tiefe, Wdh., Zählung in 20 Min, Oberkörper/Hände?
-10. Stimmen die Beschreibungen? Worauf besonders achten?
+10. Planks (8–10): Haltezeit, Sätze, genaue Haltung; Seitstütz: Unterarm oder Hand?
+11. Band (11): seitlich zur Befestigung stehen? Zielmuskel, Wdh., Bandstärke?
+12. Brücke: "Beine weiter ausstrecken und auf der halb sein" – was war gemeint? Ist Becken kippen Standard?
+13. Stock-Rotation (12): Wdh., Tempo, Haltung?
+14. Stimmen die Beschreibungen? Worauf besonders achten?
 
 ## Spätere Idee: Erinnerungs-App
 
