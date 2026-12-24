@@ -149,10 +149,10 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 - **Start:** Rückenlage; Rücken bleibt flach (Becken ankippen, Bauchnabel zum Boden) – ❓ von dir vermutet, bei Termin bestätigen
 - **Variante 1:** linkes Bein hoch, Hüfte und Knie je **90°**; rechte Hand aufs linke Knie. Hand drückt das Knie nach unten, Knie drückt gegen die Hand (Gegendruck, keine Bewegung). Dann **spiegelverkehrt** (rechtes Bein, linke Hand).
 - **Variante 2:** **beide Beine** hoch (90°), aber nur **eine Hand** drückt gegen das Knie (weiterhin **diagonal**: Hand gegenüber dem Knie). Seitenwechsel.
-- **Variante 3 (Wechsel):** linkes Bein angewinkelt, rechte Hand drückt gegen das linke Knie; dabei **linker Arm und rechtes Bein ausstrecken (nahe horizontal)**. Im **Wechsel** (diagonal) mit der anderen Seite.
+- **Variante 3 (Wechsel):** linkes Bein angewinkelt, rechte Hand drückt gegen das linke Knie; dabei **linker Arm und rechtes Bein ausstrecken (nahe horizontal)**. Im **Wechsel**: nach jeder Wiederholung die Seite tauschen (diagonal).
 - **Dauer/Wdh.:** noch nicht festgelegt (Therapeutin hat keine Vorgabe genannt) ❓
 - **Achten auf:** Rücken flach, kein Hohlkreuz, Gegendruck ohne Bewegung, Zehen/Füße entspannt
-- **Offen:** ❓ Variante 3: Wechsel = nach jeder Wdh. Seite tauschen? ❓ Atmung
+- **Offen:** ❓ Atmung
 
 ## Trainingsplan (Stand 2026-12-17)
 
@@ -185,7 +185,7 @@ Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ank
 11. Band (11): seitlich zur Befestigung stehen? Zielmuskel, Wdh., Bandstärke?
 12. Brücke: "Beine weiter ausstrecken und auf der halb sein" – was war gemeint? Ist Becken kippen Standard?
 13. Stock-Rotation (12): Wdh., Tempo, Haltung?
-14. Knie-Hand-Druck (13): Haltezeit, Wdh. (nicht festgelegt); Rücken flach bestätigen; Variante 3: Wechsel genau?
+14. Knie-Hand-Druck (13): Haltezeit, Wdh. (nicht festgelegt); Rücken flach bestätigen
 15. Stimmen die Beschreibungen? Worauf besonders achten?
 
 ## Spätere Idee: Erinnerungs-App
