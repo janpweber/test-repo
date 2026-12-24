@@ -143,6 +143,17 @@ Legende Felder: **Ziel · Start · Ablauf · Dauer/Wdh. · Achten auf · Fehler 
 - **Dauer/Wdh.:** ❓ Wdh., Dauer
 - **Achten auf:** Hüfte rotiert nicht mit; ❓ Knie nicht durchdrücken (aktiv stehen)
 
+## 13. Knie-Hand-Druck in Rückenlage
+
+- **Ziel:** Rumpf-/Core-Spannung (isometrisch)
+- **Start:** Rückenlage; ❓ Rücken flach (Becken ankippen, Bauchnabel zum Boden)
+- **Variante 1:** linkes Bein hoch, Hüfte und Knie je **90°**; rechte Hand aufs linke Knie. Hand drückt das Knie nach unten, Knie drückt gegen die Hand (Gegendruck, keine Bewegung). Dann **spiegelverkehrt** (rechtes Bein, linke Hand).
+- **Variante 2:** **beide Beine** hoch (90°), aber nur **eine Hand** drückt gegen das Knie (gleiche Seite wie Variante 1: diagonal ❓). Seitenwechsel.
+- **Variante 3 (Wechsel):** linkes Bein angewinkelt, rechte Hand drückt gegen das linke Knie; dabei **linker Arm und rechtes Bein ausstrecken**. Im **Wechsel** (diagonal) mit der anderen Seite.
+- **Dauer/Wdh.:** ❓ Haltezeit des Drucks, Wdh., Sätze
+- **Achten auf:** ❓ Rücken flach, kein Hohlkreuz, Gegendruck ohne Bewegung, Zehen/Füße entspannt
+- **Offen:** ❓ Variante 3: Wechsel = nach jeder Wdh. Seite tauschen? Beine/Arme in der Luft (wie weit ausstrecken, Höhe)? ❓ Atmung
+
 ## Trainingsplan (Stand 2026-12-17)
 
 - **Täglich ca. 20 Minuten** Übungen: Brücke (3), Beinheben (4), Fußkontakt (5)
@@ -174,7 +185,8 @@ Rückenlage → Knie/Füße hüftbreit → Bauchnabel Richtung Boden, Becken ank
 11. Band (11): seitlich zur Befestigung stehen? Zielmuskel, Wdh., Bandstärke?
 12. Brücke: "Beine weiter ausstrecken und auf der halb sein" – was war gemeint? Ist Becken kippen Standard?
 13. Stock-Rotation (12): Wdh., Tempo, Haltung?
-14. Stimmen die Beschreibungen? Worauf besonders achten?
+14. Knie-Hand-Druck (13): Haltezeit, Wdh.; Variante 2: welche Hand/welches Knie; Variante 3: Wechsel genau?
+15. Stimmen die Beschreibungen? Worauf besonders achten?
 
 ## Spätere Idee: Erinnerungs-App
 

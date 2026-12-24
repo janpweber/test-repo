@@ -259,6 +259,14 @@ const EX = [
     phases(p){const a=[];for(let i=1;i<=p.slow;i++){const inf=`Lockerung ${i} von ${p.slow}`;
       a.push({label:i%2?"Langsam nach links drehen":"Langsam nach rechts drehen",sec:p.sSec,kind:"move",info:inf});}
       a.push({label:"Kurze, schnelle Drehungen, Hüfte stabil",sec:p.fast,kind:"hold",info:"Core-Stabilität"});return a;} },
+  { id:"kniehand", name:"Knie-Hand-Druck", group:"extra",
+    goal:"Rumpfspannung durch Gegendruck, in Rückenlage",
+    steps:["Variante 1: Ein Bein hoch (Hüfte und Knie je 90°), gegenüberliegende Hand aufs Knie, gegeneinander drücken, dann Seite wechseln","Variante 2: Beide Beine hoch, trotzdem nur eine Hand drückt","Variante 3: Wie 1, dazu Arm und Bein der Gegenseite ausstrecken, im Wechsel"],
+    cues:["Rücken flach, Bauchnabel zum Boden","Gegendruck, keine Bewegung","Zehen und Füße entspannt"],
+    params:[{k:"reps",l:"Wdh. je Seite",d:3,min:1,max:20,guess:true},{k:"hold",l:"Drücken (s)",d:10,min:3,max:60,guess:true},{k:"rest",l:"Pause (s)",d:5,min:0,max:60,guess:true}],
+    phases(p){const a=[];for(const s of["links","rechts"])for(let i=1;i<=p.reps;i++){const inf=`Bein ${s}, Wdh. ${i} von ${p.reps}`;
+      a.push({label:`Knie ${s} und Hand gegeneinander drücken`,sec:p.hold,kind:"hold",info:inf});
+      if(p.rest&&!(s==="rechts"&&i===p.reps))a.push({label:i===p.reps?"Seite wechseln":"Lösen, Pause",sec:p.rest,kind:"rest",info:inf});}return a;} },
   { id:"waerme", name:"Wärme-Entspannung", group:"other",
     goal:"Tiefe Muskelentspannung im unteren Rücken",
     steps:["Kirschkernkissen oder Wärmflasche in den Lendenbereich","Auf den Rücken legen, Beine hochlagern","Liegen bleiben, solange die Wärme durchstrahlt"],
