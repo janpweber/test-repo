@@ -26,7 +26,7 @@ Alle 12 Platten eine Aufgabe: erst die Frage, kurz danach darüber drei Antwortp
 Ist der Skill-Balken voll, kommt vor der nächsten Aufgabe ein Boss: Krake (Aufgabe → Ergebnis) oder Meteor-Koloss (Ergebnis → Rechnung) im Wechsel. Gefragt werden die wackligsten Aufgaben. Richtige Blase öffnet ein Angriffsfenster (2 s, Boss schießt dann nicht); nur dann sinkt der Energiebalken (ca. 10 Treffer). Besiegt: Pokal (bleibt beim Spieler), Leben voll.
 
 ## Eisturm Teilen
-Geteilt durch zweistellige Zahlen (11 bis 25), 5 Aufgaben je Runde, je 4 Sprünge: Zerlegung wählen (384 = 360 + 24), 360 : 12, 24 : 12, 30 + 2. Teiler mit Fehlern kommen öfter.
+Geteilt durch zweistellige Zahlen (11 bis 25), 4 Aufgaben je Runde, je 5 Sprünge: Was aus der 12er-Reihe passt in 52 (48, also 480)? Rest 528 − 480. Dann 480 : 12 und 48 : 12, Rechenweg als Belohnung, eine ähnliche Aufgabe ohne Hilfe. Teiler mit Fehlern kommen öfter.
 
 ## Wiederholung
 - 1×1: Nach je 3 gemischten Aufgaben kommt eine ganze Reihe am Stück (2·n bis 10·n). 7er und 8er bevorzugt, Reihen mit Fehlern noch stärker.

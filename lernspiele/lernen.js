@@ -124,48 +124,50 @@
     return { key, kopf: zahl(w), loesung: `${term(key)} = ${zahl(w)}`, optionen };
   }
 
-  // Vier Schritte zu z. B. 384 : 12: zerlegen (360 + 24), beide Teile teilen, zusammenführen.
+  // Schritte zu z. B. 528 : 12: Was aus der 12er-Reihe passt in 52 (48, also 480)? Rest 528 − 480 = 48.
+  // Dann beide Teile teilen, Rechenweg als Belohnung, zum Schluss eine ähnliche Aufgabe ohne Hilfe.
   function teilAufgabe(key, rnd = Math.random) {
     const d = teile(key).a;
     const zehner = 1 + Math.floor(rnd() * (d > 15 ? 3 : 4)), einer = 2 + Math.floor(rnd() * 8);
     const q = 10 * zehner + einer, gross = 10 * zehner * d, klein = einer * d, n = d * q;
-    const summe = ([x, y]) => `${zahl(x)} + ${zahl(y)}`;
-    const waehle = (liste, anzahl) => mischen(liste, rnd).slice(0, anzahl);
-    const optionen = (richtig, falsch) => mischen([{ text: richtig, ok: true }, ...falsch.map((t) => ({ text: t, ok: false }))], rnd);
-
-    // Falsche Zerlegungen: Summe stimmt, geht aber nicht auf – oder geht auf, ergibt aber nicht die Zahl.
-    const passtNicht = [[Math.floor(n / 10) * 10, n % 10], [gross - 10, klein + 10], [gross + 10, klein - 10]]
-      .filter(([x, y]) => x > 0 && y > 0 && (x % d || y % d));
-    const eine = waehle(passtNicht, 1)[0];
-    const andere = waehle([...passtNicht.filter((p) => p !== eine), [gross, klein + d], [gross, klein + 10]], 1)[0];
+    const vorne = Math.floor(n / 10), passt = zehner * d;
+    // Zwilling: gleiche Zehner, andere Einer
+    const andere = [2, 3, 4, 5, 6, 7, 8, 9].filter((e) => e !== einer);
+    const q2 = 10 * zehner + andere[Math.floor(rnd() * andere.length)], n2 = d * q2;
 
     const rechnen = (frage, wert, falsch, erklaerung, hinweis) => ({
       frage, loesung: zahl(wert), erklaerung, hinweis,
-      optionen: optionen(zahl(wert), [...new Set(falsch.filter((x) => x > 0 && x !== wert))].slice(0, 2).map(zahl)),
+      optionen: mischen([{ text: zahl(wert), ok: true },
+        ...mischen([...new Set(falsch.filter((x) => x > 0 && x !== wert))], rnd).slice(0, 2).map((x) => ({ text: zahl(x), ok: false }))], rnd),
     });
     const schritte = [
       {
-        frage: `${zahl(n)} = ?`, protokoll: `${zahl(n)} : ${d} → ?`,
-        loesung: summe([gross, klein]), hinweis: `Welche Zerlegung geht gut durch ${d}?`,
-        erklaerung: `${zahl(n)} = ${summe([gross, klein])}, beide Teile gehen durch ${d}`,
-        optionen: optionen(summe([gross, klein]), [summe(eine), summe(andere)]),
+        ...rechnen(`Was passt in ${vorne}?`, passt, [passt - d, passt + d, passt + 2 * d].slice(0, zehner > 1 ? 2 : 3),
+          `${zehner} · ${d} = ${passt} passt noch in ${vorne}`, `Größte Zahl der ${d}er-Reihe, die nicht drüber ist`),
+        protokoll: `Größte Zahl der ${d}er-Reihe bis ${vorne} → ?`,
       },
-      rechnen(`${zahl(gross)} : ${d} = ?`, 10 * zehner, [zehner, ...waehle([10 * zehner + 10, 10 * zehner - 10, 100 * zehner], 3)],
+      rechnen(`${zahl(n)} − ${zahl(gross)} = ?`, klein, [klein + 10, klein - 10, klein + 100],
+        `${zahl(n)} = ${zahl(gross)} + ${klein}`, 'Was bleibt übrig?'),
+      rechnen(`${zahl(gross)} : ${d} = ?`, 10 * zehner, [zehner, 10 * zehner + 10, 10 * zehner - 10, 100 * zehner],
         `${zahl(gross)} : ${d} = ${10 * zehner}, weil ${10 * zehner} · ${d} = ${zahl(gross)}`, 'Erster Teil'),
-      rechnen(`${klein} : ${d} = ?`, einer, waehle([einer + 1, einer - 1, einer + 2, 10 * einer], 4),
+      rechnen(`${klein} : ${d} = ?`, einer, [einer + 1, einer - 1, einer + 2, 10 * einer],
         `${klein} : ${d} = ${einer}, weil ${einer} · ${d} = ${klein}`, 'Zweiter Teil'),
-      rechnen(`${10 * zehner} + ${einer} = ?`, q, [zehner + einer, ...waehle([q + 10, q - 1, q + 1], 3)],
-        `${zahl(n)} : ${d} = ${q}`, 'Jetzt zusammenführen'),
+      rechnen(`${zahl(n2)} : ${d} = ?`, q2, [q2 + 10, q2 - 10, q2 + 1, q2 - 1],
+        `${zahl(n2)} : ${d} = ${q2}`, 'Jetzt du: ganz ohne Hilfe'),
     ];
     // Rechenzettel: was vor dem jeweiligen Schritt schon feststeht
-    const zettel = (i) => [
-      `${zahl(n)} : ${d} = ?`,
-      `${zahl(n)} = ${i > 0 ? summe([gross, klein]) : '… + …'}`,
-      ...(i > 0 ? [`${zahl(gross)} : ${d} = ${i > 1 ? 10 * zehner : '…'}`] : []),
-      ...(i > 1 ? [`${klein} : ${d} = ${i > 2 ? einer : '…'}`] : []),
+    const kopf = `${zahl(n)} : ${d} = ?`;
+    const zettel = [
+      [kopf, `${vorne} Zehner: wie oft ${d}?`],
+      [kopf, `${passt} passt → ${zahl(gross)}`, `${zahl(n)} = ${zahl(gross)} + …`],
+      [kopf, `${zahl(n)} = ${zahl(gross)} + ${klein}`, `${zahl(gross)} : ${d} = …`],
+      [kopf, `${zahl(n)} = ${zahl(gross)} + ${klein}`, `${zahl(gross)} : ${d} = ${10 * zehner}`, `${klein} : ${d} = …`],
+      [`✓ ${zahl(n)} : ${d} = ${q}`, `${zahl(n2)} : ${d} = ?`],
     ];
-    schritte.forEach((s, i) => Object.assign(s, { key, schritt: i, zettel: zettel(i) }));
-    return { key, n, d, q, ergebnis: `${zahl(n)} : ${d} = ${q}`, schritte };
+    schritte.forEach((s, i) => Object.assign(s, { key, schritt: i, zettel: zettel[i] }));
+    // Rechenweg als Belohnung, bevor es mit dem Zwilling weitergeht
+    schritte[4].belohnung = [`${zahl(n)} : ${d}`, `= ${zahl(gross)} : ${d} + ${klein} : ${d}`, `= ${10 * zehner} + ${einer}`, `= ${q}`];
+    return { key, n, d, q, n2, q2, ergebnis: `${zahl(n2)} : ${d} = ${q2}`, schritte };
   }
 
   const TAG = 864e5;
