@@ -93,6 +93,26 @@ test('1×1: nach drei gemischten Aufgaben kommt eine ganze Reihe am Stück, meis
   assert.ok(zaehler[7] + zaehler[8] > 120, JSON.stringify(zaehler));
 });
 
+test('Teilen: nur eine Zerlegung stimmt und geht auf, die Schritte führen zum Ergebnis', () => {
+  const num = (s) => Number(s.replace(/\u202f/g, ''));
+  for (let seed = 1; seed <= 2000; seed++) {
+    const rnd = zufall(seed * 7919), key = L.TEILER[seed % L.TEILER.length];
+    const a = L.teilAufgabe(key, rnd);
+    assert.equal(a.n / a.d, a.q);
+    for (const s of a.schritte) {
+      assert.equal(s.optionen.length, 3, `${a.ergebnis} ${s.frage}`);
+      assert.equal(new Set(s.optionen.map((o) => o.text)).size, 3, `${a.ergebnis} ${s.frage}`);
+    }
+    for (const o of a.schritte[0].optionen) {
+      const [x, y] = o.text.split(' + ').map(num);
+      assert.equal(x + y === a.n && x % a.d === 0 && y % a.d === 0, o.ok, `${a.ergebnis}: ${o.text}`);
+    }
+    const [, z, e, s] = a.schritte.map((x) => num(x.loesung.split(' + ')[0]));
+    assert.equal(z + e, a.q);
+    assert.equal(s, a.q);
+  }
+});
+
 test('Zurücksetzen gewinnt gegen den älteren Stand', () => {
   const alt = { ...L.leer(1), n: 50 };
   const neu = L.leer(2);

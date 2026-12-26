@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mathe-Lernspiele</title>
-<meta name="claude:search" content="Zwei Mathe-Lernspiele für die 5. Klasse: eine Weltraum-Jagd und ein Eisturm-Kletterspiel im Stil von Icy Tower. Man übt Potenzen, Quadratzahlen und das 1×1, indem man die richtige Antwort abschießt oder auf ihr landet. Schwierige Aufgaben kommen häufiger wieder, eine Übersicht zeigt, was schon sitzt. Dunkles Petrol mit Koralle und Eisblau.">
+<meta name="claude:search" content="Drei Mathe-Lernspiele für die 5. Klasse: eine Weltraum-Jagd und zwei Eisturm-Kletterspiele im Stil von Icy Tower. Man übt Potenzen, Quadratzahlen, das 1×1 und das Teilen durch zweistellige Zahlen, indem man die richtige Antwort abschießt oder auf ihr landet. Schwierige Aufgaben kommen häufiger wieder, eine Übersicht zeigt, was schon sitzt. Dunkles Petrol mit Koralle und Eisblau.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
@@ -123,6 +123,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
     <div class="spiele">
       <button class="karte" id="los-jagd"><canvas id="bild-jagd" aria-hidden="true"></canvas><span><b>Weltraum-Jagd (neu)</b><i>Schieß die Raumschiffe mit richtigen Rechnungen ab, lass die falschen ziehen.</i></span></button>
       <button class="karte" id="los-turbo"><canvas id="bild-turbo" aria-hidden="true"></canvas><span><b>Eisturm Turbo</b><i>Renn, spring, nimm die Wände mit und bleib im Bild.</i></span></button>
+      <button class="karte" id="los-teilen"><canvas id="bild-teilen" aria-hidden="true"></canvas><span><b>Eisturm Teilen (neu)</b><i>Geteilt durch zweistellige Zahlen: zerlegen, Teile rechnen, zusammenführen.</i></span></button>
     </div>
   </div>
   <section id="sitzt">
@@ -156,6 +157,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 <script src="lernen.js"></script>
 <script src="spiele.js"></script>
 <script src="turbo.js"></script>
+<script src="teilen.js"></script>
 <script src="grafik.js"></script>
 <script src="neon.js"></script>
 <script src="boss.js"></script>

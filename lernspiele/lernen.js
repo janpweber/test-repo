@@ -38,15 +38,20 @@
     return { art, a: +a, b: +b };
   };
 
+  // Teilen durch zweistellige Zahlen: je Teiler ein Lernstand (d:12), die Zahl wird jedes Mal neu gewürfelt.
+  const TEILER = [11, 12, 15, 20, 25, 13, 14, 16, 18, 17, 19].map((d) => `d:${d}`);
+
   // Gruppen, über die sich Schwächen übertragen: ganze Reihe beim 1×1, Exponent und Basis bei Potenzen.
   const gruppen = (key) => {
     const { art, a, b } = teile(key);
+    if (art === 'd') return [`d${a}`];
     if (art === 'm') return a === b ? [`r${a}`] : [`r${a}`, `r${b}`];
     return [`h${b}`, `b${a}`, `art-${art}`];
   };
 
   const kurz = (key) => {
     const { art, a, b } = teile(key);
+    if (art === 'd') return `: ${a}`;
     if (art === 'm') return `${a} · ${b}`;
     if (art === 's') return produkt(a, b);
     if (art === 'e') return `${a}ˣ = ${zahl(a ** b)}`;
@@ -119,6 +124,50 @@
     return { key, kopf: zahl(w), loesung: `${term(key)} = ${zahl(w)}`, optionen };
   }
 
+  // Vier Schritte zu z. B. 384 : 12: zerlegen (360 + 24), beide Teile teilen, zusammenführen.
+  function teilAufgabe(key, rnd = Math.random) {
+    const d = teile(key).a;
+    const zehner = 1 + Math.floor(rnd() * (d > 15 ? 3 : 4)), einer = 2 + Math.floor(rnd() * 8);
+    const q = 10 * zehner + einer, gross = 10 * zehner * d, klein = einer * d, n = d * q;
+    const summe = ([x, y]) => `${zahl(x)} + ${zahl(y)}`;
+    const waehle = (liste, anzahl) => mischen(liste, rnd).slice(0, anzahl);
+    const optionen = (richtig, falsch) => mischen([{ text: richtig, ok: true }, ...falsch.map((t) => ({ text: t, ok: false }))], rnd);
+
+    // Falsche Zerlegungen: Summe stimmt, geht aber nicht auf – oder geht auf, ergibt aber nicht die Zahl.
+    const passtNicht = [[Math.floor(n / 10) * 10, n % 10], [gross - 10, klein + 10], [gross + 10, klein - 10]]
+      .filter(([x, y]) => x > 0 && y > 0 && (x % d || y % d));
+    const eine = waehle(passtNicht, 1)[0];
+    const andere = waehle([...passtNicht.filter((p) => p !== eine), [gross, klein + d], [gross, klein + 10]], 1)[0];
+
+    const rechnen = (frage, wert, falsch, erklaerung, hinweis) => ({
+      frage, loesung: zahl(wert), erklaerung, hinweis,
+      optionen: optionen(zahl(wert), [...new Set(falsch.filter((x) => x > 0 && x !== wert))].slice(0, 2).map(zahl)),
+    });
+    const schritte = [
+      {
+        frage: `${zahl(n)} = ?`, protokoll: `${zahl(n)} : ${d} → ?`,
+        loesung: summe([gross, klein]), hinweis: `Welche Zerlegung geht gut durch ${d}?`,
+        erklaerung: `${zahl(n)} = ${summe([gross, klein])}, beide Teile gehen durch ${d}`,
+        optionen: optionen(summe([gross, klein]), [summe(eine), summe(andere)]),
+      },
+      rechnen(`${zahl(gross)} : ${d} = ?`, 10 * zehner, [zehner, ...waehle([10 * zehner + 10, 10 * zehner - 10, 100 * zehner], 3)],
+        `${zahl(gross)} : ${d} = ${10 * zehner}, weil ${10 * zehner} · ${d} = ${zahl(gross)}`, 'Erster Teil'),
+      rechnen(`${klein} : ${d} = ?`, einer, waehle([einer + 1, einer - 1, einer + 2, 10 * einer], 4),
+        `${klein} : ${d} = ${einer}, weil ${einer} · ${d} = ${klein}`, 'Zweiter Teil'),
+      rechnen(`${10 * zehner} + ${einer} = ?`, q, [zehner + einer, ...waehle([q + 10, q - 1, q + 1], 3)],
+        `${zahl(n)} : ${d} = ${q}`, 'Jetzt zusammenführen'),
+    ];
+    // Rechenzettel: was vor dem jeweiligen Schritt schon feststeht
+    const zettel = (i) => [
+      `${zahl(n)} : ${d} = ?`,
+      `${zahl(n)} = ${i > 0 ? summe([gross, klein]) : '… + …'}`,
+      ...(i > 0 ? [`${zahl(gross)} : ${d} = ${i > 1 ? 10 * zehner : '…'}`] : []),
+      ...(i > 1 ? [`${klein} : ${d} = ${i > 2 ? einer : '…'}`] : []),
+    ];
+    schritte.forEach((s, i) => Object.assign(s, { key, schritt: i, zettel: zettel(i) }));
+    return { key, n, d, q, ergebnis: `${zahl(n)} : ${d} = ${q}`, schritte };
+  }
+
   const TAG = 864e5;
   const MAX = 4;
   const GEWICHT = [10, 6, 3, 1.2, 0.5]; // je unsicherer (Stufe 0), desto häufiger
@@ -180,7 +229,7 @@
     }
 
     naechste(thema) {
-      const liste = THEMEN[thema];
+      const liste = thema === 'teilen' ? TEILER : THEMEN[thema];
       this.zug++;
       this.inReihe = null;
       if (thema === 'einmaleins') {
@@ -261,6 +310,6 @@
     return stand === b.stand ? b : a;
   };
 
-  root.Lernen = { THEMEN, mischeSpieler, umgekehrt, Trainer, aufgabe, kurz, teile, gruppen, leer, neuerer, zahl, hoch };
+  root.Lernen = { teilAufgabe, TEILER, THEMEN, mischeSpieler, umgekehrt, Trainer, aufgabe, kurz, teile, gruppen, leer, neuerer, zahl, hoch };
   if (typeof module !== 'undefined') module.exports = root.Lernen;
 })(globalThis);

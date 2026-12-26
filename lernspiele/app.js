@@ -1,9 +1,9 @@
 // Oberfläche, Spielrunde und Speichern.
 {
   const $ = (id) => document.getElementById(id);
-  const RUNDE = 15;
+  const RUNDEN = { jagd: 15, turbo: 15, teilen: 5 }; // Aufgaben je Runde; beim Teilen hat jede vier Schritte
   const LANGSAM = { jagd: 7, turbo: 9 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
-  const NAMEN = { jagd: 'Weltraum-Jagd', turbo: 'Eisturm Turbo' };
+  const NAMEN = { jagd: 'Weltraum-Jagd', turbo: 'Eisturm Turbo', teilen: 'Eisturm Teilen' };
   const touch = matchMedia('(pointer: coarse)').matches;
 
   // ---------- Speichern ----------
@@ -133,7 +133,7 @@
     $('sitzt-titel').textContent = wer ? `Was bei ${spieler[wer].name} schon sitzt` : 'Was schon sitzt';
     for (const b of $('themen').children) b.setAttribute('aria-pressed', b.dataset.thema === einst.thema);
     for (const b of $('tempi').children) b.setAttribute('aria-pressed', b.dataset.tempo === einst.tempo);
-    for (const name of ['jagd', 'turbo']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
+    for (const name of ['jagd', 'turbo', 'teilen']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
     if (einst.thema === 'einmaleins') {
       const z = [2, 3, 4, 5, 6, 7, 8, 9, 10];
       $('karte').className = 'felder gitter';
@@ -197,7 +197,7 @@
     groesse = { B: r.width / massstab, H: r.height / massstab };
   }
 
-  const kopfzeile = () => { $('stand').textContent = `${Math.min(RUNDE, lauf.nr)} von ${RUNDE} · ${lauf.punkte} Punkte`; };
+  const kopfzeile = () => { $('stand').textContent = `${Math.min(RUNDEN[lauf.name], lauf.nr)} von ${RUNDEN[lauf.name]} · ${lauf.punkte} Punkte`; };
 
   // Sichtbar zeichnet das Spiel das Schild; #tafel liest nur der Screenreader.
   function tafel(frage, hinweis, falsch) {
@@ -205,8 +205,29 @@
     $('frage').textContent = frage; $('hinweis').textContent = hinweis; $('tafel').classList.toggle('falsch', falsch);
   }
 
+  // Teilen: erst alle Schritte einer Aufgabe, dann wird sie gewertet und die nächste gestellt.
+  function naechsterSchritt() {
+    const teil = lauf.teil;
+    let vorher = '';
+    if (!teil || teil.i >= teil.schritte.length) {
+      if (teil) {
+        if (!teil.falsch) { trainer.antwort(teil.key, true); lauf.richtig++; lauf.serie++; }
+        lauf.beantwortet++; speichern(); kopfzeile();
+        vorher = `✓ ${teil.ergebnis}`;
+      }
+      if (lauf.nr >= RUNDEN[lauf.name]) return abschluss();
+      lauf.nr++;
+      lauf.teil = { ...Lernen.teilAufgabe(trainer.naechste('teilen')), i: 0, falsch: false };
+    }
+    lauf.aufgabe = { ...lauf.teil.schritte[lauf.teil.i++], vorher };
+    tafel(lauf.aufgabe.frage, '', false);
+    lauf.spiel.neu(lauf.aufgabe);
+    kopfzeile();
+  }
+
   function naechsteAufgabe() {
-    if (lauf.nr >= RUNDE) return abschluss();
+    if (lauf.name === 'teilen') return naechsterSchritt();
+    if (lauf.nr >= RUNDEN[lauf.name]) return abschluss();
     lauf.nr++;
     const key = trainer.naechste(einst.thema);
     lauf.aufgabe = Lernen.aufgabe(key, lauf.spiel.optionen(), Math.random, trainer.inReihe);
@@ -225,8 +246,18 @@
     punkte(n) { lauf.punkte += n; kopfzeile(); },
     antwort(ok, sekunden, grund = '', wahl = null) {
       const a = lauf.aufgabe;
+      lauf.protokoll.push({ frage: a.protokoll || a.frage, optionen: a.optionen, wahl, ok });
+      if (lauf.teil) {
+        // Ein Fehler in irgendeinem Schritt: dieser Teiler zählt als noch wackelig
+        if (ok) lauf.punkte += 50;
+        else {
+          if (!lauf.teil.falsch) { trainer.antwort(a.key, false); lauf.fehler.add(a.key); }
+          lauf.teil.falsch = true; lauf.serie = 0;
+        }
+        speichern(); ton(ok ? 'richtig' : 'falsch'); kopfzeile();
+        return;
+      }
       lauf.beantwortet++;
-      lauf.protokoll.push({ frage: a.frage, optionen: a.optionen, wahl, ok });
       trainer.antwort(a.key, ok, sekunden > LANGSAM[lauf.name]);
       speichern();
       ton(ok ? 'richtig' : 'falsch');
@@ -363,11 +394,11 @@
 
   function abschluss(verloren = false) {
     const { name, richtig, punkte, spiel, fehler, beantwortet, protokoll } = lauf;
-    const von = verloren ? beantwortet : RUNDE;
+    const von = verloren ? beantwortet : RUNDEN[name];
     lauf = null;
-    $('lob').textContent = verloren ? `${name === 'turbo' ? 'Abgestürzt' : 'Raumschiff kaputt'}, ${spieler[wer].name}!` : `${richtig === RUNDE ? 'Alles richtig' : richtig >= RUNDE * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
+    $('lob').textContent = verloren ? `${name === 'jagd' ? 'Raumschiff kaputt' : 'Abgestürzt'}, ${spieler[wer].name}!` : `${richtig === von && !verloren ? 'Alles richtig' : richtig >= RUNDEN[name] * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
     $('quote').textContent = `${richtig} von ${von}`;
-    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turbo' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
+    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name !== 'jagd' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;
     $('fehler').innerHTML = [...fehler].map((k) => feldHtml(k, Lernen.kurz(k))).join('');
     // Alle gerechneten Aufgaben in der Reihenfolge, in der sie kamen (Boss-Fragen eingeschlossen)
@@ -375,7 +406,7 @@
     $('liste-block').hidden = !protokoll.length;
     $('liste-titel').textContent = `Deine Aufgaben: ${protokoll.length} gerechnet, ${treffer} richtig, ${protokoll.length - treffer} falsch`;
     zeigeListe(protokoll);
-    const anderes = name === 'turbo' ? 'jagd' : 'turbo';
+    const anderes = name === 'jagd' ? 'turbo' : 'jagd';
     $('nochmal').onclick = () => starte(name);
     $('anderes').textContent = NAMEN[anderes] + ' spielen';
     $('anderes').onclick = () => starte(anderes);
@@ -398,6 +429,7 @@
   const heim = () => { lauf = null; zeige('start'); zeichneStart(); };
   $('los-jagd').onclick = () => starte('jagd');
   $('los-turbo').onclick = () => starte('turbo');
+  $('los-teilen').onclick = () => starte('teilen');
   $('ende').onclick = heim;
   $('heim').onclick = heim;
   $('halt').onclick = () => pausiere(true);

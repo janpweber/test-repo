@@ -27,24 +27,27 @@
       this.t = 0; this.kamera = -110; this.los = false; this.wunsch = 0; this.kante = 0; this.griff = null; this.halten = false;
       this.stufe = 0; this.ringe = 1; this.feder = 0; this.serie = 0;
       this.oben = 0; this.aufgabe = null; this.phase = 'klettern';
+      this.nahTempo = 0.5; this.maxSchneller = 6; this.obenFest = 58;
     }
     optionen() { return 3; }
+    stufenVor() { return STUFEN; }
     feld() { const { B } = this.api.groesse(), b = Math.min(B - 28, 540); return { b, x0: (B - b) / 2 }; }
     bildY(y) { return this.api.groesse().H - (y - this.kamera); }
 
     // Nächstes Stück Turm: Kletterplatten, Aufgabenboden, Antwortplatten.
     neu(a) {
-      for (let i = 1; i <= STUFEN; i++) {
+      const stufen = this.stufenVor(a);
+      for (let i = 1; i <= stufen; i++) {
         const w = 0.22 + Math.random() * 0.14, wurf = Math.random();
         this.platten.push({
           art: 'normal', y: this.oben + i * ABSTAND, w, x: w / 2 + Math.random() * (1 - w), nr: 1,
           ding: wurf < 0.14 ? 'ring' : wurf < 0.24 ? 'feder' : wurf < 0.6 ? 'stern' : null,
         });
       }
-      const boden = { art: 'boden', y: this.oben + (STUFEN + 1) * ABSTAND, x: 0.5, w: 1, nr: 1 };
+      const boden = { art: 'boden', y: this.oben + (stufen + 1) * ABSTAND, x: 0.5, w: 1, nr: 1 };
       const antworten = a.optionen.map((o, i) => ({ ...o, art: 'antwort', y: boden.y + ANTWORT_HOCH, x: (i + 0.5) / 3, w: 0.29, nr: 1 }));
       this.platten.push(boden, ...antworten);
-      this.aufgabe = { boden, y: boden.y + ANTWORT_HOCH, zeit: 0, offen: true, tafel: this.api.tafel(), loesung: a.erklaerung };
+      this.aufgabe = { boden, y: boden.y + ANTWORT_HOCH, zeit: 0, offen: true, tafel: this.api.tafel(), loesung: a.erklaerung, hinweis: a.hinweis };
       this.oben = boden.y + ANTWORT_HOCH;
     }
 
@@ -192,7 +195,7 @@
       if (a && this.frageZeigen()) a.seit = (a.seit || 0) + dt;
       if (beiAufgabe && a.offen) a.zeit += dt;
       // Der Turm scrollt von selbst, immer schneller. Wer unten aus dem Bild fällt, stürzt ab.
-      if (this.los) this.kamera += (SCROLL[this.api.tempo()] + Math.min(6, Math.floor(this.t / 20)) * 8) * (beiAufgabe ? 0.5 : 1) * dt;
+      if (this.los) this.kamera += (SCROLL[this.api.tempo()] + Math.min(this.maxSchneller, Math.floor(this.t / 20)) * 8) * (beiAufgabe ? this.nahTempo : 1) * dt;
       const soll = this.y - H * 0.45;
       if (soll > this.kamera) this.kamera += (soll - this.kamera) * Math.min(1, dt * 7);
       if (this.y < this.kamera - 40) this.abstuerzen();
@@ -231,13 +234,13 @@
     maleAufgabe(c) {
       const a = this.aufgabe;
       if (!a || !this.frageZeigen()) return;
-      const { B } = this.api.groesse(), f = this.feld(), oben = 58;
+      const { B } = this.api.groesse(), f = this.feld(), oben = this.obenFest;
       const y = Math.max(this.bildY(a.y), oben), mitte = y + 92, w = Math.min(B - 20, 440), x = B / 2;
       const falsch = !a.offen;
       kasten(c, '#041a2066', x - w / 2, mitte - 31, w, 70, 14);
       kasten(c, falsch ? '#ff7a62' : '#eefafa', x - w / 2, mitte - 35, w, 70, 14);
       schrift(c, a.tafel.frage, x, mitte - 9, w - 24, 32, '#041a20');
-      schrift(c, falsch ? 'Falsch. Rechne nochmal!' : 'Spring auf die Lösung', x, mitte + 20, w - 24, 14, '#041a20');
+      schrift(c, falsch ? 'Falsch. Rechne nochmal!' : a.hinweis || 'Spring auf die Lösung', x, mitte + 20, w - 24, 14, '#041a20');
       const auf = klemme(((a.seit || 0) - SPAETER) / 0.25, 0, 1);
       if (!auf && this.auf !== a.boden) return;
       c.globalAlpha = this.auf === a.boden ? 1 : auf;
