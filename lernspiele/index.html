@@ -87,6 +87,8 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 #reihenwahl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #reihenwahl button{background:var(--flaeche);border-radius:12px;padding:6px 0;line-height:1.25}
 #reihenwahl b{display:block;font-size:24px}
+#reihenwahl em{display:block;font-style:normal;font-size:11px;letter-spacing:1px;color:#ffd166}
+#reihenwahl button[aria-pressed=true] em{color:inherit}
 #reihenwahl small{color:var(--leise);font-size:12px}
 #reihenwahl button[aria-pressed=true]{background:#ff7a2a;color:#2b0a04}
 #reihenwahl button[aria-pressed=true] small{color:inherit}
@@ -135,7 +137,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
       <button class="karte" id="los-jagd"><canvas id="bild-jagd" aria-hidden="true"></canvas><span><b>Weltraum-Jagd (neu)</b><i>Schieß die Raumschiffe mit richtigen Rechnungen ab, lass die falschen ziehen.</i></span></button>
       <button class="karte" id="los-turbo"><canvas id="bild-turbo" aria-hidden="true"></canvas><span><b>Eisturm Turbo</b><i>Renn, spring, nimm die Wände mit und bleib im Bild.</i></span></button>
       <button class="karte" id="los-teilen"><canvas id="bild-teilen" aria-hidden="true"></canvas><span><b>Eisturm Teilen (neu)</b><i>Schriftlich teilen Schritt für Schritt, Ziffern aus dem Eis holen, Raketenflug.</i></span></button>
-      <button class="karte" id="los-auto"><canvas id="bild-auto" aria-hidden="true"></canvas><span><b>Reihen-Rallye (neu)</b><i>1×1-Reihen 2 bis 20 auf Zeit: richtige Spur wählen, Bestzeit jagen.</i></span></button>
+      <button class="karte" id="los-auto"><canvas id="bild-auto" aria-hidden="true"></canvas><span><b>Reihen-Rallye (neu)</b><i>1×1-Reihen 2 bis 20 auf Zeit: lenken, Turbo, neue Welten bei schweren Reihen.</i></span></button>
     </div>
   </div>
   <section id="sitzt">

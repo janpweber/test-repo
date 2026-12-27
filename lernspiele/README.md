@@ -29,7 +29,19 @@ Ist der Skill-Balken voll, kommt vor der nächsten Aufgabe ein Boss: Krake (Aufg
 Geteilt durch zweistellige Zahlen (11 bis 25), 3 Aufgaben je Runde, wie beim schriftlichen Teilen: Die Aufgabe steht im Turm, die 8 ist eingefroren. 12 in 52, 4 · 12, 52 − 48, die 8 durch dreimal Draufspringen befreien, am Ergebnis-Tor beide Ziffern selbst holen, 48 : 12, dann eine ähnliche Aufgabe ohne Hilfe und ein Raketenflug. Die Antworten liegen im Kletterweg. Teiler mit Fehlern kommen öfter.
 
 ## Reihen-Rallye
-1×1-Reihe 2 bis 20 (1· bis 20·) auf Zeit: links, Mitte, rechts wählen, danach beschleunigt das Auto. Falsch: Crash, Öl oder Matsch, immer 3 s. Der Rekord fährt als Rivale mit, ab 3 richtigen Turbo. Bestenliste (Top 5) je Reihe über alle Spieler dieses Geräts/Kontos.
+1×1-Reihe 2 bis 20 (1· bis 20·) auf Zeit. Tasten: links/rechts wechseln die Spur, TURBO rast durch das Ergebnis (ohne Turbo rollt das Auto langsam weiter). Die Aufgabe (z. B. „3 · 7“) steht fest über der Straße. Falsch: Crash, Öl oder Matsch, immer 3 s. Der Rekord fährt als Rivale mit. Bestenliste (Top 5) je Reihe über alle Spieler dieses Geräts/Kontos.
+
+Welten nach Schwierigkeit (Sterne in der Reihenwahl):
+
+| Stufe | Reihen | Welt |
+|---|---|---|
+| ★ | 2, 5, 10, 11, 20 | Blumenwiese |
+| ★★ | 3, 4, 15 | Wüstenschlucht |
+| ★★★ | 6, 9, 12 | Dschungel-Tempel |
+| ★★★★ | 7, 8, 14, 16 | Eisgipfel bei Nacht |
+| ★★★★★ | 13, 17, 18, 19 | Vulkanland |
+
+Bis 12 angelehnt an Fehlerquoten aus Schulstudien (6 bis 9 und 12 am schwersten), ab 13 geschätzt.
 
 ## Wiederholung
 - 1×1: Nach je 3 gemischten Aufgaben kommt eine ganze Reihe am Stück (2·n bis 10·n). 7er und 8er bevorzugt, Reihen mit Fehlern noch stärker.

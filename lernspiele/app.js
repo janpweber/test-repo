@@ -245,12 +245,12 @@
     $('reihenwahl').replaceChildren(...Array.from({ length: 19 }, (_, i) => {
       const r = i + 2, k = document.createElement('button'), beste = bestenliste(r)[0];
       k.dataset.reihe = r; k.setAttribute('aria-pressed', r === einst.reihe);
-      k.innerHTML = `<b>${r}</b><small>${beste ? Spiele.sek(beste.t) : '–'}</small>`;
+      k.innerHTML = `<b>${r}</b><em aria-label="Stufe ${Spiele.welt(r).stufe + 1} von 5">${'★'.repeat(Spiele.welt(r).stufe + 1)}</em><small>${beste ? Spiele.sek(beste.t) : '–'}</small>`;
       return k;
     }));
     $('besten-titel').textContent = `Bestenliste ${einst.reihe}er-Reihe`;
     zeigeBesten($('besten'), einst.reihe);
-    $('rallye-los').textContent = `${einst.reihe}er-Reihe fahren`;
+    $('rallye-los').textContent = `${einst.reihe}er-Reihe fahren: ${Spiele.welt(einst.reihe).name}`;
   }
   function waehleReihe() {
     if (!wer) return starte('auto');
