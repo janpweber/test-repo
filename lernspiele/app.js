@@ -292,6 +292,15 @@
     punkte(n) { lauf.punkte += n; kopfzeile(); },
     antwort(ok, sekunden, grund = '', wahl = null) {
       const a = lauf.aufgabe;
+      if (lauf.name === 'auto') {
+        // Nach einem Fehler wird dieselbe Aufgabe wiederholt: gewertet wird nur der erste Versuch
+        if (lauf.versucht === lauf.nr) {
+          if (ok) lauf.punkte += 50;
+          ton(ok ? 'richtig' : 'falsch'); kopfzeile();
+          return;
+        }
+        lauf.versucht = lauf.nr;
+      }
       lauf.protokoll.push({ frage: a.protokoll || a.frage, optionen: a.optionen, wahl, ok });
       if (lauf.teil) {
         // Ein Fehler in irgendeinem Schritt: dieser Teiler zählt als noch wackelig

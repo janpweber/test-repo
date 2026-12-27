@@ -29,7 +29,7 @@ Ist der Skill-Balken voll, kommt vor der nächsten Aufgabe ein Boss: Krake (Aufg
 Geteilt durch zweistellige Zahlen (11 bis 25), 3 Aufgaben je Runde, wie beim schriftlichen Teilen: Die Aufgabe steht im Turm, die 8 ist eingefroren. 12 in 52, 4 · 12, 52 − 48, die 8 durch dreimal Draufspringen befreien, am Ergebnis-Tor beide Ziffern selbst holen, 48 : 12, dann eine ähnliche Aufgabe ohne Hilfe und ein Raketenflug. Die Antworten liegen im Kletterweg. Teiler mit Fehlern kommen öfter.
 
 ## Reihen-Rallye
-1×1-Reihe 2 bis 20 (1· bis 20·) auf Zeit. Tasten: links/rechts wechseln die Spur, TURBO rast durch das Ergebnis (ohne Turbo rollt das Auto langsam weiter). Die Aufgabe (z. B. „3 · 7“) steht fest über der Straße. Falsch: Crash, Öl oder Matsch, immer 3 s. Der Rekord fährt als Rivale mit. Bestenliste (Top 5) je Reihe über alle Spieler dieses Geräts/Kontos.
+1×1-Reihe 2 bis 20 (1· bis 20·) auf Zeit. Tasten: links/rechts wechseln die Spur, TURBO rast durch das Ergebnis (ohne Turbo rollt das Auto langsam weiter). Oder direkt ein Schild antippen. Die Aufgabe (z. B. „3 · 7“) steht fest über der Straße, jede 5. (5·, 10·, 15·, 20·) ist hervorgehoben. Falsch: Crash, Öl oder Matsch, immer 1,5 s, danach dieselbe Aufgabe noch einmal. Der Rekord fährt als Rivale mit. Bestenliste (Top 5) je Reihe über alle Spieler dieses Geräts/Kontos.
 
 Welten nach Schwierigkeit (Sterne in der Reihenwahl):
 

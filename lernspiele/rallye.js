@@ -6,7 +6,7 @@
   const { klemme, form, oval, kasten, schrift } = root.Spiele.kit;
 
   const ANFAHRT = { normal: 5, turbo: 0.8 }; // Sekunden vom Schild bis zum Auto
-  const STRAFE = 3;   // Sekunden: Crash, Öl und Matsch kosten exakt gleich viel
+  const STRAFE = 1.5; // Sekunden: Crash, Öl und Matsch kosten exakt gleich viel
   const START = 3;    // Countdown
   const GELB = '#ffd166', DUNKEL = '#14202a', HELL = '#fff4e0', ROT = '#e5484d';
   const sek = (t) => `${t.toFixed(1).replace('.', ',')} s`;
@@ -147,7 +147,7 @@
 
   class Rallye {
     static anleitung(touch) {
-      return touch ? 'Lenke links oder rechts, dann TURBO!' : 'Pfeile links/rechts lenken, oben oder Leertaste: Turbo.';
+      return touch ? 'Tipp ein Schild an oder lenke + TURBO!' : 'Schild anklicken oder Pfeile + Leertaste.';
     }
     constructor(api) {
       this.api = api;
@@ -170,9 +170,18 @@
     gib() { // Turbo: in der jetzigen Spur durch das Ergebnis rasen
       if (!this.strafe && this.countdown <= 0 && this.aufgabe) this.gewaehlt = true;
     }
-    zeiger(art, x) {
+    // Wo die Hindernisse gerade stehen
+    brettY(m) { return m.hor + 48 + Math.pow(Math.min(1, this.weg), 1.25) * (m.autoY - 44 - (m.hor + 48)); }
+    zeiger(art, x, y) {
       if (art !== 'runter') return;
-      const { B, W } = this.masse(), teil = Math.floor((x - (B - W) / 2) / (W / 3));
+      const m = this.masse(), { B, W } = m;
+      if (y < m.tasteY - 10) { // direkt auf ein Schild getippt: hinlenken und durchfahren
+        if (this.strafe || this.countdown > 0 || !this.aufgabe) return;
+        const by = this.brettY(m), bahn = m.halb(by) * 2 / 3, spur = Math.round((x - B / 2) / bahn) + 1;
+        if (spur >= 0 && spur <= 2 && Math.abs(y - by) <= bahn * 0.33 + 24) { this.spur = spur; this.gib(); }
+        return;
+      }
+      const teil = Math.floor((x - (B - W) / 2) / (W / 3));
       if (teil <= 0) this.lenke(-1); else if (teil >= 2) this.lenke(1); else this.gib();
     }
     taste(code, runter) {
@@ -201,7 +210,11 @@
         s.t += dt;
         // Während der Strafe rollt man nur langsam wieder an
         this.rollen += dt * 420 * Math.max(0, (s.t - STRAFE * 0.55) / (STRAFE * 0.45)) * 0.5;
-        if (s.t >= STRAFE) { this.strafe = null; this.weg = 0; this.api.fertig(); }
+        if (s.t >= STRAFE) { // Dieselbe Aufgabe noch einmal, Schilder neu gemischt
+          const o = this.aufgabe.optionen.map((w) => [Math.random(), w]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+          this.aufgabe = { ...this.aufgabe, optionen: o };
+          this.strafe = null; this.weg = 0; this.gewaehlt = false;
+        }
         return;
       }
       const v = this.tempo();
@@ -210,8 +223,8 @@
       if (this.weg < 1) return;
       // Hindernis erreicht: es zählt die angesteuerte Spur
       const a = this.aufgabe, o = a.optionen[this.spur], ok = !!o.ok;
-      this.verlauf.push(`${a.frage.replace('?', a.loesung)}`);
       if (ok) {
+        this.verlauf.push(a.frage.replace('?', a.loesung));
         this.serie++; this.sprung = 0.5;
         this.vorbei = { spur: this.spur, text: o.text, y: this.masse().autoY };
         this.api.antwort(true, 0, '', null);
@@ -230,7 +243,7 @@
 
       // Hindernisse mit den Zahlen; keines wird vor der Entscheidung hervorgehoben
       if (this.aufgabe && this.countdown <= 0) {
-        const y0 = hor + 48, y = y0 + Math.pow(Math.min(1, this.weg), 1.25) * (autoY - 44 - y0);
+        const y = this.brettY(m);
         this.aufgabe.optionen.forEach((o, i) => {
           if (s && i === s.spur) return;
           this.maleHindernis(c, m, i, y, o.text);
@@ -284,15 +297,16 @@
       }
     }
 
+    // Jede 5. Aufgabe der Reihe (5·, 10·, 15·, 20·)
+    marke() { return this.nr > 0 && this.nr % 5 === 0; }
+
     maleHindernis(c, m, spur, y, text) {
       const x = m.x(spur, y), w = Math.min(96, m.halb(y) * 2 / 3 - 6), h = w * 0.66;
       oval(c, '#00000045', x, y + h * 0.62, w * 0.52, h * 0.16);
       for (const d of [-0.34, 0.34]) kasten(c, '#3a3a44', x + d * w - 3, y + h * 0.2, 6, h * 0.42, 2);
       kasten(c, DUNKEL, x - w / 2 - 2, y - h / 2 - 2, w + 4, h * 0.9 + 4, 11);
-      kasten(c, '#ffffff', x - w / 2, y - h / 2, w, h * 0.9, 9);
-      c.fillStyle = WELTEN[this.welt].rand[1];
-      for (let k = 0; k * 16 < w - 12; k++) c.fillRect(x - w / 2 + k * 16 + 6, y + h * 0.26, 8, h * 0.1);
-      schrift(c, text, x, y - h * 0.08, w - 6, Math.round(w * 0.42), DUNKEL);
+      kasten(c, this.marke() ? GELB : '#ffffff', x - w / 2, y - h / 2, w, h * 0.9, 9);
+      schrift(c, text, x, y - h * 0.04, w - 6, Math.round(w * 0.42), DUNKEL);
     }
 
     maleStrafe(c, m, autoX) {
@@ -300,7 +314,7 @@
       if (s.art === 'crash') {
         for (let i = 0; i < 9; i++) { const w = i * 0.7, r = 20 + s.t * 60; if (s.t < 1) oval(c, '#d9d9d9', autoX + Math.cos(w) * r, y - 30 + Math.sin(w) * r * 0.6, 7, 7); }
       } else if (s.art === 'matsch') {
-        c.globalAlpha = klemme((STRAFE - s.t) / 1, 0, 0.9);
+        c.globalAlpha = klemme((STRAFE - s.t) / 0.5, 0, 0.9);
         for (const [x, yy, r] of [[0.16, 0.34, 34], [0.82, 0.4, 46], [0.55, 0.76, 30], [0.9, 0.62, 22], [0.2, 0.62, 26], [0.6, 0.5, 18]]) {
           oval(c, '#6b3f1d', x * m.B, yy * m.H, r, r * 0.8); oval(c, '#6b3f1d', x * m.B + r, yy * m.H + r * 0.4, r * 0.35, r * 0.3);
         }
@@ -313,7 +327,7 @@
     maleRivale(c, m) {
       const rekord = this.api.rekord();
       if (!rekord || this.countdown > 0 || !this.aufgabe) return;
-      const ich = this.nr - 1 + (this.strafe ? 1 : this.weg), er = Math.min(20, this.zeit / rekord * 20);
+      const ich = this.nr - 1 + (this.strafe ? 0 : this.weg), er = Math.min(20, this.zeit / rekord * 20);
       const y = klemme(m.autoY - (er - ich) * 90, m.hor + 70, m.H - 100), spur = this.x > 1 ? 0 : 2;
       const g = klemme(m.halb(y) / m.halb(m.autoY), 0.5, 1) * 0.8, x = m.x(spur, y);
       c.globalAlpha = 0.65;
@@ -329,10 +343,21 @@
       const w = 190, h = 66, y = hor - 58;
       for (const s of [-1, 1]) kasten(c, '#3a3a44', B / 2 + s * (halb(hor) * 1.12) - 4, y + 20, 8, hor - y - 12, 3);
       kasten(c, '#3a3a44', B / 2 - halb(hor) * 1.12, y + 24, halb(hor) * 2.24, 8, 3);
+      const marke = this.marke();
+      if (marke) { // Strahlenkranz und pulsierender Rahmen
+        const cy = y + h / 2;
+        for (let i = 0; i < 14; i++) {
+          const r = this.t * 0.8 + i * Math.PI / 7;
+          vieleck(c, '#ffd16670', [[B / 2, cy], [B / 2 + Math.cos(r - 0.1) * 170, cy + Math.sin(r - 0.1) * 90], [B / 2 + Math.cos(r + 0.1) * 170, cy + Math.sin(r + 0.1) * 90]]);
+        }
+        const p = 8 + Math.sin(this.t * 8) * 3;
+        kasten(c, GELB, B / 2 - w / 2 - p, y - p, w + 2 * p, h + 2 * p, 22);
+      }
       kasten(c, DUNKEL, B / 2 - w / 2 - 4, y - 4, w + 8, h + 8, 18);
-      kasten(c, this.strafe ? '#ff9b8f' : GELB, B / 2 - w / 2, y, w, h, 14);
-      const text = this.strafe ? this.verlauf[this.verlauf.length - 1] : a.frage.replace(' = ?', '');
-      schrift(c, text, B / 2, y + h / 2 + 1, w - 14, this.strafe ? 34 : 46, DUNKEL);
+      kasten(c, this.strafe ? '#ff9b8f' : marke ? '#8b3ff0' : GELB, B / 2 - w / 2, y, w, h, 14);
+      // Nach einem Fehler bleibt das Ergebnis geheim: gleich wird dieselbe Aufgabe noch einmal gefahren
+      schrift(c, a.frage.replace(' = ?', ''), B / 2, y + h / 2 + 1, w - 56, 46, marke && !this.strafe ? '#ffffff' : DUNKEL);
+      if (marke) for (const d of [-1, 1]) schrift(c, '★', B / 2 + d * (w / 2 - 20), y + h / 2 + 1, 28, 28, GELB);
     }
 
     maleZeit(c, m) {
@@ -341,8 +366,8 @@
       schrift(c, sek(this.zeit), 8 + w / 2, 30, w - 10, 28, '#ffffff');
       schrift(c, `${Math.min(20, this.nr)} von 20`, 8 + w / 2, 56, w - 10, 14, '#c8d3dc');
       if (rekord) schrift(c, `Rekord ${sek(rekord)}`, 8 + w / 2, 75, w - 10, 13, '#9db4ff');
-      if (this.strafe) schrift(c, `Strafe ${STRAFE} s`, m.B / 2, m.hor + 34, 200, 22, '#ffffff');
-      const alt = this.verlauf.slice(this.strafe ? -4 : -3, this.strafe ? -1 : undefined);
+      if (this.strafe) schrift(c, `+${sek(STRAFE)} · Nochmal!`, m.B / 2, m.hor + 34, 220, 22, '#ffffff');
+      const alt = this.verlauf.slice(-3);
       if (!alt.length) return;
       kasten(c, '#14202ab0', m.B - w - 8, 8, w, 10 + alt.length * 20, 10);
       alt.forEach((z, i) => schrift(c, z, m.B - 8 - w / 2, 23 + i * 20, w - 8, 14, '#ffffff'));
