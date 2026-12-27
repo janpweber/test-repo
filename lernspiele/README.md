@@ -28,6 +28,9 @@ Ist der Skill-Balken voll, kommt vor der nächsten Aufgabe ein Boss: Krake (Aufg
 ## Eisturm Teilen
 Geteilt durch zweistellige Zahlen (11 bis 25), 3 Aufgaben je Runde, wie beim schriftlichen Teilen: Die Aufgabe steht im Turm, die 8 ist eingefroren. 12 in 52, 4 · 12, 52 − 48, die 8 durch dreimal Draufspringen befreien, 48 : 12, dann eine ähnliche Aufgabe ohne Hilfe und ein Raketenflug. Die Antworten liegen im Kletterweg. Teiler mit Fehlern kommen öfter.
 
+## Reihen-Rallye
+1×1-Reihe 2 bis 20 (1· bis 20·) auf Zeit: links, Mitte, rechts wählen, danach beschleunigt das Auto. Falsch: Crash, Öl oder Matsch, immer 3 s. Der Rekord fährt als Rivale mit, ab 3 richtigen Turbo. Bestenliste (Top 5) je Reihe über alle Spieler dieses Geräts/Kontos.
+
 ## Wiederholung
 - 1×1: Nach je 3 gemischten Aufgaben kommt eine ganze Reihe am Stück (2·n bis 10·n). 7er und 8er bevorzugt, Reihen mit Fehlern noch stärker.
 - Jede Aufgabe hat eine Stufe 0–4; je niedriger, desto häufiger.

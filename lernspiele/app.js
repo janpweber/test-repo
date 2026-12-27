@@ -1,9 +1,9 @@
 // Oberfläche, Spielrunde und Speichern.
 {
   const $ = (id) => document.getElementById(id);
-  const RUNDEN = { jagd: 15, turbo: 15, teilen: 3 }; // Aufgaben je Runde; beim Teilen hat jede fünf Antworten, die Eis-Ziffer und den Raketenflug
+  const RUNDEN = { jagd: 15, turbo: 15, teilen: 3, auto: 20 }; // Aufgaben je Runde; beim Teilen hat jede fünf Antworten, die Eis-Ziffer und den Raketenflug
   const LANGSAM = { jagd: 7, turbo: 9 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
-  const NAMEN = { jagd: 'Weltraum-Jagd', turbo: 'Eisturm Turbo', teilen: 'Eisturm Teilen' };
+  const NAMEN = { jagd: 'Weltraum-Jagd', turbo: 'Eisturm Turbo', teilen: 'Eisturm Teilen', auto: 'Reihen-Rallye' };
   const touch = matchMedia('(pointer: coarse)').matches;
 
   // ---------- Speichern ----------
@@ -14,7 +14,7 @@
   const alt = lies('lernspiele.stand');
   if (alt?.n && !Object.keys(spieler).length) spieler.erster = { name: 'Spieler 1', stand: alt };
 
-  const einst = { thema: 'potenzen', tempo: 'normal', schiff: 's1', ton: lies('lernspiele.ton') ?? true };
+  const einst = { reihe: 7, thema: 'potenzen', tempo: 'normal', schiff: 's1', ton: lies('lernspiele.ton') ?? true };
   const aktive = () => Object.entries(spieler).filter(([, p]) => !p.geloescht);
   let wer = null, stand = Lernen.leer(), trainer = new Lernen.Trainer(stand);
   function waehle(id) {
@@ -95,7 +95,7 @@
   }
 
   // ---------- Ansichten ----------
-  const zeige = (id) => { for (const m of ['start', 'spiel', 'ergebnis']) $(m).hidden = m !== id; scrollTo(0, 0); };
+  const zeige = (id) => { for (const m of ['start', 'reihen', 'spiel', 'ergebnis']) $(m).hidden = m !== id; scrollTo(0, 0); };
   const klasse = (key) => { const it = stand.items[key]; return !it ? '' : it.s < 2 ? 's1' : it.s < 4 ? 's2' : 's3'; };
   const WORT = { '': 'noch nicht dran', s1: 'wackelt', s2: 'wird besser', s3: 'sitzt' };
   const feldHtml = (key, text) => `<span class="${klasse(key)}" title="${WORT[klasse(key)]}">${text}</span>`;
@@ -133,7 +133,7 @@
     $('sitzt-titel').textContent = wer ? `Was bei ${spieler[wer].name} schon sitzt` : 'Was schon sitzt';
     for (const b of $('themen').children) b.setAttribute('aria-pressed', b.dataset.thema === einst.thema);
     for (const b of $('tempi').children) b.setAttribute('aria-pressed', b.dataset.tempo === einst.tempo);
-    for (const name of ['jagd', 'turbo', 'teilen']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
+    for (const name of ['jagd', 'turbo', 'teilen', 'auto']) { const { c, b, h } = leinwand($('bild-' + name)); if (b) Spiele.bilder[name](c, b, h); }
     if (einst.thema === 'einmaleins') {
       const z = [2, 3, 4, 5, 6, 7, 8, 9, 10];
       $('karte').className = 'felder gitter';
@@ -225,7 +225,51 @@
     kopfzeile();
   }
 
+  // ---------- Reihen-Rallye: Reihe wählen, Bestenliste je Reihe ----------
+  // Die besten Zeiten aller Spieler für eine Reihe
+  const bestenliste = (reihe) => aktive().flatMap(([id, p]) => (p.zeiten?.[reihe] || []).map((t) => ({ id, name: p.name, t })))
+    .sort((a, b) => a.t - b.t).slice(0, 5);
+  function zeigeBesten(ziel, reihe, neu) {
+    const liste = bestenliste(reihe);
+    ziel.replaceChildren(...(liste.length ? liste : [null]).map((e) => {
+      const li = document.createElement('li');
+      if (!e) { li.textContent = 'Noch keine Zeit. Fahr die erste!'; li.className = 'leer'; return li; }
+      const name = document.createElement('span'), zeit = document.createElement('b');
+      name.textContent = e.name; zeit.textContent = Spiele.sek(e.t);
+      li.append(name, zeit);
+      if (e.id === wer && e.t === neu) li.className = 'neu';
+      return li;
+    }));
+  }
+  function zeichneReihen() {
+    $('reihenwahl').replaceChildren(...Array.from({ length: 19 }, (_, i) => {
+      const r = i + 2, k = document.createElement('button'), beste = bestenliste(r)[0];
+      k.dataset.reihe = r; k.setAttribute('aria-pressed', r === einst.reihe);
+      k.innerHTML = `<b>${r}</b><small>${beste ? Spiele.sek(beste.t) : '–'}</small>`;
+      return k;
+    }));
+    $('besten-titel').textContent = `Bestenliste ${einst.reihe}er-Reihe`;
+    zeigeBesten($('besten'), einst.reihe);
+    $('rallye-los').textContent = `${einst.reihe}er-Reihe fahren`;
+  }
+  function waehleReihe() {
+    if (!wer) return starte('auto');
+    zeige('reihen'); zeichneReihen();
+  }
+  $('reihenwahl').onclick = (e) => { const k = e.target.closest('button'); if (k) { einst.reihe = Number(k.dataset.reihe); zeichneReihen(); } };
+
+  function naechsteRallye() {
+    if (lauf.nr >= RUNDEN.auto) return abschluss();
+    lauf.nr++;
+    const r = lauf.reihe, key = `m:${Math.min(lauf.nr, r)}:${Math.max(lauf.nr, r)}`;
+    lauf.aufgabe = Lernen.aufgabe(key, 3, Math.random, r);
+    tafel(lauf.aufgabe.frage, '', false);
+    lauf.spiel.neu(lauf.aufgabe);
+    kopfzeile();
+  }
+
   function naechsteAufgabe() {
+    if (lauf.name === 'auto') return naechsteRallye();
     if (lauf.name === 'teilen') return naechsterSchritt();
     if (lauf.nr >= RUNDEN[lauf.name]) return abschluss();
     lauf.nr++;
@@ -243,6 +287,8 @@
     tafel: () => lauf?.tafel,
     touch,
     ton,
+    reihe: () => lauf?.reihe,
+    rekord: () => lauf?.rekord,
     punkte(n) { lauf.punkte += n; kopfzeile(); },
     antwort(ok, sekunden, grund = '', wahl = null) {
       const a = lauf.aufgabe;
@@ -293,6 +339,7 @@
     zeige('spiel'); messen(); tasten.clear();
     lauf = { name, nr: 0, beantwortet: 0, richtig: 0, punkte: 0, serie: 0, fehler: new Set(), protokoll: [], pause: false };
     trainer.neueRunde();
+    if (name === 'auto') { lauf.reihe = einst.reihe; lauf.rekord = bestenliste(einst.reihe)[0]?.t; }
     lauf.spiel = new Spiele[name](api);
     messen();
     pausiere(false);
@@ -395,10 +442,21 @@
   function abschluss(verloren = false) {
     const { name, richtig, punkte, spiel, fehler, beantwortet, protokoll } = lauf;
     const von = verloren ? beantwortet : RUNDEN[name];
+    const { reihe, rekord } = lauf, zeit = name === 'auto' ? Math.round(spiel.zeit * 10) / 10 : 0;
+    if (name === 'auto') {
+      const zeiten = ((spieler[wer].zeiten ??= {})[reihe] ??= []);
+      zeiten.push(zeit); zeiten.sort((a, b) => a - b); zeiten.splice(5);
+      speichern();
+    }
     lauf = null;
+    $('rallye').hidden = name !== 'auto';
+    if (name === 'auto') {
+      $('rallye-zeit').textContent = `${reihe}er-Reihe in ${Spiele.sek(zeit)}${!rekord || zeit < rekord ? ' – neuer Rekord!' : ''}`;
+      zeigeBesten($('rallye-besten'), reihe, zeit);
+    }
     $('lob').textContent = verloren ? `${name === 'jagd' ? 'Raumschiff kaputt' : 'Abgestürzt'}, ${spieler[wer].name}!` : `${richtig === von && !verloren ? 'Alles richtig' : richtig >= RUNDEN[name] * 0.7 ? 'Starke Runde' : 'Geschafft'}, ${spieler[wer].name}!`;
     $('quote').textContent = `${richtig} von ${von}`;
-    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name !== 'jagd' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
+    $('punkte').textContent = `beim ersten Versuch richtig, ${punkte} Punkte${name === 'turbo' || name === 'teilen' ? `, Etage ${spiel.stufe} erreicht` : ''}`;
     $('nochmal-block').hidden = !fehler.size;
     $('fehler').innerHTML = [...fehler].map((k) => feldHtml(k, Lernen.kurz(k))).join('');
     // Alle gerechneten Aufgaben in der Reihenfolge, in der sie kamen (Boss-Fragen eingeschlossen)
@@ -408,6 +466,7 @@
     zeigeListe(protokoll);
     const anderes = name === 'jagd' ? 'turbo' : 'jagd';
     $('nochmal').onclick = () => starte(name);
+    $('reihe-neu').onclick = waehleReihe;
     $('anderes').textContent = NAMEN[anderes] + ' spielen';
     $('anderes').onclick = () => starte(anderes);
     zeige('ergebnis'); $('ergebnis').scrollIntoView(); if (!$('nochmal').disabled) $('nochmal').focus();
@@ -430,6 +489,9 @@
   $('los-jagd').onclick = () => starte('jagd');
   $('los-turbo').onclick = () => starte('turbo');
   $('los-teilen').onclick = () => starte('teilen');
+  $('los-auto').onclick = waehleReihe;
+  $('rallye-los').onclick = () => starte('auto');
+  $('reihen-heim').onclick = () => heim();
   $('ende').onclick = heim;
   $('heim').onclick = heim;
   $('halt').onclick = () => pausiere(true);

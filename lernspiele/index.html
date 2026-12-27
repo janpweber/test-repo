@@ -83,6 +83,17 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 #ergebnis button:disabled{opacity:.35;cursor:default}
 .gross{font-size:clamp(56px,14vw,96px);line-height:1;font-weight:800;color:var(--eis)}
 .reihe{display:flex;flex-wrap:wrap;gap:10px}
+#reihen .innen{display:grid;gap:18px;max-width:520px}
+#reihenwahl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#reihenwahl button{background:var(--flaeche);border-radius:12px;padding:6px 0;line-height:1.25}
+#reihenwahl b{display:block;font-size:24px}
+#reihenwahl small{color:var(--leise);font-size:12px}
+#reihenwahl button[aria-pressed=true]{background:#ff7a2a;color:#2b0a04}
+#reihenwahl button[aria-pressed=true] small{color:inherit}
+.besten{margin:10px 0;padding:0 0 0 1.6em;font-size:19px}
+.besten li span{display:inline-block;min-width:9em}
+.besten li.neu{color:var(--gelb)}
+.besten li.leer{list-style:none;margin-left:-1.6em;color:var(--leise);font-size:16px}
 @media(max-width:420px){.gitter span{font-size:13px}.karte canvas{height:190px}}
 @media(prefers-reduced-motion:reduce){.karte{transition:none}.karte:hover{transform:none}}
 </style>
@@ -124,6 +135,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
       <button class="karte" id="los-jagd"><canvas id="bild-jagd" aria-hidden="true"></canvas><span><b>Weltraum-Jagd (neu)</b><i>Schieß die Raumschiffe mit richtigen Rechnungen ab, lass die falschen ziehen.</i></span></button>
       <button class="karte" id="los-turbo"><canvas id="bild-turbo" aria-hidden="true"></canvas><span><b>Eisturm Turbo</b><i>Renn, spring, nimm die Wände mit und bleib im Bild.</i></span></button>
       <button class="karte" id="los-teilen"><canvas id="bild-teilen" aria-hidden="true"></canvas><span><b>Eisturm Teilen (neu)</b><i>Schriftlich teilen Schritt für Schritt, Ziffern aus dem Eis holen, Raketenflug.</i></span></button>
+      <button class="karte" id="los-auto"><canvas id="bild-auto" aria-hidden="true"></canvas><span><b>Reihen-Rallye (neu)</b><i>1×1-Reihen 2 bis 20 auf Zeit: richtige Spur wählen, Bestzeit jagen.</i></span></button>
     </div>
   </div>
   <section id="sitzt">
@@ -136,6 +148,16 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
   </section>
 </main>
 
+<main id="reihen" hidden>
+  <div class="innen">
+    <h1>Welche Reihe?</h1>
+    <div id="reihenwahl"></div>
+    <button class="stark" id="rallye-los"></button>
+    <div><h2 id="besten-titel"></h2><ol class="besten" id="besten"></ol></div>
+    <button class="still" id="reihen-heim">Zur Übersicht</button>
+  </div>
+</main>
+
 <main id="spiel" hidden>
   <div class="leiste"><button id="ende">Beenden</button><button id="halt">Pause</button><button id="ton" aria-pressed="true">Ton an</button><p id="stand"></p></div>
   <div id="tafel" aria-live="polite"><p id="frage"></p><p id="hinweis"></p></div>
@@ -146,6 +168,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
   <div class="innen">
     <h1 id="lob"></h1>
     <div><p class="gross" id="quote"></p><p id="punkte"></p></div>
+    <div id="rallye" hidden><h2 id="rallye-zeit"></h2><ol class="besten" id="rallye-besten"></ol><button class="still" id="reihe-neu">Andere Reihe wählen</button></div>
     <div id="liste-block"><h2 id="liste-titel"></h2><ol id="liste"></ol>
       <div id="korrektur" hidden><p id="k-frage"></p><form id="k-eingabe" class="reihe" autocomplete="off"></form><div id="k-optionen" class="reihe"></div></div>
       <p id="offen" hidden></p></div>
@@ -162,6 +185,7 @@ input{font:inherit;font-size:16px;min-height:44px;width:11em;max-width:100%;padd
 <script src="neon.js"></script>
 <script src="boss.js"></script>
 <script src="extras.js"></script>
+<script src="rallye.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
