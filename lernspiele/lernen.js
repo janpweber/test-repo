@@ -146,6 +146,11 @@
       rechnen(`${zehner} · ${d} = ?`, prod, [prod + d, prod - d, prod + 2, prod - 2], `${zehner} · ${d} = ${prod}`),
       rechnen(`${vorne} − ${prod} = ?`, rest, [rest + 1, rest - 1, rest + 2, rest + 10], `${vorne} − ${prod} = ${rest}`),
       rechnen(`${unten} : ${d} = ?`, einer, [einer + 1, einer - 1, einer + 2], `${einer} · ${d} = ${unten}`),
+      // Ergebnis-Tor: beide Ziffern selbst holen (auswahl gilt für die Korrektur am Ende)
+      {
+        ...rechnen(`${zahl(n)} : ${d} = ?`, q, [10 * einer + zehner, q + 10, q - 10, q + 1, q - 1], `${zahl(n)} : ${d} = ${q}`),
+        ziffern: mischen([...new Set([zehner, einer, ...mischen([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], rnd)])].slice(0, 3), rnd),
+      },
       rechnen(`${zahl(n2)} : ${d} = ?`, q2, [q2 + 10, q2 - 10, q2 + 1, q2 - 1], `${zahl(n2)} : ${d} = ${q2}`),
     ];
     const blatt = { n, d, zehner, einer, q, vorne, prod, rest, ziffer, unten, n2, q2 };

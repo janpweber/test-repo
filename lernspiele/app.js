@@ -1,7 +1,7 @@
 // Oberfläche, Spielrunde und Speichern.
 {
   const $ = (id) => document.getElementById(id);
-  const RUNDEN = { jagd: 15, turbo: 15, teilen: 3, auto: 20 }; // Aufgaben je Runde; beim Teilen hat jede fünf Antworten, die Eis-Ziffer und den Raketenflug
+  const RUNDEN = { jagd: 15, turbo: 15, teilen: 3, auto: 20 }; // Aufgaben je Runde; beim Teilen hat jede fünf Antworten, die Eis-Ziffer, das Ergebnis-Tor und den Raketenflug
   const LANGSAM = { jagd: 7, turbo: 9 }; // Sekunden, ab denen „richtig“ noch nicht als flüssig zählt
   const NAMEN = { jagd: 'Weltraum-Jagd', turbo: 'Eisturm Turbo', teilen: 'Eisturm Teilen', auto: 'Reihen-Rallye' };
   const touch = matchMedia('(pointer: coarse)').matches;

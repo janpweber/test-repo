@@ -103,7 +103,11 @@ test('Teilen: die Schritte entsprechen dem schriftlichen Teilen, dann folgt eine
       assert.equal(new Set(s.optionen.map((o) => o.text)).size, 3, `${a.n}:${a.d} ${s.frage}`);
       assert.equal(s.optionen.filter((o) => o.ok).length, 1);
     }
-    const [zehner, prod, rest, einer, zwilling] = a.schritte.map((s) => num(s.loesung));
+    const [zehner, prod, rest, einer, ergebnis, zwilling] = a.schritte.map((s) => num(s.loesung));
+    assert.equal(ergebnis, a.q);
+    const { ziffern } = a.schritte[4];
+    assert.equal(new Set(ziffern).size, 3);
+    assert.ok([...String(a.q)].every((z) => ziffern.includes(Number(z))));
     assert.equal(zehner, Math.floor(Math.floor(a.n / 10) / a.d));
     assert.equal(prod, zehner * a.d);
     assert.equal(rest, Math.floor(a.n / 10) - prod);

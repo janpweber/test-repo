@@ -9,7 +9,7 @@
   const ABSTAND = 95;  // wie im Turm: Höhe zwischen zwei Kletterplatten
   const HOCH = 150;    // Antwortplatten über dem Sims
   const SIMS = 880;    // Absprung vom Sims: reicht sicher auf die Antworten
-  const KLETTERN = [2, 3, 3, 5, 4]; // Platten vor jedem Schritt (am Anfang kurz, damit Aufgabe und Antworten ins Bild passen)
+  const KLETTERN = [2, 3, 3, 5, 2, 4]; // Platten vor jedem Schritt (am Anfang kurz, damit Aufgabe und Antworten ins Bild passen)
   const STAMPFEN = 3;  // so oft muss man auf den Eisblock springen
   const FALLZEIT = 0.9;
   const FLUG = 5;      // Sekunden Raketenflug
@@ -20,9 +20,10 @@
     kasten(c, '#bfeff5', x - w / 2 + 3, y - h / 2 + 3, w - 6, h - 6, w / 6);
   };
 
-  // Das Rechenblatt, 250 Einheiten breit. s.stand: welcher Schritt gerade gefragt ist (4 = alles fertig).
-  function maleBlatt(c, x, y, b, stand, geholt, faellt) {
-    const zeilen = [1, 1, 2, 3, 5][stand];
+  // Das Rechenblatt, 250 Einheiten breit. stand: welcher Schritt gefragt ist (4 = Ergebnis-Tor, 5 = fertig).
+  // Das Ergebnis oben bleibt leer, bis man die Ziffern am Tor selbst geholt hat (ergebnis).
+  function maleBlatt(c, x, y, b, stand, geholt, faellt, ergebnis = '') {
+    const zeilen = [1, 1, 2, 3, 5, 5][stand];
     const hoehe = 18 + zeilen * 28;
     kasten(c, '#eefafaf2', x, y, 250, hoehe, 12);
     const ziffern = String(b.n), L = ziffern.length, spalte = (i) => x + 34 + i * 19, reihe = (i) => y + 23 + i * 28;
@@ -34,8 +35,8 @@
     if (!runter) kasten(c, ROT, spalte(0) - 9, reihe(0) + 14, spalte(L - 2) - spalte(0) + 18, 3, 1);
     schrift(c, `: ${b.d} =`, spalte(L - 1) + 46, reihe(0), 70, 21, TINTE);
     const e1 = spalte(L - 1) + 96;
-    schrift(c, stand >= 1 ? String(b.zehner) : '_', e1, reihe(0), 30, 27, stand >= 1 ? GRUEN : BLASS);
-    schrift(c, stand >= 4 ? String(b.einer) : '_', e1 + 19, reihe(0), 30, 27, stand >= 4 ? GRUEN : BLASS);
+    const oben = stand >= 5 ? String(b.q) : ergebnis;
+    for (let i = 0; i < 2; i++) schrift(c, oben[i] ?? '_', e1 + i * 19, reihe(0), 30, 27, oben[i] ? GRUEN : BLASS);
     if (stand >= 2) {
       const laenge = String(b.prod).length;
       schrift(c, '−', spalte(L - 1 - laenge) - 19, reihe(1), 24, 24, TINTE);
@@ -64,7 +65,7 @@
       this.obenFest = 215;   // vorab gezeigte Antworten sitzen unter dem Rechenblatt
       this.ringe = 2;
       this.blatt = null; this.nr = 0; this.karte = null; this.eis = null; this.flug = null; this.geholt = false;
-      this.fall = null; this.angefasst = true; // kein „Renn los!“-Schild, die Aufgabe steht sofort da
+      this.fall = null; this.tor = null; this.angefasst = true; // kein „Renn los!“-Schild, die Aufgabe steht sofort da
     }
 
     platten_(anzahl) {
@@ -87,7 +88,7 @@
     }
 
     neu(a) {
-      this.blatt = a.blatt; this.nr = a.schritt; this.geholt = false; this.eis = null; this.fall = null;
+      this.blatt = a.blatt; this.nr = a.schritt; this.geholt = false; this.eis = null; this.fall = null; this.tor = null;
       this.obenFest = a.schritt ? 215 : 285;
       this.platten_(KLETTERN[a.schritt]);
       if (a.schritt === 3) {
@@ -99,11 +100,67 @@
         this.eis = { x: (m.links + m.letzte - f.x0) / f.b, y: p.y, platte: p, risse: 0, a };
         p.risse = 0;
         this.aufgabe = null;
-      } else this.antwortStufe(a);
+      } else if (a.schritt === 4) this.torStufe(a);
+      else this.antwortStufe(a);
       // Vor der ähnlichen Aufgabe steht das fertige Blatt da
-      if (a.schritt === 4) {
+      if (a.schritt === 5) {
         this.karte = { t: 0 };
         this.griff = null; this.halten = false;
+      }
+    }
+
+    // Das Ergebnis-Tor: drei Ziffernplatten über dem Sims, in der richtigen Reihenfolge anspringen
+    torStufe(a) {
+      this.antwortStufe({ frage: '', optionen: a.ziffern.map((z) => ({ text: String(z) })) });
+      this.tor = { y: this.oben, soll: String(this.blatt.q), eingabe: '', fehler: null, offen: false, t: 0 };
+    }
+
+    ziffer_(p) {
+      const t = this.tor;
+      if (p.text === t.soll[t.eingabe.length]) {
+        t.eingabe += p.text;
+        this.meldung(`${p.text} passt!`);
+        this.api.ton('sprung');
+      } else {
+        t.fehler ??= (t.eingabe + p.text).padEnd(2, '…');
+        this.meldung(`Nicht die ${p.text}!`, '#ff9b8f');
+        this.api.ton('falsch');
+      }
+      funken(this.funken, this.feld().x0 + p.x * this.feld().b, this.bildY(p.y), ['#ffffff', '#ffe08a'], 12);
+      if (t.eingabe === t.soll) return this.torAuf();
+      // Zurück auf den Sims: jede Ziffer ist ein eigener Sprung (auch zweimal dieselbe)
+      this.auf = null; this.waehlt = false; this.y = p.y - 1; this.vy = -60;
+    }
+
+    torAuf() {
+      const t = this.tor, sims = this.aufgabe.boden;
+      t.offen = true;
+      this.api.antwort(!t.fehler, this.aufgabe.zeit, '', t.fehler);
+      for (const q of this.platten) if (q.art === 'antwort') this.truemmer.push({ ...q, v: 0, t: 1.2 });
+      this.platten = this.platten.filter((q) => q.art !== 'antwort');
+      this.platten.push({ art: 'start', y: t.y, x: 0.5, w: 1, nr: 1 });
+      this.aufgabe = null; this.auf = null; this.waehlt = false; this.letzte = t.y;
+      // Durchs offene Tor nach oben
+      this.y = sims.y; this.vy = 1300;
+      this.meldung('Tor offen!');
+    }
+
+    maleTor(c) {
+      const t = this.tor, { B } = this.api.groesse(), b = this.blatt, oben = this.bildY(t.y + 175), x = B / 2;
+      kasten(c, '#7fd3e0', x - 120, oben, 240, 120, 22);
+      schrift(c, `${b.n} : ${b.d} =`, x, oben + 17, 210, 19, TINTE);
+      if (t.offen) {
+        kasten(c, '#ffe9a8', x - 100, oben + 32, 200, 88, 14);
+        kasten(c, '#bfeff5', x - 140, oben + 32, 40, 88, 8); kasten(c, '#bfeff5', x + 100, oben + 32, 40, 88, 8);
+        schrift(c, String(b.q), x, oben + 74, 180, 54, GRUEN);
+        return;
+      }
+      kasten(c, TINTE, x - 100, oben + 32, 200, 88, 14);
+      for (let i = 0; i < 2; i++) {
+        const fx = x - 40 + i * 80;
+        kasten(c, '#bfeff5', fx - 28, oben + 40, 56, 72, 10);
+        if (t.eingabe[i]) schrift(c, t.eingabe[i], fx, oben + 77, 46, 48, GRUEN);
+        else { c.setLineDash([5, 5]); c.lineWidth = 3; c.strokeStyle = '#04191f80'; c.strokeRect(fx - 19, oben + 50, 38, 52); c.setLineDash([]); }
       }
     }
 
@@ -138,6 +195,7 @@
     }
 
     maleWelt(c) {
+      if (this.tor) this.maleTor(c);
       for (const p of this.platten) {
         if (p.art !== 'tafel') continue;
         const y = this.bildY(p.y);
@@ -183,6 +241,7 @@
     }
 
     antworten(p) {
+      if (this.tor) return this.ziffer_(p);
       if (!p.ok) return super.antworten(p);
       const auf = this.aufgabe, f = this.feld();
       if (auf.offen) this.api.antwort(true, auf.zeit); else this.api.punkte(30);
@@ -194,7 +253,7 @@
       this.auf = tritt; this.vy = 0; this.aufgabe = null; this.letzte = p.y; this.waehlt = false;
       funken(this.funken, f.x0 + p.x * f.b, this.bildY(p.y), ['#ffffff', '#ffe08a', '#c9f3f5'], 24);
       this.meldung('Richtig!');
-      if (this.nr === 4) this.abheben(); else this.api.fertig();
+      if (this.nr === 5) this.abheben(); else this.api.fertig();
     }
 
     abheben() {
@@ -245,6 +304,7 @@
       }
       if (this.flug) return this.fliegen(dt, tasten);
       if (this.fall && (this.fall.t += dt) >= FALLZEIT) this.fall = null;
+      if (this.tor?.offen && (this.tor.t += dt) > 1.6) { this.tor = null; return this.api.fertig(); }
       // Auf der Aufgabentafel wartet der Turm, solange man stampft
       if (this.eis && this.auf === this.eis.platte) this.los = false;
       super.schritt(dt, tasten);
@@ -254,6 +314,7 @@
     maleAufgabe(c) {
       const a = this.aufgabe;
       if (!a || !this.frageZeigen()) return;
+      if (this.tor) a.frage = `Hol die ${this.tor.eingabe ? 'zweite' : 'erste'} Ziffer!`;
       const { B } = this.api.groesse(), f = this.feld(), y = Math.max(this.bildY(a.y), this.obenFest), w = Math.min(B - 20, 440);
       // Am Anfang steht die Frage direkt unter der Aufgabe, sonst unter den Antworten
       const erste = this.nr === 0, oben = erste ? y - 70 : y + 52;
@@ -275,7 +336,7 @@
       let unten = 8;
       const x0 = Math.max(188, B - 258), mass = Math.min(1, (B - x0 - 8) / 250);
       c.save(); c.translate(x0, 8); c.scale(mass, mass);
-      if (this.nr < 4) unten += maleBlatt(c, 0, 0, b, this.nr, this.geholt, !!this.fall);
+      if (this.nr < 5) unten += maleBlatt(c, 0, 0, b, this.nr, this.geholt, !!this.fall, this.tor?.eingabe);
       else {
         kasten(c, '#eefafaf2', 0, 0, 250, 66, 12);
         schrift(c, `✓ ${b.n} : ${b.d} = ${b.q}`, 125, 20, 236, 18, GRUEN);
@@ -317,7 +378,7 @@
       c.fillStyle = '#041a20d8'; c.fillRect(0, 0, B, H);
       kasten(c, '#ffe08a', links, y - 10, w, 330, 18);
       schrift(c, 'Geschafft!', x, y + 20, w - 24, 28, TINTE);
-      maleBlatt(c, x - 125, y + 46, b, 4, true);
+      maleBlatt(c, x - 125, y + 46, b, 5, true);
       schrift(c, `${b.n} : ${b.d} = ${b.q}  ✓`, x, y + 228, w - 24, 30, GRUEN);
       schrift(c, 'Jetzt du allein.', x, y + 264, w - 24, 19, TINTE);
       if (t > 1) schrift(c, 'Tippen: weiter', x, y + 296, w - 24, 15, TINTE);
