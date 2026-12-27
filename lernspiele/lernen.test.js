@@ -93,7 +93,7 @@ test('1×1: nach drei gemischten Aufgaben kommt eine ganze Reihe am Stück, meis
   assert.ok(zaehler[7] + zaehler[8] > 120, JSON.stringify(zaehler));
 });
 
-test('Teilen: Reihe, Rest und Teile führen zum Ergebnis, dann folgt eine ähnliche Aufgabe', () => {
+test('Teilen: die Schritte entsprechen dem schriftlichen Teilen, dann folgt eine ähnliche Aufgabe', () => {
   const num = (s) => Number(s.replace(/\u202f/g, ''));
   for (let seed = 1; seed <= 2000; seed++) {
     const rnd = zufall(seed * 7919), key = L.TEILER[seed % L.TEILER.length];
@@ -103,11 +103,12 @@ test('Teilen: Reihe, Rest und Teile führen zum Ergebnis, dann folgt eine ähnli
       assert.equal(new Set(s.optionen.map((o) => o.text)).size, 3, `${a.n}:${a.d} ${s.frage}`);
       assert.equal(s.optionen.filter((o) => o.ok).length, 1);
     }
-    const [passt, rest, zehner, einer, zwilling] = a.schritte.map((s) => num(s.loesung));
-    assert.ok(passt % a.d === 0 && passt <= Math.floor(a.n / 10) && passt + a.d > Math.floor(a.n / 10));
-    assert.equal(passt * 10 + rest, a.n);
-    assert.equal(zehner + einer, a.q);
-    assert.equal(a.n / a.d, a.q);
+    const [zehner, prod, rest, einer, zwilling] = a.schritte.map((s) => num(s.loesung));
+    assert.equal(zehner, Math.floor(Math.floor(a.n / 10) / a.d));
+    assert.equal(prod, zehner * a.d);
+    assert.equal(rest, Math.floor(a.n / 10) - prod);
+    assert.equal(rest * 10 + a.n % 10, einer * a.d);
+    assert.equal(zehner * 10 + einer, a.n / a.d);
     assert.equal(a.n2 / a.d, zwilling);
     assert.notEqual(zwilling, a.q);
   }

@@ -124,50 +124,33 @@
     return { key, kopf: zahl(w), loesung: `${term(key)} = ${zahl(w)}`, optionen };
   }
 
-  // Schritte zu z. B. 528 : 12: Was aus der 12er-Reihe passt in 52 (48, also 480)? Rest 528 − 480 = 48.
-  // Dann beide Teile teilen, Rechenweg als Belohnung, zum Schluss eine ähnliche Aufgabe ohne Hilfe.
+  // Schritte zu z. B. 528 : 12 wie beim schriftlichen Teilen: 12 in 52 (4-mal), 4 · 12 = 48, 52 − 48 = 4,
+  // die 8 herunterholen, 48 : 12 = 4. Danach eine ähnliche Aufgabe ohne Hilfe.
   function teilAufgabe(key, rnd = Math.random) {
     const d = teile(key).a;
     const zehner = 1 + Math.floor(rnd() * (d > 15 ? 3 : 4)), einer = 2 + Math.floor(rnd() * 8);
-    const q = 10 * zehner + einer, gross = 10 * zehner * d, klein = einer * d, n = d * q;
-    const vorne = Math.floor(n / 10), passt = zehner * d;
+    const q = 10 * zehner + einer, n = d * q;
+    const vorne = Math.floor(n / 10), prod = zehner * d, rest = vorne - prod, ziffer = n % 10, unten = einer * d;
     // Zwilling: gleiche Zehner, andere Einer
     const andere = [2, 3, 4, 5, 6, 7, 8, 9].filter((e) => e !== einer);
     const q2 = 10 * zehner + andere[Math.floor(rnd() * andere.length)], n2 = d * q2;
 
-    const rechnen = (frage, wert, falsch, erklaerung, hinweis) => ({
-      frage, loesung: zahl(wert), erklaerung, hinweis,
+    const rechnen = (frage, wert, falsch, erklaerung, protokoll) => ({
+      frage, protokoll, loesung: zahl(wert), erklaerung,
       optionen: mischen([{ text: zahl(wert), ok: true },
         ...mischen([...new Set(falsch.filter((x) => x > 0 && x !== wert))], rnd).slice(0, 2).map((x) => ({ text: zahl(x), ok: false }))], rnd),
     });
     const schritte = [
-      {
-        ...rechnen(`Was passt in ${vorne}?`, passt, [passt - d, passt + d, passt + 2 * d].slice(0, zehner > 1 ? 2 : 3),
-          `${zehner} · ${d} = ${passt} passt noch in ${vorne}`, `Größte Zahl der ${d}er-Reihe, die nicht drüber ist`),
-        protokoll: `Größte Zahl der ${d}er-Reihe bis ${vorne} → ?`,
-      },
-      rechnen(`${zahl(n)} − ${zahl(gross)} = ?`, klein, [klein + 10, klein - 10, klein + 100],
-        `${zahl(n)} = ${zahl(gross)} + ${klein}`, 'Was bleibt übrig?'),
-      rechnen(`${zahl(gross)} : ${d} = ?`, 10 * zehner, [zehner, 10 * zehner + 10, 10 * zehner - 10, 100 * zehner],
-        `${zahl(gross)} : ${d} = ${10 * zehner}, weil ${10 * zehner} · ${d} = ${zahl(gross)}`, 'Erster Teil'),
-      rechnen(`${klein} : ${d} = ?`, einer, [einer + 1, einer - 1, einer + 2, 10 * einer],
-        `${klein} : ${d} = ${einer}, weil ${einer} · ${d} = ${klein}`, 'Zweiter Teil'),
-      rechnen(`${zahl(n2)} : ${d} = ?`, q2, [q2 + 10, q2 - 10, q2 + 1, q2 - 1],
-        `${zahl(n2)} : ${d} = ${q2}`, 'Jetzt du: ganz ohne Hilfe'),
+      rechnen(`Wie oft passt ${d} in ${vorne}?`, zehner, [zehner - 1, zehner + 1, zehner + 2],
+        `${zehner} · ${d} = ${prod} passt noch in ${vorne}`, `${vorne} : ${d} → ?`),
+      rechnen(`${zehner} · ${d} = ?`, prod, [prod + d, prod - d, prod + 2, prod - 2], `${zehner} · ${d} = ${prod}`),
+      rechnen(`${vorne} − ${prod} = ?`, rest, [rest + 1, rest - 1, rest + 2, rest + 10], `${vorne} − ${prod} = ${rest}`),
+      rechnen(`${unten} : ${d} = ?`, einer, [einer + 1, einer - 1, einer + 2], `${einer} · ${d} = ${unten}`),
+      rechnen(`${zahl(n2)} : ${d} = ?`, q2, [q2 + 10, q2 - 10, q2 + 1, q2 - 1], `${zahl(n2)} : ${d} = ${q2}`),
     ];
-    // Rechenzettel: was vor dem jeweiligen Schritt schon feststeht
-    const kopf = `${zahl(n)} : ${d} = ?`;
-    const zettel = [
-      [kopf, `${vorne} Zehner: wie oft ${d}?`],
-      [kopf, `${passt} passt → ${zahl(gross)}`, `${zahl(n)} = ${zahl(gross)} + …`],
-      [kopf, `${zahl(n)} = ${zahl(gross)} + ${klein}`, `${zahl(gross)} : ${d} = …`],
-      [kopf, `${zahl(n)} = ${zahl(gross)} + ${klein}`, `${zahl(gross)} : ${d} = ${10 * zehner}`, `${klein} : ${d} = …`],
-      [`✓ ${zahl(n)} : ${d} = ${q}`, `${zahl(n2)} : ${d} = ?`],
-    ];
-    schritte.forEach((s, i) => Object.assign(s, { key, schritt: i, zettel: zettel[i] }));
-    // Rechenweg als Belohnung, bevor es mit dem Zwilling weitergeht
-    schritte[4].belohnung = [`${zahl(n)} : ${d}`, `= ${zahl(gross)} : ${d} + ${klein} : ${d}`, `= ${10 * zehner} + ${einer}`, `= ${q}`];
-    return { key, n, d, q, n2, q2, ergebnis: `${zahl(n2)} : ${d} = ${q2}`, schritte };
+    const blatt = { n, d, zehner, einer, q, vorne, prod, rest, ziffer, unten, n2, q2 };
+    schritte.forEach((s, i) => Object.assign(s, { key, schritt: i, blatt }));
+    return { key, ...blatt, ergebnis: `${zahl(n2)} : ${d} = ${q2}`, schritte };
   }
 
   const TAG = 864e5;
