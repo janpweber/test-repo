@@ -256,12 +256,13 @@
       turm(c, f.x0, f.b, H, this.kamera);
       for (const p of this.platten) {
         const y = this.bildY(p.y);
-        if (y < -60 || y > H + 20 || p.art === 'antwort') continue;
+        if (y < -60 || y > H + 20 || p.art === 'antwort' || p.art === 'tafel') continue;
         platte(c, px(p.x), y, p.w * f.b, p.text, p.an);
         if (p.ding) this.ding(c, px(p.x), y - 26, p.ding);
       }
       for (const p of this.truemmer) { c.globalAlpha = Math.min(1, p.t); platte(c, px(p.x), this.bildY(p.y), p.w * f.b, p.text); }
       c.globalAlpha = 1;
+      this.maleWelt?.(c);
       this.maleAufgabe(c);
       if (this.phase === 'klettern') pinguin(c, px(this.x), this.bildY(this.y), this.blick, this.t, !this.auf ? 'luft' : Math.abs(this.vx) > 30 ? 'lauf' : '');
       funkenZug(c, this.funken, dt);

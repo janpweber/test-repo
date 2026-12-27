@@ -1,6 +1,6 @@
 // Eisturm Teilen: Variante des Turms. Geteilt durch zweistellige Zahlen wie beim schriftlichen Teilen.
-// Die Antwortplatten liegen im Kletterweg, die letzte Ziffer steckt im Eis, nach jeder Aufgabe geht es
-// im Raketenflug nach oben. Das Rechenblatt oben rechts füllt sich Schritt für Schritt.
+// Die Aufgabe steht im Turm, die letzte Ziffer ist eingefroren und wird durch Draufspringen befreit.
+// Die Antwortplatten liegen im Kletterweg, nach jeder Aufgabe geht es im Raketenflug nach oben. Das Rechenblatt oben rechts füllt sich Schritt für Schritt.
 (function (root) {
   'use strict';
   const { klemme, form, oval, kasten, schrift, funken, platte } = root.Spiele.kit;
@@ -9,12 +9,19 @@
   const ABSTAND = 95;  // wie im Turm: Höhe zwischen zwei Kletterplatten
   const HOCH = 150;    // Antwortplatten über dem Sims
   const SIMS = 880;    // Absprung vom Sims: reicht sicher auf die Antworten
-  const KLETTERN = [4, 3, 3, 5, 4]; // Platten vor jedem Schritt (beim vierten: bis zum Eisblock)
+  const KLETTERN = [2, 3, 3, 5, 4]; // Platten vor jedem Schritt (am Anfang kurz, damit Aufgabe und Antworten ins Bild passen)
+  const STAMPFEN = 3;  // so oft muss man auf den Eisblock springen
+  const FALLZEIT = 0.9;
   const FLUG = 5;      // Sekunden Raketenflug
   const TINTE = '#041a20', GRUEN = '#17703f', ROT = '#d9553f', BLASS = '#04191f40';
 
+  const eisblock = (c, x, y, w, h) => {
+    kasten(c, '#7fd3e0', x - w / 2, y - h / 2, w, h, w / 5);
+    kasten(c, '#bfeff5', x - w / 2 + 3, y - h / 2 + 3, w - 6, h - 6, w / 6);
+  };
+
   // Das Rechenblatt, 250 Einheiten breit. s.stand: welcher Schritt gerade gefragt ist (4 = alles fertig).
-  function maleBlatt(c, x, y, b, stand, geholt) {
+  function maleBlatt(c, x, y, b, stand, geholt, faellt) {
     const zeilen = [1, 1, 2, 3, 5][stand];
     const hoehe = 18 + zeilen * 28;
     kasten(c, '#eefafaf2', x, y, 250, hoehe, 12);
@@ -22,7 +29,8 @@
     const z = (t, ende, r, farbe = TINTE) => [...String(t)].forEach((q, i, a) => schrift(c, q, spalte(ende - a.length + 1 + i), reihe(r), 30, 27, farbe));
     const strich = (von, bis, r) => kasten(c, TINTE, spalte(von) - 10, reihe(r) + 13, spalte(bis) - spalte(von) + 20, 3, 1);
     const runter = stand >= 4 || geholt;
-    [...ziffern].forEach((q, i) => schrift(c, q, spalte(i), reihe(0), 30, 27, i === L - 1 && !runter ? BLASS : TINTE));
+    if (!runter) eisblock(c, spalte(L - 1), reihe(0), 19, 27);
+    [...ziffern].forEach((q, i) => schrift(c, q, spalte(i), reihe(0), 30, 27, i === L - 1 && !runter ? '#3c7480' : TINTE));
     if (!runter) kasten(c, ROT, spalte(0) - 9, reihe(0) + 14, spalte(L - 2) - spalte(0) + 18, 3, 1);
     schrift(c, `: ${b.d} =`, spalte(L - 1) + 46, reihe(0), 70, 21, TINTE);
     const e1 = spalte(L - 1) + 96;
@@ -37,7 +45,7 @@
     }
     if (stand >= 3 && geholt || stand >= 4) {
       z(b.rest, L - 2, 2);
-      z(b.ziffer, L - 1, 2, stand === 3 ? ROT : TINTE);
+      if (!faellt) z(b.ziffer, L - 1, 2, stand === 3 ? ROT : TINTE);
     } else if (stand === 3) z(b.rest, L - 2, 2);
     if (stand >= 4) {
       schrift(c, '−', spalte(L - String(b.unten).length) - 19, reihe(3), 24, 24, TINTE);
@@ -56,6 +64,7 @@
       this.obenFest = 215;   // vorab gezeigte Antworten sitzen unter dem Rechenblatt
       this.ringe = 2;
       this.blatt = null; this.nr = 0; this.karte = null; this.eis = null; this.flug = null; this.geholt = false;
+      this.fall = null; this.angefasst = true; // kein „Renn los!“-Schild, die Aufgabe steht sofort da
     }
 
     platten_(anzahl) {
@@ -78,21 +87,81 @@
     }
 
     neu(a) {
-      this.blatt = a.blatt; this.nr = a.schritt; this.geholt = false; this.eis = null;
+      this.blatt = a.blatt; this.nr = a.schritt; this.geholt = false; this.eis = null; this.fall = null;
+      this.obenFest = a.schritt ? 215 : 285;
       this.platten_(KLETTERN[a.schritt]);
       if (a.schritt === 3) {
-        // Erst die Ziffer aus dem Eis holen, dann kommen die Antworten
-        const links = Math.random() < 0.5, p = { art: 'normal', y: this.oben + ABSTAND, x: links ? 0.24 : 0.76, w: 0.42, nr: 1 };
+        // Erst die Ziffer aus der Aufgabe befreien, dann kommen die Antworten
+        const p = { art: 'tafel', y: this.oben + ABSTAND, x: 0.5, w: 1, nr: 1 };
         this.platten.push(p);
         this.oben = p.y;
-        this.eis = { x: p.x, y: p.y, platte: p, a };
+        const m = this.masse(), f = this.feld();
+        this.eis = { x: (m.links + m.letzte - f.x0) / f.b, y: p.y, platte: p, risse: 0, a };
+        p.risse = 0;
         this.aufgabe = null;
       } else this.antwortStufe(a);
-      // Vor der ersten Frage steht die Aufgabe da, vor der ähnlichen Aufgabe das fertige Blatt
-      if (a.schritt === 0 || a.schritt === 4) {
-        this.karte = { art: a.schritt ? 'fertig' : 'aufgabe', t: 0, frage: a.frage };
+      // Vor der ähnlichen Aufgabe steht das fertige Blatt da
+      if (a.schritt === 4) {
+        this.karte = { t: 0 };
         this.griff = null; this.halten = false;
       }
+    }
+
+    // Wo die Ziffern auf der großen Aufgabentafel stehen
+    masse() {
+      const { B } = this.api.groesse(), w = Math.min(B - 20, 340), L = String(this.blatt.n).length;
+      const erste = L > 3 ? 40 : 58, abstand = L > 3 ? 52 : 60, letzte = erste + (L - 1) * abstand;
+      return { w, links: B / 2 - w / 2, erste, abstand, letzte, L };
+    }
+
+    // Die ganze Aufgabe; die letzte Ziffer steckt im Eisblock, bis sie befreit ist.
+    maleTafel(c, oben, { frei = false, risse = 0, strich = false } = {}) {
+      const m = this.masse(), b = this.blatt, y = oben + 44, x = (i) => m.links + m.erste + i * m.abstand, xl = x(m.L - 1);
+      kasten(c, '#041a2050', m.links + 2, oben + 6, m.w, 88, 16);
+      kasten(c, '#eefafa', m.links, oben, m.w, 88, 16);
+      [...String(b.n)].slice(0, -1).forEach((q, i) => schrift(c, q, x(i), y, 50, 56, TINTE));
+      if (frei) {
+        c.setLineDash([6, 6]); c.lineWidth = 3; c.strokeStyle = '#04191f50'; c.strokeRect(xl - 24, y - 32, 48, 64); c.setLineDash([]);
+      } else {
+        eisblock(c, xl, y, 54, 76);
+        schrift(c, String(b.ziffer), xl, y, 46, 56, '#3c7480');
+        kasten(c, '#ffffff60', xl - 23, y - 33, 46, 66, 10);
+        kasten(c, '#ffffffd0', xl - 19, y - 29, 7, 24, 3);
+        c.lineWidth = 3; c.lineCap = 'round'; c.strokeStyle = '#ffffff';
+        for (const linie of [[[4, -38], [-6, -14], [8, 4], [-2, 30]], [[-27, 8], [-6, -2], [8, 4], [27, -8]]].slice(0, risse)) {
+          c.beginPath(); linie.forEach(([dx, dy], i) => c[i ? 'lineTo' : 'moveTo'](xl + dx, y + dy)); c.stroke();
+        }
+      }
+      schrift(c, ':', xl + 42, y, 20, 46, TINTE);
+      schrift(c, String(b.d), xl + 98, y, 70, 48, TINTE);
+      if (strich) kasten(c, ROT, x(0) - 22, oben + 76, x(m.L - 2) - x(0) + 44, 6, 3);
+    }
+
+    maleWelt(c) {
+      for (const p of this.platten) {
+        if (p.art !== 'tafel') continue;
+        const y = this.bildY(p.y);
+        if (y > -100 && y < this.api.groesse().H + 20) this.maleTafel(c, y, { frei: p.frei, risse: p.risse });
+      }
+    }
+
+    // Stampfen: jede Landung auf dem Eisblock bringt einen Riss, beim dritten ist die Ziffer frei.
+    landen(p) {
+      super.landen(p);
+      const e = this.eis;
+      if (!e || p !== e.platte || Math.abs(e.x - this.x) * this.feld().b > 44) return;
+      const x = this.feld().x0 + e.x * this.feld().b, y = this.bildY(e.y);
+      e.risse = ++p.risse;
+      funken(this.funken, x, y + 30, ['#ffffff', '#bfeff5'], e.risse < STAMPFEN ? 10 : 36);
+      this.api.ton('sprung');
+      if (e.risse < STAMPFEN) return this.meldung('Knack!', '#ffffff');
+      // Befreit: die Ziffer fliegt an ihren Platz im Rechenblatt, dann kommen die Antworten
+      this.eis = null; this.geholt = true; p.frei = true;
+      this.fall = { t: 0, x, y: y + 44 };
+      this.texte = [];
+      this.meldung(`Die ${this.blatt.ziffer} ist frei!`);
+      this.api.ton('richtig');
+      this.antwortStufe(e.a);
     }
 
     // Solange eine Karte gezeigt wird, steht der Turm. Weiter geht es per Tippen oder Taste.
@@ -135,6 +204,7 @@
         return { x, y: this.y + 250 + i * 120 };
       });
       this.flug = { t: FLUG, sterne };
+      this.platten = this.platten.filter((p) => p.art !== 'tafel');
       this.auf = null; this.vy = 0; this.vx = 0;
       this.api.ton('sprung');
     }
@@ -147,7 +217,9 @@
       this.x = klemme(this.x + r * 0.9 * dt, 0.05, 0.95);
       if (r) this.blick = r;
       this.y += 430 * dt;
-      this.kamera = Math.max(this.kamera, this.y - H * 0.35);
+      // Kurz vor der Landung rückt das Bild in die Startansicht der nächsten Aufgabe
+      if (f.t > 1.2) this.kamera = Math.max(this.kamera, this.y - H * 0.35);
+      else this.kamera += (this.y + 3 * ABSTAND + HOCH - (H - 300) - this.kamera) * Math.min(1, dt * 5);
       f.sterne = f.sterne.filter((s) => {
         if (Math.abs(s.x - this.x) * feld.b > 34 || Math.abs(s.y - this.y - 28) > 40) return true;
         this.api.punkte(25);
@@ -172,16 +244,10 @@
         return;
       }
       if (this.flug) return this.fliegen(dt, tasten);
+      if (this.fall && (this.fall.t += dt) >= FALLZEIT) this.fall = null;
+      // Auf der Aufgabentafel wartet der Turm, solange man stampft
+      if (this.eis && this.auf === this.eis.platte) this.los = false;
       super.schritt(dt, tasten);
-      const e = this.eis;
-      // Wer auf der Eisplatte landet, hat die Ziffer
-      if (e && this.phase === 'klettern' && this.auf === e.platte) {
-        this.eis = null; this.geholt = true;
-        funken(this.funken, this.feld().x0 + e.x * this.feld().b, this.bildY(e.y + 40), ['#bfeff5', '#ffffff'], 30);
-        this.meldung(`Die ${this.blatt.ziffer} ist da!`);
-        this.api.ton('richtig');
-        this.antwortStufe(e.a);
-      }
     }
 
     // Die Antworten samt Frage darunter. Sind sie noch über dem Bild, kleben sie oben.
@@ -189,9 +255,12 @@
       const a = this.aufgabe;
       if (!a || !this.frageZeigen()) return;
       const { B } = this.api.groesse(), f = this.feld(), y = Math.max(this.bildY(a.y), this.obenFest), w = Math.min(B - 20, 440);
-      if (y > this.bildY(a.y)) kasten(c, '#041a20d0', f.x0 - 4, y - 12, f.b + 8, 112, 14);
-      kasten(c, a.offen ? '#eefafa' : '#ff7a62', B / 2 - w / 2, y + 52, w, 42, 12);
-      schrift(c, a.offen ? a.frage : `Nochmal: ${a.frage}`, B / 2, y + 73, w - 20, 24, TINTE);
+      // Am Anfang steht die Frage direkt unter der Aufgabe, sonst unter den Antworten
+      const erste = this.nr === 0, oben = erste ? y - 70 : y + 52;
+      if (y > this.bildY(a.y)) kasten(c, '#041a20d0', f.x0 - 4, erste ? oben - 8 : y - 12, f.b + 8, erste ? 126 : 112, 14);
+      kasten(c, a.offen ? '#ffe08a' : '#ff7a62', B / 2 - w / 2, oben, w, erste ? 56 : 42, 12);
+      schrift(c, a.offen ? a.frage : `Nochmal: ${a.frage}`, B / 2, oben + 21, w - 20, 24, TINTE);
+      if (erste) schrift(c, `Die ${this.blatt.ziffer} ist noch eingefroren`, B / 2, oben + 43, w - 20, 14, TINTE);
       for (const p of this.platten) if (p.art === 'antwort') platte(c, f.x0 + p.x * f.b, y, p.w * f.b, p.text);
     }
 
@@ -199,20 +268,14 @@
       super.male(c, dt);
       const { B } = this.api.groesse(), f = this.feld(), b = this.blatt;
       if (!b) return;
-      if (this.eis) {
-        const x = f.x0 + this.eis.x * f.b, y = this.bildY(this.eis.y) - 62;
-        if (y > 0) {
-          kasten(c, '#bfeff5', x - 30, y, 60, 60, 12);
-          kasten(c, '#ffffff90', x - 24, y + 6, 14, 30, 6);
-          schrift(c, String(b.ziffer), x, y + 30, 40, 42, ROT);
-        }
-      }
       if (this.flug) return this.maleFlug(c);
       if (this.karte) return this.maleKarte(c);
+      // Erster Schritt: die große Aufgabe hängt oben im Turm, noch ohne Rechenblatt
+      if (this.nr === 0) return this.maleTafel(c, 46, { strich: true });
       let unten = 8;
-      const x0 = Math.max(188, B - 258);
-      c.save(); c.translate(x0, 8); c.scale(Math.min(1, (B - x0 - 8) / 250), Math.min(1, (B - x0 - 8) / 250));
-      if (this.nr < 4) unten += maleBlatt(c, 0, 0, b, this.nr, this.geholt);
+      const x0 = Math.max(188, B - 258), mass = Math.min(1, (B - x0 - 8) / 250);
+      c.save(); c.translate(x0, 8); c.scale(mass, mass);
+      if (this.nr < 4) unten += maleBlatt(c, 0, 0, b, this.nr, this.geholt, !!this.fall);
       else {
         kasten(c, '#eefafaf2', 0, 0, 250, 66, 12);
         schrift(c, `✓ ${b.n} : ${b.d} = ${b.q}`, 125, 20, 236, 18, GRUEN);
@@ -221,9 +284,16 @@
       }
       c.restore();
       if (this.eis) {
-        const w = Math.min(B - 20, 440);
-        kasten(c, '#ffe08a', B / 2 - w / 2, unten + 10, w, 40, 12);
-        schrift(c, `Hol die ${b.ziffer} aus dem Eis!`, B / 2, unten + 30, w - 20, 22, TINTE);
+        const w = Math.min(B - 20, 440), noch = STAMPFEN - this.eis.risse;
+        kasten(c, '#ffe08a', B / 2 - w / 2, unten + 10, w, 56, 12);
+        schrift(c, `Befrei die ${b.ziffer}!`, B / 2, unten + 30, w - 20, 24, TINTE);
+        schrift(c, `Noch ${noch}-mal auf den Eisblock springen`, B / 2, unten + 53, w - 20, 14, TINTE);
+      }
+      if (this.fall) {
+        // Die befreite Ziffer fällt in Bogen an ihren Platz unter der Aufgabe
+        const q = this.fall.t / FALLZEIT, L = String(b.n).length;
+        const zx = x0 + mass * (34 + (L - 1) * 19), zy = 8 + mass * (23 + 2 * 28);
+        schrift(c, String(b.ziffer), this.fall.x + (zx - this.fall.x) * q, this.fall.y + (zy - this.fall.y) * q - Math.sin(q * 3.14) * 60, 60, 56 - 29 * q, ROT);
       }
     }
 
@@ -242,23 +312,9 @@
 
     maleKarte(c) {
       const { B, H } = this.api.groesse(), w = Math.min(B - 30, 340), x = B / 2, links = x - w / 2;
-      const { art, t, frage } = this.karte, b = this.blatt;
+      const { t } = this.karte, b = this.blatt;
       const y = H * 0.5 - 170;
-      c.fillStyle = art === 'aufgabe' ? TINTE : '#041a20d8'; c.fillRect(0, 0, B, H);
-      if (art === 'aufgabe') {
-        // Aufgabe und erste Frage auf einer Karte: die letzte Ziffer bleibt blass
-        kasten(c, '#eefafa', links, y, w, 270, 18);
-        const ziffern = String(b.n), teile = [[ziffern.slice(0, -1), TINTE], [ziffern.slice(-1), BLASS], [` : ${b.d}`, TINTE]];
-        c.font = '800 58px Rubik, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
-        const breite = teile.map(([s]) => c.measureText(s).width);
-        let l = x - breite.reduce((s, n) => s + n, 0) / 2;
-        kasten(c, ROT, l, y + 108, breite[0], 6, 3);
-        teile.forEach(([s, farbe], i) => { c.fillStyle = farbe; c.fillText(s, l, y + 72); l += breite[i]; });
-        schrift(c, frage, x, y + 160, w - 24, 27, TINTE);
-        schrift(c, `Die ${b.ziffer} kommt später.`, x, y + 200, w - 24, 17, TINTE);
-        if (t > 1) schrift(c, 'Tippen: los', x, y + 244, w - 24, 17, TINTE);
-        return;
-      }
+      c.fillStyle = '#041a20d8'; c.fillRect(0, 0, B, H);
       kasten(c, '#ffe08a', links, y - 10, w, 330, 18);
       schrift(c, 'Geschafft!', x, y + 20, w - 24, 28, TINTE);
       maleBlatt(c, x - 125, y + 46, b, 4, true);
